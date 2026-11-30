@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 
-from agglpy.core.distributions import distribution, size_classes
+from agglpy.core import distribution, size_classes
 
 from examples.plot_distribution import plot_distribution
 from support.paths import EXAMPLES_DIR

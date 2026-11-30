@@ -1,4 +1,4 @@
-"""Structure of agglomerates (``agglpy.core.structure``).
+"""Structure of agglomerates (``agglpy.core._structure``).
 
 The catalogue (``support.structure_cases``) holds circle sets with
 their segments read by eye; the hand graphs (there and below) give the
@@ -14,12 +14,8 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import shortest_path
 
 from agglpy.core import _graph as graph_module
-from agglpy.core.structure import (
-    AGGLOMERATE_COLUMNS,
-    PARTICLE_COLUMNS,
-    chain_path,
-    structure_properties,
-)
+from agglpy.core import chain_path, structure_properties
+from agglpy.core._structure import AGGLOMERATE_COLUMNS, PARTICLE_COLUMNS
 from agglpy.errors import ParamsError, TableError
 
 from support.structure_cases import (

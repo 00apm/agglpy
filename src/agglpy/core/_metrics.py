@@ -3,7 +3,7 @@
 The functions are unit-agnostic: they assume one common unit for all
 rows. Pooling px tables of images with different pixel sizes gives
 wrong sizes; convert each image with
-`agglpy.core.properties.to_physical` first. All metrics use the visible
+`to_physical` first. All metrics use the visible
 values only, never the ``*_with_hidden`` properties.
 
 See *Results* (``docs/results.md``), section *Metrics*.
@@ -27,7 +27,7 @@ from agglpy.core._images import (
     require,
     with_labels,
 )
-from agglpy.core.structure import SEGMENT_TYPES
+from agglpy.core._structure import SEGMENT_TYPES
 from agglpy.errors import ParamsError, TableError
 
 
@@ -251,7 +251,7 @@ def summary(
         ``"per_area"``, ``"particle_size"``, ``"aerosol_size"``,
         ``"member_count"``. None gives all, in this order,
         ``"structure"`` only when the tables have its columns
-        (`agglpy.core.structure.structure_properties`).
+        (`structure_properties`).
 
     Returns
     -------
@@ -266,7 +266,7 @@ def summary(
         particle and agglomerate tables do not match (in each image the
         agglomerates' ``member_count`` must add up to the particle
         rows; filter both with
-        `agglpy.core.agglomerates.select_agglomerates`), or if a `by`
+        `select_agglomerates`), or if a `by`
         column has the name of an output column.
     ParamsError
         If a metric name is unknown, or `by` is not column names or

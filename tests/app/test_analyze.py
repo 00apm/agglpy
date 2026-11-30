@@ -12,7 +12,7 @@ import pytest
 from agglpy.app import Collection, _analyze
 from agglpy.app._analyze import summary_text
 from agglpy.app._sheet import IMAGES_TABLE_COLUMNS, RESERVED_COLUMNS
-from agglpy.core.properties import to_physical
+from agglpy.core import to_physical
 from agglpy.errors import (
     NotReadyError,
     OutdatedParticlesWarning,

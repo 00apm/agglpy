@@ -15,9 +15,12 @@ import math
 
 import pandas as pd
 
-from agglpy.core.agglomerates import find_agglomerates
-from agglpy.core.properties import agglomerate_properties, particle_properties
-from agglpy.core.structure import structure_properties
+from agglpy.core import (
+    agglomerate_properties,
+    find_agglomerates,
+    particle_properties,
+    structure_properties,
+)
 from agglpy.tables import make_particles
 
 KEY = ["image", "agglomerate_id"]

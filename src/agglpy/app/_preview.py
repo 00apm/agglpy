@@ -31,8 +31,8 @@ from agglpy.app._records import now, versions
 from agglpy.app._report import warning_text
 from agglpy.app._sources import PathLike, resolve_stored
 from agglpy.app._work import export_folder
-from agglpy.core.detect import hct_edges
-from agglpy.core.region import Bounds
+from agglpy.core._detect import hct_edges
+from agglpy.core._region import Bounds
 from agglpy.errors import OutputExistsError, ParamsError
 from agglpy.export import _check_replaceable
 from agglpy.io import read_image, read_image_metadata
@@ -731,10 +731,10 @@ class Preview:
     ) -> Figure:
         """Draw the edges HoughCircles sees in range `k`.
 
-        `agglpy.core.detect.hct_edges` on the preprocessed region:
-        white on black, or yellow over `image`. With `compare`, the
-        edges of both previews' range `k`: green only in this one
-        (new), red only in `compare` (gone), white in both.
+        The edges ``cv2.HoughCircles`` builds on the preprocessed
+        region: white on black, or yellow over `image`. With
+        `compare`, the edges of both previews' range `k`: green only in
+        this one (new), red only in `compare` (gone), white in both.
 
         Parameters
         ----------

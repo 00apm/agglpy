@@ -3,7 +3,7 @@
 `detect_hct` finds circles on a preprocessed grey image and returns
 them as a particle table in that image's frame. It knows nothing of the
 analysed region or of preprocessing: the caller cuts the region, runs
-`agglpy.core.preprocess.preprocess` and adds the region's offset to the
+`agglpy.core._preprocess.preprocess` and adds the region's offset to the
 coordinates.
 """
 

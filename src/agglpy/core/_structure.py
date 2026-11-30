@@ -14,22 +14,10 @@ from numpy.typing import NDArray
 from scipy.sparse import csr_matrix
 
 from agglpy.core import _graph
-from agglpy.core.agglomerates import (
-    _check_contacts,
-    _contact_rows,
-    _whole,
-)
-from agglpy.core.properties import _radii, _require
+from agglpy.core._agglomerates import _check_contacts, _contact_rows, _whole
+from agglpy.core._properties import _radii, _require
 from agglpy.errors import ParamsError, TableError, _listed
 from agglpy.params import _integer
-
-__all__ = [
-    "AGGLOMERATE_COLUMNS",
-    "PARTICLE_COLUMNS",
-    "SEGMENT_TYPES",
-    "chain_path",
-    "structure_properties",
-]
 
 SEGMENT_TYPES = (
     "core",
@@ -93,7 +81,7 @@ def structure_properties(
         `particles`, no other.
     contacts : DataFrame
         Its contacts table
-        (`agglpy.core.agglomerates.find_agglomerates`).
+        (`find_agglomerates`).
     min_core_members : int, default 7
         Particles a group of triangles needs to be a core; 3 or more.
 
@@ -193,7 +181,7 @@ def chain_path(
         ``agglomerate_id``.
     contacts : DataFrame
         Its contacts table
-        (`agglpy.core.agglomerates.find_agglomerates`).
+        (`find_agglomerates`).
     agglomerate_id : int
         The agglomerate.
     to : int, optional

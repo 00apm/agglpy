@@ -34,7 +34,7 @@ def preprocess(
     ----------
     image : ndarray
         A 2-D ``uint8`` grey image, usually the analysed region cut
-        from the raw image (`agglpy.core.region.region_slices`).
+        from the raw image (`agglpy.core._region.region_slices`).
     params : PreprocessParams
         The steps to run; ``PreprocessParams()`` runs none.
 

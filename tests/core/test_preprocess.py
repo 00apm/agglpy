@@ -1,11 +1,11 @@
-"""Image preprocessing (``agglpy.core.preprocess``), on small arrays."""
+"""Image preprocessing (``agglpy.core._preprocess``), small arrays."""
 
 import cv2
 import numpy as np
 import pytest
 from skimage.restoration import rolling_ball
 
-from agglpy.core.preprocess import (
+from agglpy.core._preprocess import (
     _clahe,
     _median_blur,
     _subtract_background,

@@ -9,9 +9,9 @@ import pandas as pd
 import pytest
 
 import agglpy.pipeline._detection as detection
-from agglpy.core.detect import detect_hct
-from agglpy.core.preprocess import preprocess
-from agglpy.core.region import Bounds
+from agglpy.core import Bounds
+from agglpy.core._detect import detect_hct
+from agglpy.core._preprocess import preprocess
 from agglpy.errors import ImageError, NoParticlesWarning
 from agglpy.params import (
     ClaheParams,

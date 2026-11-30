@@ -564,7 +564,7 @@ PROPERTIES: list[Case] = [
 ]
 
 
-# Per-image summary metrics (names as in agglpy.core.metrics.summary):
+# Per-image summary metrics (names as in agglpy.core.summary):
 #   N_primary    particles
 #   N_aerosol    groups, single particles included
 #   N_pp1        groups of one particle

@@ -9,7 +9,7 @@ from matplotlib.figure import Figure
 
 from agglpy.app import Collection, Preview
 from agglpy.app import _preview as preview_module
-from agglpy.core.detect import hct_edges
+from agglpy.core._detect import hct_edges
 from agglpy.errors import ParamsError
 from agglpy.io import read_image
 from agglpy.params import HCTRange

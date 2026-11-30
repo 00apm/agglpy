@@ -14,7 +14,7 @@ from agglpy.app import (
     Results,
     metric_names,
 )
-from agglpy.core.distributions import size_classes
+from agglpy.core import size_classes
 
 __all__ = [
     "Collection",

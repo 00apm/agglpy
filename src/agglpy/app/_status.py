@@ -37,7 +37,7 @@ from agglpy.app._work import (
     image_folder,
     inspect,
 )
-from agglpy.core.region import outside_region, region_bounds
+from agglpy.core._region import outside_region, region_bounds
 from agglpy.errors import FileFormatError, LeftoverFoldersWarning
 from agglpy.io import ImageMetadata, read_image_metadata
 from agglpy.params import RegionParams

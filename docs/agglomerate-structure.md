@@ -168,7 +168,7 @@ with the stored number of contacts or length, choosing among equal ones the end 
 each step the lower id:
 
 ```python
-from agglpy.core.structure import chain_path
+from agglpy.core import chain_path
 
 one = s.subset(images="D7-018")
 ids = chain_path(one.particles, one.contacts, agglomerate_id=3)              # the longest chain

@@ -133,7 +133,8 @@ checks = [
 exclude = [
     '\._',  # private names, dunders; __init__ (params in the class)
     # names in private modules, except the ones a package exports
-    '^_\w+\.(?!(Collection|Drawings|Image|ImageParams|Preview|Results|ImageResult|analyze|detect_particles)\b)',
+    # (agglpy.app, then agglpy.core, then the internal pipeline's)
+    '^_\w+\.(?!(Collection|Drawings|Image|ImageParams|Preview|Results|Bounds|agglomerate_properties|chain_path|distribution|find_agglomerates|particle_properties|select_agglomerates|size_classes|structure_properties|summary|to_physical|ImageResult|analyze|detect_particles)\b)',
 ]
 # Properties have a noun-phrase summary and no Returns section.
 override_RT01 = ['^(The|A|An|Whether) ']

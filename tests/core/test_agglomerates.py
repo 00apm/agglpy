@@ -1,7 +1,7 @@
 """Grouping primary particles into agglomerates; enclosed particles.
 
 Synthetic cases from ``support.synthetic.cases`` with hand-worked
-answers, then unit tests of ``agglpy.core.agglomerates``.
+answers, then unit tests of ``agglpy.core._agglomerates``.
 """
 
 import sys
@@ -13,18 +13,20 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.agglomerates import (
+from agglpy.core import (
+    agglomerate_properties,
+    find_agglomerates,
+    select_agglomerates,
+    summary,
+)
+from agglpy.core._agglomerates import (
     _check_contacts,
     _Contacts,
     _find_contacts,
     _find_enclosed,
     _find_inside,
     _label_agglomerates,
-    find_agglomerates,
-    select_agglomerates,
 )
-from agglpy.core.metrics import summary
-from agglpy.core.properties import agglomerate_properties
 from agglpy.errors import (
     DuplicateParticlesWarning,
     ParticleTableError,
@@ -86,7 +88,7 @@ def test_long_chain_is_one_agglomerate():
 
 
 # ---------------------------------------------------------------------
-# Unit tests of agglpy.core.agglomerates
+# Unit tests of agglpy.core._agglomerates
 # ---------------------------------------------------------------------
 
 

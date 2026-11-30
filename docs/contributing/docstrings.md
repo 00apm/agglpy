@@ -79,7 +79,7 @@ contacts : DataFrame
 **Raises / Warns**: one entry per class, then a sentence starting with "If". List agglpy's errors and warnings and
 built-in ones a caller would catch (`FileNotFoundError`), not every `TypeError` a wrong call could cause.
 
-**See Also**: the function a method wraps (`agglpy.core.metrics.summary`), close relatives, a recipe. Names outside
+**See Also**: the function a method wraps (`agglpy.core.summary`), close relatives, a recipe. Names outside
 the module are written in full.
 
 **Notes**: details a caller needs to use the result correctly (conversions, edge cases), kept short. Definitions,
@@ -122,8 +122,7 @@ SEGMENT_TYPES = ("core", "small core", "link", "loop", "dangling end", "no core"
 def with_structure(self, *, min_core_members: int = 7) -> "Results":
     """Return new results with the structure columns added.
 
-    Particles get ``PARTICLE_COLUMNS`` and agglomerates
-    ``AGGLOMERATE_COLUMNS`` of `agglpy.core.structure`, image by
+    The columns `agglpy.core.structure_properties` adds, image by
     image; lengths are in m. The results it is called on stay as
     they are.
 
@@ -144,7 +143,7 @@ def with_structure(self, *, min_core_members: int = 7) -> "Results":
 
     See Also
     --------
-    agglpy.core.structure.structure_properties : The computation.
+    agglpy.core.structure_properties : The computation.
 
     Notes
     -----

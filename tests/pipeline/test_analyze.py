@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.region import Bounds
+from agglpy.core import Bounds
 from agglpy.errors import (
     ParamsError,
     ParticlesOutsideRegionWarning,

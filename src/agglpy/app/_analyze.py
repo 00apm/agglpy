@@ -21,7 +21,7 @@ from agglpy.app._results import Origin, Results
 from agglpy.app._sheet import Entry, Sheet, typed_user_columns
 from agglpy.app._status import ImageFacts, image_facts
 from agglpy.app._work import CORRECTED_CSV, HCT_CSV
-from agglpy.core.properties import to_physical
+from agglpy.core._properties import to_physical
 from agglpy.errors import NotReadyError, OutdatedParticlesWarning
 from agglpy.logger import logger
 from agglpy.pipeline import ImageResult

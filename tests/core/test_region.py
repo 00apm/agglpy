@@ -1,4 +1,4 @@
-"""The analysed region (``agglpy.core.region``)."""
+"""The analysed region (``agglpy.core._region``)."""
 
 import dataclasses
 
@@ -6,12 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.region import (
-    Bounds,
-    outside_region,
-    region_bounds,
-    region_slices,
-)
+from agglpy.core import Bounds
+from agglpy.core._region import outside_region, region_bounds, region_slices
 from agglpy.errors import ParamsError, ParticleTableError
 from agglpy.params import RegionParams
 from agglpy.tables import make_particles

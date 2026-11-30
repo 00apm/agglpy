@@ -15,12 +15,8 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from agglpy.core.agglomerates import (
-    _check_contacts,
-    _contact_rows,
-    _Contacts,
-)
-from agglpy.core.region import Bounds
+from agglpy.core._agglomerates import _check_contacts, _contact_rows, _Contacts
+from agglpy.core._region import Bounds
 from agglpy.errors import ParticleTableError
 from agglpy.params import _positive
 
@@ -117,8 +113,8 @@ def particle_properties(
         Particle table with ``r`` in px, and ``x``, ``y`` when
         `bounds` is given.
     bounds : Bounds, optional
-        The analysed region (`agglpy.core.region.region_bounds`);
-        None adds no ``touches_edge`` (no image, e.g. imported
+        The analysed region in px; None adds no ``touches_edge``
+        (no image, e.g. imported
         particles).
 
     Returns
@@ -171,8 +167,7 @@ def agglomerate_properties(
         The contacts table from `find_agglomerates` for these
         particles, all of it (``inside`` is not read).
     bounds : Bounds, optional
-        The analysed region (`agglpy.core.region.region_bounds`);
-        None adds no ``touches_edge``.
+        The analysed region in px; None adds no ``touches_edge``.
 
     Returns
     -------

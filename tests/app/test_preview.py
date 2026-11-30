@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import agglpy.core.preprocess as core_preprocess
+import agglpy.core._preprocess as core_preprocess
 from agglpy import _yaml
 from agglpy.app import Collection, Preview
 from agglpy.app import _preview as preview_module

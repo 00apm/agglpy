@@ -11,7 +11,7 @@ import pytest
 
 import agglpy
 import agglpy.app
-import agglpy.core.distributions
+import agglpy.core
 from agglpy.app import Collection
 from agglpy.app import _collection as collection_module
 from agglpy.app._config import NEUTRAL, template
@@ -517,7 +517,7 @@ def test_top_level_names() -> None:
     assert agglpy.Collection is Collection
     for name in ("Drawings", "Image", "Preview", "Results"):
         assert getattr(agglpy, name) is getattr(agglpy.app, name)
-    assert agglpy.size_classes is agglpy.core.distributions.size_classes
+    assert agglpy.size_classes is agglpy.core.size_classes
     assert agglpy.metric_names is agglpy.app.metric_names
     assert agglpy.__all__ == sorted(agglpy.__all__)
 
