@@ -30,7 +30,7 @@ The main corrections:
 
 **Rolling ball** with ImageJ's semantics (the ball itself is scikit-image's exact one, so values may differ slightly from Fiji's, which shrinks large images first): the background is estimated on a copy smoothed by a 3×3 mean (optional) and subtracted from the unsmoothed image, so the result is not blurred. For a light background with dark particles, the image is inverted, its background subtracted and the result inverted back (background 230, particle 60 → 255, 85). A ball larger than the largest particle estimates the background only; a smaller ball also goes inside large particles and raises the contrast within them. The time grows with the radius squared (about 50 s at 50 px on a 3072 × 2074 image).
 
-Codebase: `agglpy.core.region` (`region_bounds`, `region_slices`), `agglpy.core.preprocess.preprocess`.
+Codebase: `agglpy.core._region` (`region_bounds`, `region_slices`), `agglpy.core._preprocess.preprocess`.
 
 ## 2. Edge detection
 
@@ -56,7 +56,7 @@ Each candidate center is accumulated in a voting matrix per radius; peaks in the
 
 **Ranges.** One HCT pass searches a range of radii; particles of very different sizes are found by several passes with their own thresholds (`HCTRange`: diameters `d_min`–`d_max`, passed to OpenCV as whole radii rounded outward, so an odd `d_max` is still covered (and may find a circle 1 px larger); `canny_threshold`, `accumulator_threshold`, `min_dist_ratio`). Within a pass, of two centres closer than `min_dist_ratio` × the largest radius only the stronger is kept, so a wide range can lose overlapping small particles. A range reports a particle larger than itself at its largest radius; when another range found that particle too, the clipped circle is dropped. Other near-identical circles (e.g. from overlapping ranges) are reported, not removed. Centres are found only inside the image; a partly visible particle with its centre outside comes from manual correction.
 
-Codebase: `agglpy.core.detect.detect_hct`.
+Codebase: `agglpy.core._detect.detect_hct`.
 
 **Limitation:** HCT approximates every detected feature as a circle. Near-spherical particles are represented well; particles that deviate significantly from spherical shape are poorly represented or missed entirely. This is addressed in the next stage.
 
@@ -73,7 +73,7 @@ In the published study this was done in ImageJ; within agglpy this corresponds t
 
 **Reading a Fiji correction.** ImageJ and Fiji count from pixel edges (the centre of pixel $i$ at $i + 0.5$), so a circle read from a ROI Manager CSV is shifted by $-0.5$ px: the oval with $X = 2674$, $W = 54$ is the HCT circle centred at $x = 2700.5$. Its radius is $(W + H)/4$, and its id is the number Fiji shows (the ROI index + 1). ImageJ stores whole-pixel bounding boxes, so an oval whose width and height differ by at most 1 px is read as a circle; other shapes are left out. Both are reported in one warning per file.
 
-Codebase: `agglpy.io.read_particles`, `agglpy.core.region.outside_region`.
+Codebase: `agglpy.io.read_particles`, `agglpy.core.inside_region`.
 
 ## 5. Closest-neighbor finding
 
@@ -114,7 +114,7 @@ where $C$ is the number of possible contacts (`contact_count`): at least $n - 1$
 
 Caveats: the image is a 2D projection; tangency is decided on the detected circles, so a contact depends on about 1 px of the detection; duplicate circles of one particle (warned at detection) add contacts; an agglomerate cut by the image edge (`touches_edge`) misses the contacts outside it; particles hidden on the far side add none (the contact values have no with-hidden variant, section 7).
 
-Codebase: `agglpy.core.agglomerates.find_agglomerates` returns the particles (with `agglomerate_id`, `enclosed`, `coordination`) and the contact pairs; `agglpy.core.properties.agglomerate_properties` gives `contact_count` and `loop_count`. agglpy 0.4: `aggl.py` (`Particle`/`Agglomerate` construction and classification into `"collector" | "attached2coll" | "separate" | "similar"`, driven by `Manager.collector_threshold`).
+Codebase: `agglpy.core.find_agglomerates` returns the particles (with `agglomerate_id`, `enclosed`, `coordination`) and the contact pairs; `agglpy.core.agglomerate_properties` gives `contact_count` and `loop_count`. agglpy 0.4: `aggl.py` (`Particle`/`Agglomerate` construction and classification into `"collector" | "attached2coll" | "separate" | "similar"`, driven by `Manager.collector_threshold`).
 
 ## 7. Hidden primary particles: enclosed particles and the with-hidden values
 
@@ -134,7 +134,7 @@ where $V$ is the summed volume of all member spheres (enclosed ones included onc
 
 This is a deliberately simple estimate. It assumes isotropic deposition and ignores particles hidden behind the outline (only the enclosed particles are doubled). More precise estimates may exist and could replace it.
 
-Codebase: `agglpy.core.agglomerates.find_agglomerates` flags enclosed particles (column `enclosed`); `agglpy.core.properties.agglomerate_properties` gives `enclosed_count`, `volume_with_hidden`, `D_with_hidden` and `member_count_with_hidden`. agglpy 0.4 called them `idj` and `*_dsom`.
+Codebase: `agglpy.core.find_agglomerates` flags enclosed particles (column `enclosed`); `agglpy.core.agglomerate_properties` gives `enclosed_count`, `volume_with_hidden`, `D_with_hidden` and `member_count_with_hidden`. agglpy 0.4 called them `idj` and `*_dsom`.
 
 ## 8. Agglomerate size and shape
 
@@ -178,7 +178,7 @@ is the degree of agglomeration: 0 when every particle is single, 1 when all form
 
 ## Output
 
-Per-particle and per-agglomerate tables feed the population metrics and distributions of section 9 (`agglpy.core.metrics`, `agglpy.core.distributions`). agglpy 0.4 produced them in `Manager.generate_summary` and `generate_PSD` over `settings.analysis.PSD_space`.
+Per-particle and per-agglomerate tables feed the population metrics and distributions of section 9 (`agglpy.core.summary`, `agglpy.core.distribution`). agglpy 0.4 produced them in `Manager.generate_summary` and `generate_PSD` over `settings.analysis.PSD_space`.
 
 ## Implementation
 

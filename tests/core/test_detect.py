@@ -1,4 +1,4 @@
-"""HCT detection (``agglpy.core.detect``) on drawn images.
+"""HCT detection (``agglpy.core._detect``) on drawn images.
 
 The contract test draws discs and checks that the detector finds them
 where they were drawn; the other tests replace ``cv2.HoughCircles`` with
@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.detect import (
+from agglpy.core._detect import (
     _hough,
     _range_boundary_duplicates,
     detect_hct,

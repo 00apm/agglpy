@@ -21,6 +21,8 @@ from agglpy.errors import (
     _listed,
 )
 
+__all__ = ["make_particles"]
+
 PARTICLE_COLUMNS: tuple[str, ...] = ("id", "x", "y", "r")
 """The schema columns of the particle table, in order."""
 _FLOAT_COLUMNS = ("x", "y", "r")

@@ -14,22 +14,10 @@ from numpy.typing import NDArray
 from scipy.sparse import csr_matrix
 
 from agglpy.core import _graph
-from agglpy.core.agglomerates import (
-    _check_contacts,
-    _contact_rows,
-    _whole,
-)
-from agglpy.core.properties import _radii, _require
+from agglpy.core._agglomerates import _check_contacts, _contact_rows, _whole
+from agglpy.core._properties import _radii, _require
 from agglpy.errors import ParamsError, TableError, _listed
 from agglpy.params import _integer
-
-__all__ = [
-    "AGGLOMERATE_COLUMNS",
-    "PARTICLE_COLUMNS",
-    "SEGMENT_TYPES",
-    "chain_path",
-    "structure_properties",
-]
 
 SEGMENT_TYPES = (
     "core",
@@ -93,18 +81,22 @@ def structure_properties(
         `particles`, no other.
     contacts : DataFrame
         Its contacts table
-        (`agglpy.core.agglomerates.find_agglomerates`).
+        (`find_agglomerates`).
     min_core_members : int, default 7
         Particles a group of triangles needs to be a core; 3 or more.
 
     Returns
     -------
     particles : DataFrame
-        A copy of `particles` with the `PARTICLE_COLUMNS`, replacing
-        any from an earlier run; other columns, row order and index
-        kept.
+        A copy of `particles` with the particle structure columns
+        (``segment_type``, ``segment_id``, ``branch_depth``,
+        ``branch_length``, ``tip``, ``dangling_end_depth``,
+        ``dangling_end_length``), replacing any from an earlier
+        run; other columns, row order and index kept.
     agglomerates : DataFrame
-        A copy of `agglomerates` with the `AGGLOMERATE_COLUMNS`, in the
+        A copy of `agglomerates` with the agglomerate structure
+        columns (``longest_chain``, ``branch_count``, the core,
+        link and dangling-end counts and their maxima), in the
         same way.
 
     Raises
@@ -193,7 +185,7 @@ def chain_path(
         ``agglomerate_id``.
     contacts : DataFrame
         Its contacts table
-        (`agglpy.core.agglomerates.find_agglomerates`).
+        (`find_agglomerates`).
     agglomerate_id : int
         The agglomerate.
     to : int, optional

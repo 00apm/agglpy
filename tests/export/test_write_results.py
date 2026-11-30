@@ -1,4 +1,4 @@
-"""agglpy.export.write_results: xlsx, CSV and the record in a folder."""
+"""write_results (agglpy._export): xlsx, CSV and the record."""
 
 import dataclasses
 import enum
@@ -12,7 +12,8 @@ import pandas as pd
 import pytest
 import yaml
 
-from agglpy import _yaml, export
+from agglpy import _export as export
+from agglpy import _yaml
 from agglpy.errors import (
     OutputExistsError,
     OutputLockedError,

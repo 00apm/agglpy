@@ -33,7 +33,7 @@ from agglpy.app._work import (
     image_folder,
     inspect,
 )
-from agglpy.core.region import outside_region, region_bounds
+from agglpy.core._region import inside_region, region_bounds
 from agglpy.errors import CorrectionMismatchWarning, OutputExistsError
 from agglpy.io import particle_format, read_particles, write_particles
 from agglpy.params import RegionParams
@@ -212,7 +212,9 @@ def _mismatch_signs(
         )
     if image.width is not None and image.height is not None:
         bounds = region_bounds(RegionParams(), image.width, image.height)
-        outside = int(outside_region(corrected, bounds).sum())
+        outside = int(
+            (~inside_region(corrected, bounds, touches_edge=True)).sum()
+        )
         if outside == 1:
             signs.append("1 circle lies entirely outside the image")
         elif outside:

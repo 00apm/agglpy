@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from agglpy.core.metrics import _METRICS
+from agglpy.core._metrics import _METRICS
 
 # SI unit of each length dimension the summary columns have.
 _UNITS = {0: "", 1: "m", -2: "m⁻²"}

@@ -1,4 +1,4 @@
-"""Detection on one image (``agglpy.pipeline.detect_particles``)."""
+"""Detection on one image (``agglpy._pipeline.detect_particles``)."""
 
 import warnings
 from dataclasses import replace
@@ -8,10 +8,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
-import agglpy.pipeline._detection as detection
-from agglpy.core.detect import detect_hct
-from agglpy.core.preprocess import preprocess
-from agglpy.core.region import Bounds
+import agglpy._pipeline._detection as detection
+from agglpy._pipeline import detect_particles
+from agglpy._pipeline._detection import (
+    configured_steps,
+    cut_region,
+    hct_pass,
+    matching_stages,
+    particles_from_passes,
+    preprocess_stages,
+)
+from agglpy.core import Bounds
+from agglpy.core._detect import detect_hct
+from agglpy.core._preprocess import preprocess
 from agglpy.errors import ImageError, NoParticlesWarning
 from agglpy.params import (
     ClaheParams,
@@ -20,15 +29,6 @@ from agglpy.params import (
     PreprocessParams,
     RegionParams,
     RollingBallParams,
-)
-from agglpy.pipeline import detect_particles
-from agglpy.pipeline._detection import (
-    configured_steps,
-    cut_region,
-    hct_pass,
-    matching_stages,
-    particles_from_passes,
-    preprocess_stages,
 )
 from agglpy.tables import validate_particles
 

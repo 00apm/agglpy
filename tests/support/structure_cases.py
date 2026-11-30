@@ -18,7 +18,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from agglpy.core.agglomerates import find_agglomerates
+from agglpy.core import find_agglomerates
 
 S, R = 19.0, 10.0  # centre spacing and radius
 H = S * np.sqrt(3) / 2

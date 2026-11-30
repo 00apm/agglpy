@@ -320,15 +320,16 @@ def find_agglomerates(
     Raises
     ------
     ParticleTableError
-        If the table breaks the particle-table schema
-        (`agglpy.tables.validate_particles`).
+        If the table breaks the particle-table schema (the one
+        `agglpy.tables.make_particles` builds).
 
     Warns
     -----
     DuplicateParticlesWarning
         If an enclosed particle and the one enclosing it are
-        near-identical (`agglpy.tables.find_duplicates`): a detection
-        error that is counted as an enclosed particle.
+        near-identical (centres at most 2 px apart, radii within
+        10 %): a detection error that is counted as an enclosed
+        particle.
 
     Notes
     -----

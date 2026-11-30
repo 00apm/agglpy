@@ -1,4 +1,4 @@
-"""Size classes and distributions (``agglpy.core.distributions``).
+"""Size classes and distributions (``agglpy.core._distributions``).
 
 Hand-worked size classes and one hand-worked distribution, then unit
 tests on tables written by hand.
@@ -12,10 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.distributions import (
-    distribution,
-    size_classes,
-)
+from agglpy.core import distribution, size_classes
 from agglpy.errors import ParamsError, TableError, ValuesNotCountedWarning
 
 RTOL = 1e-12
@@ -113,7 +110,7 @@ def test_distribution_case():
 
 
 # ---------------------------------------------------------------------
-# Unit tests of agglpy.core.distributions
+# Unit tests of agglpy.core._distributions
 # ---------------------------------------------------------------------
 
 

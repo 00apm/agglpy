@@ -1,4 +1,4 @@
-"""Analysis of one image's particles (``agglpy.pipeline.analyze``)."""
+"""Analysis of one image's particles (``agglpy._pipeline.analyze``)."""
 
 import dataclasses
 import os
@@ -9,14 +9,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.region import Bounds
+from agglpy._pipeline import ImageResult, analyze
+from agglpy.core import Bounds
 from agglpy.errors import (
     ParamsError,
     ParticlesOutsideRegionWarning,
     ParticleTableError,
 )
 from agglpy.params import RegionParams
-from agglpy.pipeline import ImageResult, analyze
 from agglpy.tables import make_particles
 
 # Image 100 x 80 px, a quarter cut off: rows 0..59 kept, so the region

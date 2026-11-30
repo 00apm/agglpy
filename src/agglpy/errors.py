@@ -8,6 +8,33 @@ handler for the built-in one catches them too; the warnings subclass
 
 from collections.abc import Iterable
 
+__all__ = [
+    "AgglpyError",
+    "CorrectionMismatchWarning",
+    "DuplicateParticlesWarning",
+    "FileFormatError",
+    "ImageError",
+    "IncompleteRunWarning",
+    "LeftoverFoldersWarning",
+    "LossyImageWarning",
+    "NoParticleSetError",
+    "NoParticlesWarning",
+    "NonCircularParticlesWarning",
+    "NotReadyError",
+    "OutdatedParticlesWarning",
+    "OutputExistsError",
+    "OutputLockedError",
+    "ParamsError",
+    "ParticleTableError",
+    "ParticlesOutsideRegionWarning",
+    "PixelSizeWarning",
+    "SheetError",
+    "TableError",
+    "UnmatchedPathsWarning",
+    "UnreadableRecordWarning",
+    "ValuesNotCountedWarning",
+]
+
 
 class AgglpyError(Exception):
     """Base class of the errors agglpy raises on purpose."""

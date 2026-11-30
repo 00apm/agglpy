@@ -22,9 +22,12 @@ import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-from agglpy.core.agglomerates import find_agglomerates
-from agglpy.core.distributions import distribution, size_classes
-from agglpy.core.properties import agglomerate_properties
+from agglpy.core import (
+    agglomerate_properties,
+    distribution,
+    find_agglomerates,
+    size_classes,
+)
 from agglpy.tables import make_particles
 
 # %% [markdown]

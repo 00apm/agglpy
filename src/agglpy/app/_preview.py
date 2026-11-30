@@ -24,6 +24,17 @@ from numpy.typing import NDArray
 from tqdm.auto import tqdm
 
 from agglpy import _yaml, draw
+from agglpy._export import _check_replaceable
+from agglpy._pipeline._detection import (
+    Stage,
+    configured_steps,
+    cut_region,
+    hct_pass,
+    matching_stages,
+    particles_from_passes,
+    pass_of_particles,
+    preprocess_stages,
+)
 from agglpy.app._config import ImageParams, plain
 from agglpy.app._detect import warn_if_lossy
 from agglpy.app._files import replace_file
@@ -31,10 +42,9 @@ from agglpy.app._records import now, versions
 from agglpy.app._report import warning_text
 from agglpy.app._sources import PathLike, resolve_stored
 from agglpy.app._work import export_folder
-from agglpy.core.detect import hct_edges
-from agglpy.core.region import Bounds
+from agglpy.core._detect import hct_edges
+from agglpy.core._region import Bounds
 from agglpy.errors import OutputExistsError, ParamsError
-from agglpy.export import _check_replaceable
 from agglpy.io import read_image, read_image_metadata
 from agglpy.logger import logger
 from agglpy.params import (
@@ -44,16 +54,6 @@ from agglpy.params import (
     PreprocessParams,
     RegionParams,
     RollingBallParams,
-)
-from agglpy.pipeline._detection import (
-    Stage,
-    configured_steps,
-    cut_region,
-    hct_pass,
-    matching_stages,
-    particles_from_passes,
-    pass_of_particles,
-    preprocess_stages,
 )
 from agglpy.tables import find_duplicates, validate_particles
 
@@ -719,6 +719,30 @@ class Preview:
         draw.image(ax, mine, origin=self._origin())
         return fig
 
+    def stage_array(self, name: str) -> NDArray[np.uint8]:
+        """Return the region after a preprocessing step, as an array.
+
+        The array behind `stage`, for own figures or measurements.
+
+        Parameters
+        ----------
+        name : str
+            A step that ran: ``"median"``, ``"rolling ball"``,
+            ``"clahe"``; or ``"preprocessed"``, the image HCT runs on.
+
+        Returns
+        -------
+        ndarray
+            A new ``uint8`` array of the analysed region.
+
+        Raises
+        ------
+        ParamsError
+            If no step of that name ran.
+        """
+        # a copy: the preview stays as it is when the array is changed
+        return self._stage_image(name).copy()
+
     def edges(
         self,
         k: int,
@@ -731,10 +755,11 @@ class Preview:
     ) -> Figure:
         """Draw the edges HoughCircles sees in range `k`.
 
-        `agglpy.core.detect.hct_edges` on the preprocessed region:
-        white on black, or yellow over `image`. With `compare`, the
-        edges of both previews' range `k`: green only in this one
-        (new), red only in `compare` (gone), white in both.
+        The edges ``cv2.HoughCircles`` builds on the preprocessed
+        region: white on black, or yellow over `image`. With
+        `compare`, the edges of both previews' range `k`: green only in
+        this one (new), red only in `compare` (gone), white in both.
+        `edges_array` gives the edges as an array.
 
         Parameters
         ----------
@@ -817,6 +842,39 @@ class Preview:
         draw.legend(ax, legend)
         return fig
 
+    def edges_array(self, k: int | None = None) -> NDArray[np.uint8]:
+        """Return the edges HoughCircles sees, as an array.
+
+        The array behind `edges`, for own figures or measurements.
+
+        Parameters
+        ----------
+        k : int, optional
+            The range, numbered from 1; None gives the edges of every
+            range together (an edge in any range).
+
+        Returns
+        -------
+        ndarray
+            A new ``uint8`` array of the analysed region: 255 on an
+            edge, 0 elsewhere.
+
+        Raises
+        ------
+        ParamsError
+            If range `k` does not exist.
+        """
+        held = self._state.prepared
+        ranges = _ranges_of(self.params)
+        if k is None and ranges:
+            indices: Sequence[int] = range(len(ranges))
+        else:
+            # without ranges, _index raises the error edges() gives
+            indices = [self._index(1 if k is None else k)]
+        edges = [hct_edges(held.final, ranges[i]) for i in indices]
+        combined: NDArray[np.uint8] = np.maximum.reduce(edges)
+        return combined
+
     def circles(
         self,
         k: int | None = None,
@@ -836,9 +894,9 @@ class Preview:
         judged against what the eye sees; one colour per range, the
         legend with the counts. With `compare`: green the circles
         only in this preview (new), red those only in `compare`
-        (gone), grey those in both, matched with the tolerances of
-        `agglpy.tables.find_duplicates` (a circle that moved is both
-        gone and new).
+        (gone), grey those in both, matched as near-identical
+        (centres at most 2 px apart, radii within 10 %; a circle
+        that moved further is both gone and new).
 
         Parameters
         ----------

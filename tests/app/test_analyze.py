@@ -9,10 +9,11 @@ from typing import ClassVar
 import pandas as pd
 import pytest
 
+from agglpy._pipeline import analyze
 from agglpy.app import Collection, _analyze
 from agglpy.app._analyze import summary_text
 from agglpy.app._sheet import IMAGES_TABLE_COLUMNS, RESERVED_COLUMNS
-from agglpy.core.properties import to_physical
+from agglpy.core import to_physical
 from agglpy.errors import (
     NotReadyError,
     OutdatedParticlesWarning,
@@ -20,7 +21,6 @@ from agglpy.errors import (
     PixelSizeWarning,
 )
 from agglpy.io import read_image_metadata, read_particles, write_particles
-from agglpy.pipeline import analyze
 
 from support.collection import DISCS, work, write_disc_image
 from support.tiffs import write_zeiss

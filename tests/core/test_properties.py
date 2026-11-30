@@ -1,4 +1,4 @@
-"""Particle and agglomerate properties (``agglpy.core.properties``).
+"""Particle and agglomerate properties (``agglpy.core._properties``).
 
 The synthetic cases (``support.synthetic.cases.PROPERTIES``, values
 worked out by hand), then unit tests on hand-worked tables.
@@ -11,15 +11,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core import properties, structure
-from agglpy.core.agglomerates import _contact_rows, find_agglomerates
-from agglpy.core.properties import (
-    DIMENSIONS,
+from agglpy.core import (
+    Bounds,
     agglomerate_properties,
+    find_agglomerates,
     particle_properties,
     to_physical,
 )
-from agglpy.core.region import Bounds
+from agglpy.core import _properties as properties
+from agglpy.core import _structure as structure
+from agglpy.core._agglomerates import _contact_rows
+from agglpy.core._properties import DIMENSIONS
 from agglpy.errors import (
     DuplicateParticlesWarning,
     ParamsError,
@@ -51,7 +53,7 @@ def test_agglomerate_properties(case: Case):
 
 
 # ---------------------------------------------------------------------
-# Unit tests of agglpy.core.properties
+# Unit tests of agglpy.core._properties
 # ---------------------------------------------------------------------
 
 

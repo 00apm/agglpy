@@ -1,4 +1,4 @@
-"""The analysed region (``agglpy.core.region``)."""
+"""The analysed region (``agglpy.core._region``)."""
 
 import dataclasses
 
@@ -6,12 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.region import (
-    Bounds,
-    outside_region,
-    region_bounds,
-    region_slices,
-)
+from agglpy.core import Bounds, inside_region, particle_properties
+from agglpy.core._region import region_bounds, region_slices
 from agglpy.errors import ParamsError, ParticleTableError
 from agglpy.params import RegionParams
 from agglpy.tables import make_particles
@@ -103,57 +99,91 @@ def test_bounds_are_frozen():
         Bounds(0, 0, 1, 1).x_min = 2  # type: ignore[misc]
 
 
-# --- outside_region ---------------------------------------------------
+# --- inside_region ----------------------------------------------------
 
 FULL = Bounds(-0.5, -0.5, 3071.5, 2303.5)  # 3072 x 2304, no cut
 CUT = Bounds(-0.5, -0.5, 3071.5, 2073.5)  # bottom_fraction 0.1
 
 
-def test_outside_region_only_where_nothing_overlaps():
+def test_inside_region_both_rules():
+    # normal, cut by the edge, centre outside but reaching in, outside
     t = make_particles(
         [1500.0, 10.0, -8.0, 3200.0],
         [1000.0, 900.0, 900.0, 900.0],
         [20.0, 25.0, 25.0, 25.0],
     )
-    # normal, cut by the edge, centre outside but reaching in, outside
-    mask = outside_region(t, FULL)
-    assert mask.tolist() == [False, False, False, True]
+    mask = inside_region(t, FULL)
+    assert mask.tolist() == [True, False, False, False]
     assert mask.dtype == bool
+    overlap = inside_region(t, FULL, touches_edge=True)
+    assert overlap.tolist() == [True, True, True, False]
 
 
-def test_touching_the_region_is_not_outside():
-    # right edge at 3071.5: x - r = 3071.5 touches, 0.1 px further is
-    # outside; the corner (3071.5, 2303.5) lies hypot(3, 4) = 5 = r
-    # from the centre: touches
+@pytest.mark.parametrize(
+    ("x", "y"),
+    [(24.5, 900.0), (3046.5, 900.0), (1500.0, 24.5), (1500.0, 2278.5)],
+)
+def test_tangent_from_inside_touches_the_edge(x, y):
+    # x - r == x_min etc. (r = 25): not entirely inside, overlapping;
+    # the same rule as the touches_edge column
+    t = make_particles([x], [y], [25.0])
+    assert inside_region(t, FULL).tolist() == [False]
+    assert inside_region(t, FULL, touches_edge=True).tolist() == [True]
+    edge = particle_properties(t, bounds=FULL)["touches_edge"]
+    assert edge.tolist() == [True]
+
+
+def test_touching_from_outside_overlaps():
+    # right edge at 3071.5: x - r = 3071.5 touches, 0.1 px further does
+    # not; the corner (3071.5, 2303.5) lies hypot(3, 4) = 5 = r from
+    # the centre: touches; left and top edges at -0.5: x + r = -0.5
     t = make_particles(
-        [3096.5, 3096.6, 3074.5], [900.0, 1500.0, 2307.5], [25.0, 25.0, 5.0]
+        [3096.5, 3096.6, 3074.5, -25.5, 900.0],
+        [900.0, 1500.0, 2307.5, 900.0, -25.5],
+        [25.0, 25.0, 5.0, 25.0, 25.0],
     )
-    assert outside_region(t, FULL).tolist() == [False, True, False]
+    overlap = inside_region(t, FULL, touches_edge=True)
+    assert overlap.tolist() == [True, False, True, True, True]
+    assert not inside_region(t, FULL).any()
 
 
-def test_circles_on_the_data_bar_are_outside_the_cut_region():
+def test_circles_on_the_data_bar():
     # bottom edge at 2073.5: 2200 lies 126.5 below (> 20), 2085 only
     # 11.5 (reaches in), 2093.5 exactly 20 (touches)
     t = make_particles(
         [1500.0, 1500.0, 1500.0], [2200.0, 2085.0, 2093.5], [20.0] * 3
     )
-    assert outside_region(t, CUT).tolist() == [True, False, False]
-    assert outside_region(t, FULL).tolist() == [False, False, False]
+    cut = inside_region(t, CUT, touches_edge=True)
+    assert cut.tolist() == [False, True, True]
+    assert inside_region(t, CUT).tolist() == [False, False, False]
+    assert inside_region(t, FULL).tolist() == [True, True, True]
 
 
-def test_outside_region_mask_follows_the_table_index():
+def test_inside_region_mask_follows_the_table_index():
     t = make_particles([10.0, 5000.0], [10.0, 10.0], [5.0, 5.0])
     t.index = [7, 3]
-    mask = outside_region(t, Bounds(-0.5, -0.5, 99.5, 99.5))
+    mask = inside_region(t, Bounds(-0.5, -0.5, 99.5, 99.5))
     assert mask.index.tolist() == [7, 3]
-    assert t.loc[~mask, "id"].tolist() == [1]
+    assert t.loc[mask, "id"].tolist() == [1]
 
 
-def test_outside_region_of_an_empty_table():
-    mask = outside_region(make_particles([], [], []), FULL)
+def test_inside_region_of_an_empty_table():
+    mask = inside_region(make_particles([], [], []), FULL)
     assert len(mask) == 0 and mask.dtype == bool
 
 
-def test_outside_region_names_missing_columns():
+def test_inside_region_names_missing_columns():
     with pytest.raises(ParticleTableError, match="'r'"):
-        outside_region(pd.DataFrame({"x": [1.0], "y": [1.0]}), FULL)
+        inside_region(pd.DataFrame({"x": [1.0], "y": [1.0]}), FULL)
+
+
+def test_inside_region_touches_edge_is_a_keyword_flag():
+    t = make_particles([10.0], [10.0], [5.0])
+    with pytest.raises(TypeError):
+        inside_region(t, FULL, True)  # type: ignore[misc]
+    for value in ("yes", 1):
+        with pytest.raises(
+            ParamsError, match="touches_edge must be True or False"
+        ):
+            inside_region(t, FULL, touches_edge=value)  # type: ignore[arg-type]
+    assert inside_region(t, FULL, touches_edge=np.True_).tolist() == [True]

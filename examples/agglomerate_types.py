@@ -18,8 +18,7 @@
 import numpy as np
 import pandas as pd
 
-from agglpy.core.agglomerates import find_agglomerates
-from agglpy.core.properties import agglomerate_properties
+from agglpy.core import agglomerate_properties, find_agglomerates
 from agglpy.tables import make_particles
 
 # %% [markdown]

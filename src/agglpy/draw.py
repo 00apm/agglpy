@@ -3,8 +3,8 @@
 Static matplotlib figures in px: the particle table's ``x, y, r`` and
 the image share pixel coordinates, pixel centres at integers, y down.
 Figures are made without pyplot, so a loop over many images holds no
-figures in memory; in Jupyter a figure from `figure` / `figure_pair`
-or a `Drawing` as the last expression of a cell shows itself.
+figures in memory; in Jupyter a figure from `figure` or a
+`Drawing` as the last expression of a cell shows itself.
 """
 
 import copy
@@ -36,9 +36,19 @@ from matplotlib.typing import ColorType
 from numpy.typing import NDArray
 
 from agglpy._notebook import ShownFigure, png
-from agglpy.core.agglomerates import _check_contacts, _contact_rows, _Contacts
-from agglpy.core.properties import _outline_arcs
+from agglpy.core._agglomerates import _check_contacts, _contact_rows, _Contacts
+from agglpy.core._properties import _outline_arcs
 from agglpy.errors import ParamsError, TableError
+
+__all__ = [
+    "Drawing",
+    "agglomerates",
+    "color_scale",
+    "figure",
+    "image",
+    "legend",
+    "particles",
+]
 
 # File pixels per inch of the figures from ``figure``: at 72, one point
 # is one pixel (linewidth=2 draws 2 px lines), and width / 72 * 72 gives
@@ -431,7 +441,7 @@ def agglomerates(
         `color_by` column.
     contacts : DataFrame
         All the image's contact pairs, from
-        `agglpy.core.agglomerates.find_agglomerates`; they give the
+        `agglpy.core.find_agglomerates`; they give the
         outline: only circles of a pair cover each other.
     color_by : hashable
         The agglomerate column that gives the colours, as in

@@ -1,6 +1,6 @@
 """Size classes and distributions of any numeric column.
 
-Unit-agnostic, like `agglpy.core.metrics`: edges and values must share
+Unit-agnostic, like `summary`: edges and values must share
 one unit.
 
 See *Results* (``docs/results.md``), section *Size distributions*.
@@ -138,7 +138,7 @@ def distribution(
         Increasing class edges (e.g. `size_classes`), in the unit of
         `column`.
     by : str or list of str, optional
-        As in `agglpy.core.metrics.summary`.
+        As in `summary`.
     closed : {"right", "left"}, default "right"
         Classes ``(a, b]`` (``"right"``) or ``[a, b)`` (``"left"``);
         the outer edge is always included.

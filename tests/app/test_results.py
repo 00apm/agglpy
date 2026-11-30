@@ -13,9 +13,10 @@ import agglpy
 from agglpy import _yaml
 from agglpy.app import Collection
 from agglpy.app._results import Results
-from agglpy.core import distributions, metrics
-from agglpy.core.distributions import size_classes
-from agglpy.core.structure import AGGLOMERATE_COLUMNS, PARTICLE_COLUMNS
+from agglpy.core import _distributions as distributions
+from agglpy.core import _metrics as metrics
+from agglpy.core import size_classes
+from agglpy.core._structure import AGGLOMERATE_COLUMNS, PARTICLE_COLUMNS
 from agglpy.errors import (
     OutputExistsError,
     ParamsError,

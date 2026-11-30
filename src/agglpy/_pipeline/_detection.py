@@ -13,13 +13,13 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
+from agglpy.core._detect import _hough as hct_pass
+from agglpy.core._detect import _merge_passes, _range_boundary_duplicates
 from agglpy.core._grey_image import check_grey_image
-from agglpy.core.detect import _hough as hct_pass
-from agglpy.core.detect import _merge_passes, _range_boundary_duplicates
 
 # imported under another name: the keyword ``preprocess`` would hide it
-from agglpy.core.preprocess import preprocess as core_preprocess
-from agglpy.core.region import Bounds, region_bounds, region_slices
+from agglpy.core._preprocess import preprocess as core_preprocess
+from agglpy.core._region import Bounds, region_bounds, region_slices
 from agglpy.params import (
     HCTParams,
     HCTRange,
@@ -184,7 +184,7 @@ def preprocess_stages(
     """Run the configured preprocessing steps, one stage per step.
 
     The steps run in field order, one core call each; the last stage's
-    image equals ``core.preprocess(cut, preprocess)``.
+    image equals ``core._preprocess.preprocess(cut, preprocess)``.
 
     Parameters
     ----------

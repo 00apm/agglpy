@@ -1,4 +1,4 @@
-"""Population metrics (``agglpy.core.metrics``).
+"""Population metrics (``agglpy.core._metrics``).
 
 The synthetic summary cases (``support.synthetic.cases.SUMMARY``),
 then unit tests on tables written by hand, with hand-worked values.
@@ -11,14 +11,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from agglpy.core.agglomerates import find_agglomerates
-from agglpy.core.metrics import _FAMILIES, _METRICS, summary
-from agglpy.core.properties import (
+from agglpy.core import (
     agglomerate_properties,
+    find_agglomerates,
     particle_properties,
+    structure_properties,
+    summary,
     to_physical,
 )
-from agglpy.core.structure import structure_properties
+from agglpy.core._metrics import _FAMILIES, _METRICS
 from agglpy.errors import ParamsError, TableError
 from agglpy.tables import make_particles
 
@@ -39,7 +40,7 @@ def test_summary_cases(case: Case):
 
 
 # ---------------------------------------------------------------------
-# Unit tests of agglpy.core.metrics
+# Unit tests of agglpy.core._metrics
 # ---------------------------------------------------------------------
 
 

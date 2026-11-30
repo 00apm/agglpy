@@ -5,9 +5,9 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from agglpy.core.agglomerates import find_agglomerates
-from agglpy.core.properties import agglomerate_properties, particle_properties
-from agglpy.core.region import Bounds, outside_region, region_bounds
+from agglpy.core._agglomerates import find_agglomerates
+from agglpy.core._properties import agglomerate_properties, particle_properties
+from agglpy.core._region import Bounds, inside_region, region_bounds
 from agglpy.errors import (
     ParamsError,
     ParticlesOutsideRegionWarning,
@@ -34,11 +34,11 @@ class ImageResult:
         and, with an image size, ``touches_edge``.
     agglomerates : DataFrame
         One row per agglomerate
-        (`agglpy.core.properties.agglomerate_properties`), with
+        (`agglpy.core.agglomerate_properties`), with
         ``touches_edge`` when the image size was given.
     contacts : DataFrame
         The possible contacts between the kept particles, by particle
-        id (`agglpy.core.agglomerates.find_agglomerates`).
+        id (`agglpy.core.find_agglomerates`).
     outside_ids : tuple of int
         Ids of the particles left out as lying entirely outside the
         analysed region, ascending; empty without an image size.
@@ -115,7 +115,7 @@ def analyze(
     DuplicateParticlesWarning
         If an enclosed particle and the one enclosing it are
         near-identical (see
-        `agglpy.core.agglomerates.find_agglomerates`).
+        `agglpy.core.find_agglomerates`).
     """
     if (width is None) != (height is None):
         raise ParamsError("give both width and height, or neither")
@@ -135,7 +135,7 @@ def analyze(
         # a touches_edge from an earlier run with a size is stale
         table = table.drop(columns="touches_edge", errors="ignore")
     else:
-        outside = outside_region(table, bounds)
+        outside = ~inside_region(table, bounds, touches_edge=True)
         outside_ids = tuple(sorted(int(i) for i in table["id"][outside]))
         if outside_ids:
             _warn_outside(outside_ids, len(table), bounds)

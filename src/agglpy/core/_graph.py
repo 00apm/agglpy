@@ -1,4 +1,4 @@
-"""Graph algorithms on contact pairs, for ``agglpy.core.structure``.
+"""Graph algorithms on contact pairs, for ``agglpy.core._structure``.
 
 A graph is ``n`` nodes (row positions) and undirected pairs ``a[k]`` -
 ``b[k]``, each pair once, no pair of a node with itself. Every function

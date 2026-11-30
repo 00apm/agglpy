@@ -6,8 +6,7 @@ import pandas as pd
 import pytest
 
 from agglpy import draw
-from agglpy.core.agglomerates import find_agglomerates
-from agglpy.core.properties import agglomerate_properties
+from agglpy.core import agglomerate_properties, find_agglomerates
 from agglpy.errors import TableError
 from agglpy.tables import make_particles
 

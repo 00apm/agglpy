@@ -8,6 +8,8 @@ from typing import Any
 import pandas as pd
 from tqdm.auto import tqdm
 
+from agglpy._pipeline import ImageResult
+from agglpy._pipeline import analyze as analyze_image
 from agglpy.app._config import ImageParams, plain
 from agglpy.app._config_file import ConfigFile
 from agglpy.app._records import (
@@ -21,11 +23,9 @@ from agglpy.app._results import Origin, Results
 from agglpy.app._sheet import Entry, Sheet, typed_user_columns
 from agglpy.app._status import ImageFacts, image_facts
 from agglpy.app._work import CORRECTED_CSV, HCT_CSV
-from agglpy.core.properties import to_physical
+from agglpy.core._properties import to_physical
 from agglpy.errors import NotReadyError, OutdatedParticlesWarning
 from agglpy.logger import logger
-from agglpy.pipeline import ImageResult
-from agglpy.pipeline import analyze as analyze_image
 
 __all__ = ["run", "summary_text"]
 

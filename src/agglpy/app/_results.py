@@ -26,17 +26,18 @@ from matplotlib.typing import ColorType
 from numpy.typing import ArrayLike
 
 from agglpy import draw as _draw
+from agglpy._export import _check_replaceable, write_results
 from agglpy.app._files import replace_file
 from agglpy.app._report import reemit
 from agglpy.app._sources import PathLike
 from agglpy.app._work import export_folder
-from agglpy.core import distributions
-from agglpy.core import metrics as _metrics
+from agglpy.core import _distributions as distributions
+from agglpy.core import _metrics
+from agglpy.core._agglomerates import select_agglomerates
 from agglpy.core._images import names
-from agglpy.core.agglomerates import select_agglomerates
-from agglpy.core.properties import DIMENSIONS
-from agglpy.core.region import Bounds, region_bounds
-from agglpy.core.structure import (
+from agglpy.core._properties import DIMENSIONS
+from agglpy.core._region import Bounds, region_bounds
+from agglpy.core._structure import (
     AGGLOMERATE_COLUMNS,
     PARTICLE_COLUMNS,
     structure_properties,
@@ -47,7 +48,6 @@ from agglpy.errors import (
     ParamsError,
     TableError,
 )
-from agglpy.export import _check_replaceable, write_results
 from agglpy.io import read_image, read_image_metadata
 from agglpy.params import RegionParams
 
@@ -178,7 +178,7 @@ class Results:
     ) -> pd.DataFrame:
         """Compute the built-in metrics of each group of images, pooled.
 
-        As `agglpy.core.metrics.summary` on these tables.
+        As `agglpy.core.summary` on these tables.
 
         Parameters
         ----------
@@ -208,7 +208,7 @@ class Results:
 
         See Also
         --------
-        agglpy.core.metrics.summary : The computation and the metrics.
+        agglpy.core.summary : The computation and the metrics.
         """
         metrics = self._check_structure(metrics)
         return self._core(
@@ -232,7 +232,7 @@ class Results:
     ) -> pd.DataFrame:
         """Compute the distribution of a column over size classes.
 
-        As `agglpy.core.distributions.distribution` on `images` and one
+        As `agglpy.core.distribution` on `images` and one
         of the tables.
 
         Parameters
@@ -276,7 +276,7 @@ class Results:
 
         See Also
         --------
-        agglpy.core.distributions.distribution : The computation and
+        agglpy.core.distribution : The computation and
             the output columns.
         """
         return self._core(
@@ -384,8 +384,7 @@ class Results:
     def with_structure(self, *, min_core_members: int = 7) -> "Results":
         """Return new results with the structure columns added.
 
-        Particles get ``PARTICLE_COLUMNS`` and agglomerates
-        ``AGGLOMERATE_COLUMNS`` of `agglpy.core.structure`, image by
+        The columns `agglpy.core.structure_properties` adds, image by
         image; lengths are in m. Columns from an earlier call are
         replaced; the results it is called on stay as they are.
 
@@ -407,7 +406,7 @@ class Results:
 
         See Also
         --------
-        agglpy.core.structure.structure_properties : The computation.
+        agglpy.core.structure_properties : The computation.
 
         Notes
         -----
@@ -504,7 +503,6 @@ class Results:
 
         See Also
         --------
-        agglpy.export.write_results : The writer.
         Drawings.export : Drawings of the same results, for a folder
             next to this one.
 

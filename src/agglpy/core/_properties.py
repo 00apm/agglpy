@@ -15,12 +15,8 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-from agglpy.core.agglomerates import (
-    _check_contacts,
-    _contact_rows,
-    _Contacts,
-)
-from agglpy.core.region import Bounds
+from agglpy.core._agglomerates import _check_contacts, _contact_rows, _Contacts
+from agglpy.core._region import Bounds, _inside
 from agglpy.errors import ParticleTableError
 from agglpy.params import _positive
 
@@ -117,8 +113,8 @@ def particle_properties(
         Particle table with ``r`` in px, and ``x``, ``y`` when
         `bounds` is given.
     bounds : Bounds, optional
-        The analysed region (`agglpy.core.region.region_bounds`);
-        None adds no ``touches_edge`` (no image, e.g. imported
+        The analysed region in px; None adds no ``touches_edge``
+        (no image, e.g. imported
         particles).
 
     Returns
@@ -141,8 +137,12 @@ def particle_properties(
     out["volume"] = _sphere_volume(r)
     out["surface"] = _sphere_surface(r)
     if bounds is not None:
-        out["touches_edge"] = _touches_edge(
-            _finite(table, "x"), _finite(table, "y"), r, bounds
+        out["touches_edge"] = ~_inside(
+            _finite(table, "x"),
+            _finite(table, "y"),
+            r,
+            bounds,
+            touches_edge=False,
         )
     return out
 
@@ -171,8 +171,7 @@ def agglomerate_properties(
         The contacts table from `find_agglomerates` for these
         particles, all of it (``inside`` is not read).
     bounds : Bounds, optional
-        The analysed region (`agglpy.core.region.region_bounds`);
-        None adds no ``touches_edge``.
+        The analysed region in px; None adds no ``touches_edge``.
 
     Returns
     -------
@@ -232,7 +231,7 @@ def agglomerate_properties(
         D_feret_max=_feret_max(groups, x, y, r),
     )
     if bounds is not None:
-        edge = _touches_edge(x, y, r, bounds)
+        edge = ~_inside(x, y, r, bounds, touches_edge=False)
         # any member: the number of members at the edge is > 0
         columns["touches_edge"] = groups.sum(edge.astype(np.float64)) > 0
     return pd.DataFrame(columns)
@@ -242,9 +241,10 @@ def to_physical(table: pd.DataFrame, pixel_size: float) -> pd.DataFrame:
     """Convert a particle or agglomerate table to physical units.
 
     Each built-in column in the table is multiplied by `pixel_size` to
-    the power of its dimension: ``x, y, r`` and the lengths of
-    `DIMENSIONS` by p, areas by p², volumes by p³. Counts, ratios and
-    every other column are left as they are.
+    the power of its dimension: ``x, y, r`` and every length
+    (``D``, ``rg``, ``D_feret_max``, ``branch_length``, …) by p,
+    areas by p², volumes by p³. Counts, ratios and every other
+    column are left as they are.
 
     Parameters
     ----------
@@ -645,22 +645,6 @@ def _pair_max_rows(
     span = np.sqrt(dx * dx + dy * dy) + r[:, :, None] + r[:, None, :]
     best: NDArray[np.float64] = span.reshape(len(x), -1).max(axis=1)
     return best
-
-
-def _touches_edge(
-    x: NDArray[np.float64],
-    y: NDArray[np.float64],
-    r: NDArray[np.float64],
-    bounds: Bounds,
-) -> NDArray[np.bool_]:
-    # "reaches": a circle exactly at the edge counts (<=, >=)
-    touches: NDArray[np.bool_] = (
-        (x - r <= bounds.x_min)
-        | (x + r >= bounds.x_max)
-        | (y - r <= bounds.y_min)
-        | (y + r >= bounds.y_max)
-    )
-    return touches
 
 
 def _sphere_volume(r: NDArray[np.float64]) -> NDArray[np.float64]:

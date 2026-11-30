@@ -39,6 +39,13 @@ from agglpy.tables import (
     validate_particles,
 )
 
+__all__ = [
+    "ImageMetadata",
+    "read_image",
+    "read_image_metadata",
+    "read_particles",
+]
+
 PathLike = str | os.PathLike[str]
 
 # ---------------------------------------------------------------------
@@ -343,7 +350,7 @@ def read_particles(path: PathLike, *, format: str = "auto") -> pd.DataFrame:
     """Read a particle file into a particle table (px).
 
     Two formats, recognised by their header columns: ``"agglpy"``
-    (``id, x, y, r``, written by `write_particles`, read unchanged)
+    (``id, x, y, r``, the files agglpy writes, read unchanged)
     and ``"imagej"`` (the CSV of Fiji's ROI Manager: ``Index, Type, X,
     Y, Width, Height``). Only the geometry is read; other columns in
     the file are ignored.
@@ -378,8 +385,8 @@ def read_particles(path: PathLike, *, format: str = "auto") -> pd.DataFrame:
     NonCircularParticlesWarning
         If ImageJ shapes were read as circles or dropped.
     DuplicateParticlesWarning
-        If the file holds near-identical circles (see
-        `agglpy.tables.find_duplicates`).
+        If the file holds near-identical circles (centres at most
+        2 px apart, radii within 10 %).
 
     Notes
     -----

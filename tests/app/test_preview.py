@@ -13,8 +13,9 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-import agglpy.core.preprocess as core_preprocess
+import agglpy.core._preprocess as core_preprocess
 from agglpy import _yaml
+from agglpy._pipeline import detect_particles
 from agglpy.app import Collection, Preview
 from agglpy.app import _preview as preview_module
 from agglpy.app._config import to_params
@@ -30,7 +31,6 @@ from agglpy.params import (
     PreprocessParams,
     RollingBallParams,
 )
-from agglpy.pipeline import detect_particles
 
 from support.collection import work
 from support.render import render
