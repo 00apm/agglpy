@@ -136,13 +136,15 @@ def test_tangent_from_inside_touches_the_edge(x, y):
 def test_touching_from_outside_overlaps():
     # right edge at 3071.5: x - r = 3071.5 touches, 0.1 px further does
     # not; the corner (3071.5, 2303.5) lies hypot(3, 4) = 5 = r from
-    # the centre: touches
+    # the centre: touches; left and top edges at -0.5: x + r = -0.5
     t = make_particles(
-        [3096.5, 3096.6, 3074.5], [900.0, 1500.0, 2307.5], [25.0, 25.0, 5.0]
+        [3096.5, 3096.6, 3074.5, -25.5, 900.0],
+        [900.0, 1500.0, 2307.5, 900.0, -25.5],
+        [25.0, 25.0, 5.0, 25.0, 25.0],
     )
     overlap = inside_region(t, FULL, touches_edge=True)
-    assert overlap.tolist() == [True, False, True]
-    assert inside_region(t, FULL).tolist() == [False, False, False]
+    assert overlap.tolist() == [True, False, True, True, True]
+    assert not inside_region(t, FULL).any()
 
 
 def test_circles_on_the_data_bar():
