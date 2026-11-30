@@ -8,7 +8,7 @@ from a collection, another program or a hand correction. By step:
   `to_physical`
 - structure: `structure_properties`, `chain_path`, `SEGMENT_TYPES`
 - statistics: `summary`, `distribution`, `size_classes`
-- region: `Bounds`
+- region: `Bounds`, `inside_region`
 """
 
 from agglpy.core._agglomerates import find_agglomerates, select_agglomerates
@@ -19,7 +19,7 @@ from agglpy.core._properties import (
     particle_properties,
     to_physical,
 )
-from agglpy.core._region import Bounds
+from agglpy.core._region import Bounds, inside_region
 from agglpy.core._structure import (
     SEGMENT_TYPES,
     chain_path,
@@ -33,6 +33,7 @@ __all__ = [
     "chain_path",
     "distribution",
     "find_agglomerates",
+    "inside_region",
     "particle_properties",
     "select_agglomerates",
     "size_classes",

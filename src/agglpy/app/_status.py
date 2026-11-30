@@ -37,7 +37,7 @@ from agglpy.app._work import (
     image_folder,
     inspect,
 )
-from agglpy.core._region import outside_region, region_bounds
+from agglpy.core._region import inside_region, region_bounds
 from agglpy.errors import FileFormatError, LeftoverFoldersWarning
 from agglpy.io import ImageMetadata, read_image_metadata
 from agglpy.params import RegionParams
@@ -300,9 +300,12 @@ def _row(facts: ImageFacts) -> dict[str, object]:
                 None
                 if facts.size is None
                 else int(
-                    outside_region(
-                        used.particles,
-                        region_bounds(RegionParams(), *facts.size),
+                    (
+                        ~inside_region(
+                            used.particles,
+                            region_bounds(RegionParams(), *facts.size),
+                            touches_edge=True,
+                        )
                     ).sum()
                 )
             )

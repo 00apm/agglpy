@@ -16,7 +16,7 @@ import pandas as pd
 from numpy.typing import NDArray
 
 from agglpy.core._agglomerates import _check_contacts, _contact_rows, _Contacts
-from agglpy.core._region import Bounds
+from agglpy.core._region import Bounds, _inside
 from agglpy.errors import ParticleTableError
 from agglpy.params import _positive
 
@@ -137,8 +137,12 @@ def particle_properties(
     out["volume"] = _sphere_volume(r)
     out["surface"] = _sphere_surface(r)
     if bounds is not None:
-        out["touches_edge"] = _touches_edge(
-            _finite(table, "x"), _finite(table, "y"), r, bounds
+        out["touches_edge"] = ~_inside(
+            _finite(table, "x"),
+            _finite(table, "y"),
+            r,
+            bounds,
+            touches_edge=False,
         )
     return out
 
@@ -227,7 +231,7 @@ def agglomerate_properties(
         D_feret_max=_feret_max(groups, x, y, r),
     )
     if bounds is not None:
-        edge = _touches_edge(x, y, r, bounds)
+        edge = ~_inside(x, y, r, bounds, touches_edge=False)
         # any member: the number of members at the edge is > 0
         columns["touches_edge"] = groups.sum(edge.astype(np.float64)) > 0
     return pd.DataFrame(columns)
@@ -640,22 +644,6 @@ def _pair_max_rows(
     span = np.sqrt(dx * dx + dy * dy) + r[:, :, None] + r[:, None, :]
     best: NDArray[np.float64] = span.reshape(len(x), -1).max(axis=1)
     return best
-
-
-def _touches_edge(
-    x: NDArray[np.float64],
-    y: NDArray[np.float64],
-    r: NDArray[np.float64],
-    bounds: Bounds,
-) -> NDArray[np.bool_]:
-    # "reaches": a circle exactly at the edge counts (<=, >=)
-    touches: NDArray[np.bool_] = (
-        (x - r <= bounds.x_min)
-        | (x + r >= bounds.x_max)
-        | (y - r <= bounds.y_min)
-        | (y + r >= bounds.y_max)
-    )
-    return touches
 
 
 def _sphere_volume(r: NDArray[np.float64]) -> NDArray[np.float64]:

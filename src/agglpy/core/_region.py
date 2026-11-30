@@ -2,8 +2,9 @@
 
 The region is needed in two forms half a pixel apart (pixel centres at
 integers, see ``agglpy.tables``): array indices to cut the image, and
-pixel-centre coordinates for ``touches_edge``; its area is the field of
-view. All three come from one `Bounds`, so they can't disagree.
+pixel-centre coordinates for ``touches_edge`` and `inside_region`; its
+area is the field of view. All three come from one `Bounds`, so they
+can't disagree.
 
 See *Methodology* (``docs/methodology.md``), section *1. Input image
 preprocessing*.
@@ -15,6 +16,7 @@ from fractions import Fraction
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from agglpy.errors import ParamsError, ParticleTableError
 from agglpy.params import RegionParams, _integer
@@ -22,10 +24,12 @@ from agglpy.params import RegionParams, _integer
 
 @dataclass(frozen=True)
 class Bounds:
-    """The analysed rectangle in px, pixel-centre convention.
+    """A rectangle in px: the analysed region or a window.
 
-    Pixel ``i`` covers ``[i - 0.5, i + 0.5)``, so a region of whole
-    pixels has its edges at ``k - 0.5``.
+    Pixel-centre convention: pixel ``i`` covers ``[i - 0.5, i + 0.5)``,
+    so a rectangle of whole pixels has its edges at ``k - 0.5``; the
+    whole of a ``width`` x ``height`` image is ``Bounds(-0.5, -0.5,
+    width - 0.5, height - 0.5)``.
 
     Attributes
     ----------
@@ -119,45 +123,77 @@ def region_slices(bounds: Bounds) -> tuple[slice, slice]:
     return rows, cols
 
 
-def outside_region(
-    particles: pd.DataFrame, bounds: Bounds
+def inside_region(
+    particles: pd.DataFrame, bounds: Bounds, *, touches_edge: bool = False
 ) -> "pd.Series[bool]":
-    """Mark the circles that don't overlap the analysed region at all.
+    """Mark the circles that lie inside a rectangle.
 
-    A circle is outside when the distance from its centre to the
-    `bounds` rectangle is larger than ``r``. A circle that only touches
-    the rectangle, is cut by an edge or has its centre outside but
-    still reaches in is not outside.
+    By default a circle is inside when it lies entirely inside, not
+    reaching the edge: the opposite of the ``touches_edge`` column of
+    `particle_properties` with the same `bounds`. With `touches_edge`,
+    a circle reaching the edge counts too, so the mask marks every
+    circle that overlaps the rectangle at all.
 
     Parameters
     ----------
     particles : DataFrame
         A validated particle table with ``x``, ``y``, ``r`` in px.
     bounds : Bounds
-        The analysed rectangle, from `region_bounds`.
+        The rectangle, e.g. the analysed region.
+    touches_edge : bool, default False
+        Also mark the circles that touch or cross the edge, or have
+        their centre outside but reach in.
 
     Returns
     -------
     Series of bool
-        A mask on ``particles.index``: ``particles[~mask]`` keeps the
-        circles that overlap the region.
+        A mask on ``particles.index``: ``particles[mask]`` keeps the
+        circles inside.
 
     Raises
     ------
     ParticleTableError
         If ``x``, ``y`` or ``r`` is missing.
+    ParamsError
+        If `touches_edge` is not True / False.
 
     Notes
     -----
-    The region lies inside the image, so a circle outside the image is
-    outside the region too. A NaN coordinate, which validation rejects,
-    would count as not outside.
+    A NaN coordinate, which validation rejects, counts as not inside.
     """
+    if not isinstance(touches_edge, (bool, np.bool_)):
+        raise ParamsError(
+            f"touches_edge must be True or False, got {touches_edge!r}"
+        )
     missing = [c for c in ("x", "y", "r") if c not in particles.columns]
     if missing:
         raise ParticleTableError(f"missing columns: {missing}")
     x, y, r = (particles[c].to_numpy(dtype=float) for c in ("x", "y", "r"))
-    # distance from the centre to the nearest point of the rectangle
+    mask = _inside(x, y, r, bounds, touches_edge=bool(touches_edge))
+    return pd.Series(mask, index=particles.index)
+
+
+def _inside(
+    x: NDArray[np.float64],
+    y: NDArray[np.float64],
+    r: NDArray[np.float64],
+    bounds: Bounds,
+    *,
+    touches_edge: bool,
+) -> NDArray[np.bool_]:
+    if not touches_edge:
+        # entirely inside: a circle exactly at the edge already reaches
+        # it (and may be cut off)
+        inside: NDArray[np.bool_] = (
+            (x - r > bounds.x_min)
+            & (x + r < bounds.x_max)
+            & (y - r > bounds.y_min)
+            & (y + r < bounds.y_max)
+        )
+        return inside
+    # overlapping: distance from the centre to the nearest point of the
+    # rectangle at most r (touching counts)
     dx = np.maximum(np.maximum(bounds.x_min - x, x - bounds.x_max), 0.0)
     dy = np.maximum(np.maximum(bounds.y_min - y, y - bounds.y_max), 0.0)
-    return pd.Series(np.hypot(dx, dy) > r, index=particles.index)
+    overlap: NDArray[np.bool_] = np.hypot(dx, dy) <= r
+    return overlap

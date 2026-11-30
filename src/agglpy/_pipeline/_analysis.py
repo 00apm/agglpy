@@ -7,7 +7,7 @@ import pandas as pd
 
 from agglpy.core._agglomerates import find_agglomerates
 from agglpy.core._properties import agglomerate_properties, particle_properties
-from agglpy.core._region import Bounds, outside_region, region_bounds
+from agglpy.core._region import Bounds, inside_region, region_bounds
 from agglpy.errors import (
     ParamsError,
     ParticlesOutsideRegionWarning,
@@ -135,7 +135,7 @@ def analyze(
         # a touches_edge from an earlier run with a size is stale
         table = table.drop(columns="touches_edge", errors="ignore")
     else:
-        outside = outside_region(table, bounds)
+        outside = ~inside_region(table, bounds, touches_edge=True)
         outside_ids = tuple(sorted(int(i) for i in table["id"][outside]))
         if outside_ids:
             _warn_outside(outside_ids, len(table), bounds)

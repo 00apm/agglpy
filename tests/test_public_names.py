@@ -17,6 +17,7 @@ CORE = {
     "chain_path",
     "distribution",
     "find_agglomerates",
+    "inside_region",
     "particle_properties",
     "select_agglomerates",
     "size_classes",
