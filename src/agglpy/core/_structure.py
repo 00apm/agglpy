@@ -88,11 +88,15 @@ def structure_properties(
     Returns
     -------
     particles : DataFrame
-        A copy of `particles` with the `PARTICLE_COLUMNS`, replacing
-        any from an earlier run; other columns, row order and index
-        kept.
+        A copy of `particles` with the particle structure columns
+        (``segment_type``, ``segment_id``, ``branch_depth``,
+        ``branch_length``, ``tip``, ``dangling_end_depth``,
+        ``dangling_end_length``), replacing any from an earlier
+        run; other columns, row order and index kept.
     agglomerates : DataFrame
-        A copy of `agglomerates` with the `AGGLOMERATE_COLUMNS`, in the
+        A copy of `agglomerates` with the agglomerate structure
+        columns (``longest_chain``, ``branch_count``, the core,
+        link and dangling-end counts and their maxima), in the
         same way.
 
     Raises

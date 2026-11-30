@@ -3,8 +3,8 @@
 Static matplotlib figures in px: the particle table's ``x, y, r`` and
 the image share pixel coordinates, pixel centres at integers, y down.
 Figures are made without pyplot, so a loop over many images holds no
-figures in memory; in Jupyter a figure from `figure` / `figure_pair`
-or a `Drawing` as the last expression of a cell shows itself.
+figures in memory; in Jupyter a figure from `figure` or a
+`Drawing` as the last expression of a cell shows itself.
 """
 
 import copy

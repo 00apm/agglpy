@@ -894,9 +894,9 @@ class Preview:
         judged against what the eye sees; one colour per range, the
         legend with the counts. With `compare`: green the circles
         only in this preview (new), red those only in `compare`
-        (gone), grey those in both, matched with the tolerances of
-        `agglpy.tables.find_duplicates` (a circle that moved is both
-        gone and new).
+        (gone), grey those in both, matched as near-identical
+        (centres at most 2 px apart, radii within 10 %; a circle
+        that moved further is both gone and new).
 
         Parameters
         ----------

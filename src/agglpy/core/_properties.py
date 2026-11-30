@@ -241,9 +241,10 @@ def to_physical(table: pd.DataFrame, pixel_size: float) -> pd.DataFrame:
     """Convert a particle or agglomerate table to physical units.
 
     Each built-in column in the table is multiplied by `pixel_size` to
-    the power of its dimension: ``x, y, r`` and the lengths of
-    `DIMENSIONS` by p, areas by p², volumes by p³. Counts, ratios and
-    every other column are left as they are.
+    the power of its dimension: ``x, y, r`` and every length
+    (``D``, ``rg``, ``D_feret_max``, ``branch_length``, …) by p,
+    areas by p², volumes by p³. Counts, ratios and every other
+    column are left as they are.
 
     Parameters
     ----------

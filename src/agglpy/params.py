@@ -103,7 +103,8 @@ class HCTRange:
         Upper threshold of the Canny edge detector inside OpenCV's
         HoughCircles (``param1``); > 0. OpenCV rounds it to an
         integer; the lower threshold is half of that, rounded down
-        (`Preview.edges` shows the edges).
+        (`agglpy.Preview.edges` shows the edges,
+        `agglpy.Preview.edges_array` gives them as an array).
     accumulator_threshold : float, default 15.0
         Votes a centre needs (``param2``), > 0, rounded to an integer
         by OpenCV; lower values find more circles, and more false

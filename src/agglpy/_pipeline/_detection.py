@@ -184,7 +184,7 @@ def preprocess_stages(
     """Run the configured preprocessing steps, one stage per step.
 
     The steps run in field order, one core call each; the last stage's
-    image equals ``core.preprocess(cut, preprocess)``.
+    image equals ``core._preprocess.preprocess(cut, preprocess)``.
 
     Parameters
     ----------
