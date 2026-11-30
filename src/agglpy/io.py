@@ -39,6 +39,13 @@ from agglpy.tables import (
     validate_particles,
 )
 
+__all__ = [
+    "ImageMetadata",
+    "read_image",
+    "read_image_metadata",
+    "read_particles",
+]
+
 PathLike = str | os.PathLike[str]
 
 # ---------------------------------------------------------------------

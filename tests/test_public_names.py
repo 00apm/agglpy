@@ -2,9 +2,13 @@
 
 import importlib
 import importlib.util
+from types import ModuleType
+
+import pytest
 
 import agglpy
 import agglpy.core
+from agglpy import draw, errors, io, logger, params, tables
 
 CORE = {
     "Bounds",
@@ -62,3 +66,76 @@ def test_internal_packages() -> None:
     importlib.import_module("agglpy._pipeline")
     assert importlib.util.find_spec("agglpy.pipeline") is None
     assert importlib.util.find_spec("agglpy.export") is None
+
+
+@pytest.mark.parametrize(
+    ("module", "expected"),
+    [
+        (
+            params,
+            {
+                "ClaheParams",
+                "HCTParams",
+                "HCTRange",
+                "PreprocessParams",
+                "RegionParams",
+                "RollingBallParams",
+            },
+        ),
+        (logger, {"logger"}),
+        (tables, {"make_particles"}),
+        (
+            io,
+            {
+                "ImageMetadata",
+                "read_image",
+                "read_image_metadata",
+                "read_particles",
+            },
+        ),
+        (
+            draw,
+            {
+                "Drawing",
+                "agglomerates",
+                "color_scale",
+                "figure",
+                "image",
+                "legend",
+                "particles",
+            },
+        ),
+    ],
+    ids=lambda v: v.__name__ if isinstance(v, ModuleType) else "",
+)
+def test_root_module_lists(module: ModuleType, expected: set[str]) -> None:
+    assert set(module.__all__) == expected
+    assert len(module.__all__) == len(expected)
+    for name in expected:
+        assert hasattr(module, name)
+
+
+def test_errors_lists_every_class() -> None:
+    defined = {
+        name
+        for name, obj in vars(errors).items()
+        if isinstance(obj, type)
+        and obj.__module__ == "agglpy.errors"
+        and issubclass(obj, (errors.AgglpyError, UserWarning))
+    }
+    assert set(errors.__all__) == defined
+    assert "AgglpyError" in defined
+    assert len(defined) == 24
+
+
+def test_left_out_names_still_import() -> None:
+    for module, name in [
+        (tables, "find_duplicates"),
+        (tables, "validate_particles"),
+        (tables, "PARTICLE_COLUMNS"),
+        (io, "write_particles"),
+        (io, "particle_format"),
+        (draw, "figure_pair"),
+    ]:
+        assert hasattr(module, name)
+        assert name not in module.__all__

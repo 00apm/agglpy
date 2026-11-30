@@ -16,6 +16,15 @@ import numpy as np
 
 from agglpy.errors import ParamsError
 
+__all__ = [
+    "ClaheParams",
+    "HCTParams",
+    "HCTRange",
+    "PreprocessParams",
+    "RegionParams",
+    "RollingBallParams",
+]
+
 
 def _number(name: str, value: object) -> float:
     """Return ``value`` as a float, rejecting bools, text and NaN/inf.
