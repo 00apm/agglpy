@@ -719,6 +719,30 @@ class Preview:
         draw.image(ax, mine, origin=self._origin())
         return fig
 
+    def stage_array(self, name: str) -> NDArray[np.uint8]:
+        """Return the region after a preprocessing step, as an array.
+
+        The array behind `stage`, for own figures or measurements.
+
+        Parameters
+        ----------
+        name : str
+            A step that ran: ``"median"``, ``"rolling ball"``,
+            ``"clahe"``; or ``"preprocessed"``, the image HCT runs on.
+
+        Returns
+        -------
+        ndarray
+            A new ``uint8`` array of the analysed region.
+
+        Raises
+        ------
+        ParamsError
+            If no step of that name ran.
+        """
+        # a copy: the preview stays as it is when the array is changed
+        return self._stage_image(name).copy()
+
     def edges(
         self,
         k: int,
@@ -735,6 +759,7 @@ class Preview:
         region: white on black, or yellow over `image`. With
         `compare`, the edges of both previews' range `k`: green only in
         this one (new), red only in `compare` (gone), white in both.
+        `edges_array` gives the edges as an array.
 
         Parameters
         ----------
@@ -816,6 +841,39 @@ class Preview:
         _paint(ax, layers)
         draw.legend(ax, legend)
         return fig
+
+    def edges_array(self, k: int | None = None) -> NDArray[np.uint8]:
+        """Return the edges HoughCircles sees, as an array.
+
+        The array behind `edges`, for own figures or measurements.
+
+        Parameters
+        ----------
+        k : int, optional
+            The range, numbered from 1; None gives the edges of every
+            range together (an edge in any range).
+
+        Returns
+        -------
+        ndarray
+            A new ``uint8`` array of the analysed region: 255 on an
+            edge, 0 elsewhere.
+
+        Raises
+        ------
+        ParamsError
+            If range `k` does not exist.
+        """
+        held = self._state.prepared
+        ranges = _ranges_of(self.params)
+        if k is None and ranges:
+            indices: Sequence[int] = range(len(ranges))
+        else:
+            # without ranges, _index raises the error edges() gives
+            indices = [self._index(1 if k is None else k)]
+        edges = [hct_edges(held.final, ranges[i]) for i in indices]
+        combined: NDArray[np.uint8] = np.maximum.reduce(edges)
+        return combined
 
     def circles(
         self,

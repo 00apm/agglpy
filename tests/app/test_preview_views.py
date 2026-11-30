@@ -82,6 +82,14 @@ def test_edges_view_is_hct_edges(p: Preview) -> None:
     raw = p._state.prepared.raw
     off = ~(hct_edges(final, p.params.hct.ranges[0]) > 0)
     np.testing.assert_array_equal(over[:, :, 2][off], raw[:144][off])
+    # the arrays behind the view: one range, or every range together
+    first, second = (hct_edges(final, r) for r in p.params.hct.ranges)
+    np.testing.assert_array_equal(p.edges_array(1), first)
+    np.testing.assert_array_equal(p.edges_array(2), second)
+    together = p.edges_array()
+    np.testing.assert_array_equal(together, np.maximum(first, second))
+    assert together.dtype == np.uint8 and together.shape == (144, 200)
+    assert set(np.unique(together)) == {0, 255}
 
 
 def test_circles_display_defaults_and_options(p: Preview) -> None:
@@ -227,11 +235,20 @@ def test_stage_preprocessed_is_what_hct_sees(p: Preview) -> None:
     np.testing.assert_array_equal(
         render(p.stage("preprocessed"))[:, :, 0], held["clahe"]
     )
+    # the arrays behind the views, the analysed region
+    array = p.stage_array("preprocessed")
+    assert array.dtype == np.uint8 and array.shape == (144, 200)
+    np.testing.assert_array_equal(array, held["clahe"])
+    for name in ("median", "rolling ball", "clahe"):
+        np.testing.assert_array_equal(p.stage_array(name), held[name])
     # no preprocessing: the raw region
     off = p.change_preprocess(median_blur=None, rolling_ball=None, clahe=None)
     np.testing.assert_array_equal(
         render(off.stage("preprocessed"))[:, :, 0],
         p._state.prepared.raw[:144],
+    )
+    np.testing.assert_array_equal(
+        off.stage_array("preprocessed"), p._state.prepared.raw[:144]
     )
     fig = off.stage("preprocessed", compare=p)
     shown = render(fig)  # inner windows: the panel labels sit top left
@@ -245,6 +262,36 @@ def test_stage_preprocessed_is_what_hct_sees(p: Preview) -> None:
     assert 'p.stage("preprocessed")' in repr(off)
     with pytest.raises(ParamsError, match='"preprocessed": the image HCT'):
         p.stage("blur")
+
+
+def test_arrays_are_copies(p: Preview) -> None:
+    for get in (lambda: p.stage_array("preprocessed"), p.edges_array):
+        before = get().copy()
+        array = get()
+        assert array.flags.writeable
+        array[:] = 7
+        np.testing.assert_array_equal(get(), before)
+    held = {s.name: s.image for s in p._state.prepared.stages}
+    np.testing.assert_array_equal(
+        render(p.stage("preprocessed"))[:, :, 0], held["clahe"]
+    )
+
+
+def test_array_errors_match_the_views(p: Preview) -> None:
+    with pytest.raises(
+        ParamsError,
+        match="no stage 'blur': T1 ran median, rolling ball, clahe",
+    ):
+        p.stage_array("blur")
+    for k, message in [
+        (0, "range 0 does not exist"),
+        (3, "range 3 does not exist"),
+        (True, "range must be an int"),
+    ]:
+        with pytest.raises(ParamsError, match=message):
+            p.edges(k)
+        with pytest.raises(ParamsError, match=message):
+            p.edges_array(k)
 
 
 def test_circles_compare_overlay(pair: tuple[Preview, Preview]) -> None:
