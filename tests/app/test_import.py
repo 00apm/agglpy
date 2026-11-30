@@ -3,7 +3,6 @@
 import os
 import shutil
 import stat
-from datetime import date
 from pathlib import Path
 
 import pytest
@@ -132,12 +131,15 @@ def test_reimport_replaces_and_says_what(
     particles_col: Collection, fiji_csv: Path
 ) -> None:
     particles_col.import_particles("D7-017", fiji_csv)
+    # the first import's date from its record, not the clock: a run
+    # across midnight would otherwise fail
+    first = read_record(corrected_record(particles_col), CorrectionRecord)
+    assert first is not None
     rep = particles_col.import_particles("D7-017", fiji_csv)
     assert rep["outcome"].tolist() == ["replaced"]
     assert rep["message"][0] == (
         f"replaced correction from {fiji_csv.resolve().as_posix()} (2 "
-        "particles, imported "
-        f"{date.today().isoformat()})"
+        f"particles, imported {first.created[:10]})"
     )
 
 
