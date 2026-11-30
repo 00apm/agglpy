@@ -1,6 +1,6 @@
 """Regression snapshots of the pipeline on D7-017 and D7-019.
 
-Two paths per image, both through ``agglpy.pipeline``:
+Two paths per image, both through ``agglpy._pipeline``:
 
 - automatic: ``detect_particles`` (region cut 0.1, no preprocessing,
   the HCT ranges below) → ``analyze``;
@@ -29,9 +29,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from agglpy._pipeline import ImageResult, analyze, detect_particles
 from agglpy.io import read_image, read_image_metadata, read_particles
 from agglpy.params import HCTParams, HCTRange, RegionParams
-from agglpy.pipeline import ImageResult, analyze, detect_particles
 
 from support.paths import DATA_DIR, IMAGES_DIR, PARTICLES_DIR
 

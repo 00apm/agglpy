@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 from tqdm.auto import tqdm
 
+from agglpy._pipeline import detect_particles
 from agglpy.app._config import ImageParams
 from agglpy.app._config_file import ConfigFile
 from agglpy.app._files import replace_file
@@ -37,7 +38,6 @@ from agglpy.errors import (
 )
 from agglpy.io import read_image, write_particles
 from agglpy.logger import logger
-from agglpy.pipeline import detect_particles
 
 __all__ = ["run", "warn_if_lossy"]
 

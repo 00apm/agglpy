@@ -1,5 +1,8 @@
 """The public names of agglpy's packages and modules (their __all__)."""
 
+import importlib
+import importlib.util
+
 import agglpy
 import agglpy.core
 
@@ -52,3 +55,10 @@ def test_top_level_names_unchanged() -> None:
         "size_classes",
     ]
     assert agglpy.size_classes is agglpy.core.size_classes
+
+
+def test_internal_packages() -> None:
+    importlib.import_module("agglpy._export")
+    importlib.import_module("agglpy._pipeline")
+    assert importlib.util.find_spec("agglpy.pipeline") is None
+    assert importlib.util.find_spec("agglpy.export") is None

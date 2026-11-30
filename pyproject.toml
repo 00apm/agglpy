@@ -133,8 +133,8 @@ checks = [
 exclude = [
     '\._',  # private names, dunders; __init__ (params in the class)
     # names in private modules, except the ones a package exports
-    # (agglpy.app, then agglpy.core, then the internal pipeline's)
-    '^_\w+\.(?!(Collection|Drawings|Image|ImageParams|Preview|Results|Bounds|agglomerate_properties|chain_path|distribution|find_agglomerates|particle_properties|select_agglomerates|size_classes|structure_properties|summary|to_physical|ImageResult|analyze|detect_particles)\b)',
+    # (agglpy.app, then agglpy.core)
+    '^_\w+\.(?!(Collection|Drawings|Image|ImageParams|Preview|Results|Bounds|agglomerate_properties|chain_path|distribution|find_agglomerates|particle_properties|select_agglomerates|size_classes|structure_properties|summary|to_physical)\b)',
 ]
 # Properties have a noun-phrase summary and no Returns section.
 override_RT01 = ['^(The|A|An|Whether) ']
@@ -186,14 +186,14 @@ forbidden_modules = ["yaml"]
 name = "Foundation, core, pipeline, io and export never import plotting or progress bars (rules 1, 4)"
 type = "forbidden"
 source_modules = [
+    "agglpy._export",
+    "agglpy._pipeline",
     "agglpy._yaml",
     "agglpy.core",
     "agglpy.errors",
-    "agglpy.export",
     "agglpy.io",
     "agglpy.logger",
     "agglpy.params",
-    "agglpy.pipeline",
     "agglpy.tables",
 ]
 forbidden_modules = ["matplotlib", "tqdm"]
@@ -204,18 +204,18 @@ forbidden_modules = ["matplotlib", "tqdm"]
 name = "Foundation, core and pipeline never import the edges"
 type = "forbidden"
 source_modules = [
+    "agglpy._pipeline",
     "agglpy._yaml",
     "agglpy.core",
     "agglpy.errors",
     "agglpy.logger",
     "agglpy.params",
-    "agglpy.pipeline",
     "agglpy.tables",
 ]
 forbidden_modules = [
+    "agglpy._export",
     "agglpy._notebook",
     "agglpy.draw",
-    "agglpy.export",
     "agglpy.io",
 ]
 
@@ -224,7 +224,7 @@ forbidden_modules = [
 [[tool.importlinter.contracts]]
 name = "The io and export edges never import the core"
 type = "forbidden"
-source_modules = ["agglpy.export", "agglpy.io"]
+source_modules = ["agglpy._export", "agglpy.io"]
 forbidden_modules = ["agglpy.core"]
 
 # Dependencies point down: the core never calls the layer above it.
@@ -239,23 +239,23 @@ source_modules = [
     "agglpy.params",
     "agglpy.tables",
 ]
-forbidden_modules = ["agglpy.pipeline"]
+forbidden_modules = ["agglpy._pipeline"]
 
 # Dependencies point down: only frontends use the application layer.
 [[tool.importlinter.contracts]]
 name = "Nothing below the application imports it"
 type = "forbidden"
 source_modules = [
+    "agglpy._export",
     "agglpy._notebook",
+    "agglpy._pipeline",
     "agglpy._yaml",
     "agglpy.core",
     "agglpy.draw",
     "agglpy.errors",
-    "agglpy.export",
     "agglpy.io",
     "agglpy.logger",
     "agglpy.params",
-    "agglpy.pipeline",
     "agglpy.tables",
 ]
 forbidden_modules = ["agglpy.app"]
@@ -267,16 +267,16 @@ name = "Only agglpy._yaml imports ruamel"
 type = "forbidden"
 allow_indirect_imports = true
 source_modules = [
+    "agglpy._export",
     "agglpy._notebook",
+    "agglpy._pipeline",
     "agglpy.app",
     "agglpy.core",
     "agglpy.draw",
     "agglpy.errors",
-    "agglpy.export",
     "agglpy.io",
     "agglpy.logger",
     "agglpy.params",
-    "agglpy.pipeline",
     "agglpy.tables",
 ]
 forbidden_modules = ["ruamel"]

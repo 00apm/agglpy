@@ -26,6 +26,7 @@ from matplotlib.typing import ColorType
 from numpy.typing import ArrayLike
 
 from agglpy import draw as _draw
+from agglpy._export import _check_replaceable, write_results
 from agglpy.app._files import replace_file
 from agglpy.app._report import reemit
 from agglpy.app._sources import PathLike
@@ -47,7 +48,6 @@ from agglpy.errors import (
     ParamsError,
     TableError,
 )
-from agglpy.export import _check_replaceable, write_results
 from agglpy.io import read_image, read_image_metadata
 from agglpy.params import RegionParams
 
@@ -503,7 +503,6 @@ class Results:
 
         See Also
         --------
-        agglpy.export.write_results : The writer.
         Drawings.export : Drawings of the same results, for a folder
             next to this one.
 

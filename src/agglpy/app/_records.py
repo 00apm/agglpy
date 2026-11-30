@@ -18,10 +18,10 @@ from pathlib import Path
 from typing import Any, TypeVar, cast
 
 from agglpy import _yaml
+from agglpy._export import _dependency_versions, _version
 from agglpy.app._config import ImageParams, plain, to_params
 from agglpy.app._files import replace_file
 from agglpy.errors import FileFormatError, UnreadableRecordWarning
-from agglpy.export import _dependency_versions, _version
 from agglpy.io import read_image_metadata
 
 __all__ = [

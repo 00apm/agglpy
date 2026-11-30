@@ -24,6 +24,17 @@ from numpy.typing import NDArray
 from tqdm.auto import tqdm
 
 from agglpy import _yaml, draw
+from agglpy._export import _check_replaceable
+from agglpy._pipeline._detection import (
+    Stage,
+    configured_steps,
+    cut_region,
+    hct_pass,
+    matching_stages,
+    particles_from_passes,
+    pass_of_particles,
+    preprocess_stages,
+)
 from agglpy.app._config import ImageParams, plain
 from agglpy.app._detect import warn_if_lossy
 from agglpy.app._files import replace_file
@@ -34,7 +45,6 @@ from agglpy.app._work import export_folder
 from agglpy.core._detect import hct_edges
 from agglpy.core._region import Bounds
 from agglpy.errors import OutputExistsError, ParamsError
-from agglpy.export import _check_replaceable
 from agglpy.io import read_image, read_image_metadata
 from agglpy.logger import logger
 from agglpy.params import (
@@ -44,16 +54,6 @@ from agglpy.params import (
     PreprocessParams,
     RegionParams,
     RollingBallParams,
-)
-from agglpy.pipeline._detection import (
-    Stage,
-    configured_steps,
-    cut_region,
-    hct_pass,
-    matching_stages,
-    particles_from_passes,
-    pass_of_particles,
-    preprocess_stages,
 )
 from agglpy.tables import find_duplicates, validate_particles
 

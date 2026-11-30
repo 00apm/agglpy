@@ -9,10 +9,10 @@ import pandas as pd
 import pytest
 import tifffile
 
+from agglpy._pipeline import detect_particles
 from agglpy.app import Collection
 from agglpy.io import read_image, write_particles
 from agglpy.params import HCTParams, HCTRange
-from agglpy.pipeline import detect_particles
 
 from support.collection import (
     DISCS,

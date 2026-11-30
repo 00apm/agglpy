@@ -12,6 +12,7 @@ from typing import Literal
 
 import pandas as pd
 
+from agglpy._export import _check_replaceable
 from agglpy.app._analyze import run as run_analyze
 from agglpy.app._config import ImageParams, template
 from agglpy.app._config_file import CONFIG_NAME, ConfigFile
@@ -53,7 +54,6 @@ from agglpy.errors import (
     SheetError,
     TableError,
 )
-from agglpy.export import _check_replaceable
 from agglpy.params import HCTParams, PreprocessParams, RegionParams
 
 __all__ = ["Collection"]
