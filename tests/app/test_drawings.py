@@ -13,6 +13,7 @@ import tifffile
 from matplotlib.axes import Axes
 from matplotlib.collections import EllipseCollection
 from matplotlib.figure import Figure
+from matplotlib.text import Text
 from PIL import Image
 
 from agglpy import _yaml
@@ -88,6 +89,24 @@ def test_draw_circles(res: Results) -> None:
     assert len(circles.get_offsets()) == 3  # the pair and the single
     with pytest.raises(ParamsError, match="circles= outlines the members"):
         res.draw(what="particles", color_by="D", circles=True)
+
+
+def _scale_label(fig: Figure) -> str:
+    (text,) = (
+        t for t in fig.findobj(Text) if t.get_gid() == "agglpy scale bar"
+    )
+    return text.get_text()
+
+
+def test_draw_scale_bar(res: Results) -> None:
+    d = res.draw(color_by="D", scale_bar=True)
+    assert _scale_label(d["D7-017"]) == "100 nm"  # 200 px x 2.5 nm
+    # the Zeiss tag: 1 µm per 1024 px, so 200 px are 1024 nm
+    assert _scale_label(d["D7-018"]) == "200 nm"
+    plain = res.draw(color_by="D")["D7-017"]
+    assert not plain.findobj(lambda a: a.get_gid() == "agglpy scale bar")
+    with pytest.raises(ParamsError, match="scale_bar must be True or False"):
+        res.draw(color_by="D", scale_bar="yes")
 
 
 def test_px_round_trip(res: Results, analysis_col: Collection) -> None:

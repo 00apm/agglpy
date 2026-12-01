@@ -27,11 +27,19 @@ from matplotlib.collections import (
 from matplotlib.colorbar import Colorbar
 from matplotlib.colors import Colormap, LogNorm, Normalize, to_rgba
 from matplotlib.figure import Figure
+from matplotlib.font_manager import FontProperties
 from matplotlib.image import AxesImage
 from matplotlib.legend import Legend
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
+from matplotlib.offsetbox import (
+    AnchoredOffsetbox,
+    AuxTransformBox,
+    TextArea,
+    VPacker,
+)
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.path import Path
+from matplotlib.text import Text
 from matplotlib.ticker import FuncFormatter, LogLocator
 from matplotlib.typing import ColorType
 from numpy.typing import NDArray
@@ -43,12 +51,14 @@ from agglpy.errors import ParamsError, TableError
 
 __all__ = [
     "Drawing",
+    "ScaleBar",
     "agglomerates",
     "color_scale",
     "figure",
     "image",
     "legend",
     "particles",
+    "scale_bar",
 ]
 
 # File pixels per inch of the figures from ``figure``: at 72, one point
@@ -67,6 +77,17 @@ _FIT_ROUNDS = 4
 _STRIP_LABEL = "agglpy legend"
 # Default colours of label columns (10 colours).
 _PALETTE = "tab10"
+
+# The gid of every part of a scale bar, by which it is found.
+_SCALE_BAR_GID = "agglpy scale bar"
+# Units of a scale bar's label, largest first.
+_SI_PREFIXES = (
+    (1.0, "m"),
+    (1e-3, "mm"),
+    (1e-6, "µm"),
+    (1e-9, "nm"),
+    (1e-12, "pm"),
+)
 
 # ``others=``: a colour, None, or {"color", "alpha", "linewidth"}.
 OthersStyle = ColorType | Mapping[str, Any] | None
@@ -128,6 +149,26 @@ class Drawing:
         if not isinstance(figure, ShownFigure):
             return None
         return figure._repr_mimebundle_(**kwargs)
+
+
+@dataclass(frozen=True)
+class ScaleBar:
+    """The artists of a scale bar, for restyling.
+
+    Attributes
+    ----------
+    bar : Rectangle
+        The bar: a line as long as the length shown.
+    label : Text
+        The length with its unit, e.g. ``"500 nm"``.
+    box : AnchoredOffsetbox
+        The box holding both, in the corner of the axes; its
+        ``patch`` is the background behind them.
+    """
+
+    bar: Rectangle
+    label: Text
+    box: AnchoredOffsetbox
 
 
 def figure(
@@ -1049,6 +1090,139 @@ def legend(
         for label, colour in colors.items()
     ]
     return _place_legend(ax, handles, title)
+
+
+def scale_bar(
+    ax: Axes,
+    pixel_size: float,
+    *,
+    length: float | None = None,
+    loc: str = "lower left",
+    fontsize: float | None = None,
+) -> ScaleBar:
+    """Add a scale bar to axes in image px.
+
+    The bar is 1, 2 or 5 x 10^n m long, the longest of those within a
+    quarter of the axes' visible width, labelled with an SI prefix
+    (``50 nm``, ``2 µm``, ``1 mm``). Bar and label are in the text
+    colour of the figure's background, on a box of the opposite colour
+    at 70 % opacity, set off from the corner.
+
+    Parameters
+    ----------
+    ax : Axes
+        Axes in image px, e.g. from `figure`, a figure of
+        ``res.draw`` or a preview.
+    pixel_size : float
+        The image's pixel size in m per px.
+    length : float, optional
+        The bar's length in m; None chooses it as above.
+    loc : str, default "lower left"
+        The corner or side, as matplotlib's legend locations
+        (``"upper right"``, ``"lower center"``, ...).
+    fontsize : float, optional
+        Label size in points; None sizes it like the legend text of
+        `figure`'s figures (it follows the image width).
+
+    Returns
+    -------
+    ScaleBar
+        The added artists; every part has the ``gid``
+        ``"agglpy scale bar"``.
+
+    Raises
+    ------
+    ParamsError
+        If `pixel_size` or `length` is not a number > 0 or `loc` is
+        not a location.
+
+    Notes
+    -----
+    Restyle a drawn scale bar through its parts, e.g.
+    ``sb.label.set_fontsize(12)``, or find them in a figure by
+    ``fig.findobj(lambda a: a.get_gid() == "agglpy scale bar")``.
+    """
+    size = _positive(pixel_size, "pixel_size")
+    if length is not None:
+        length = _positive(length, "length")
+    if not isinstance(loc, str) or loc not in AnchoredOffsetbox.codes:
+        raise ParamsError(
+            f"loc must be one of {_listed(sorted(AnchoredOffsetbox.codes))}, "
+            f"got {loc!r}"
+        )
+    fig = ax.get_figure()
+    assert isinstance(fig, Figure)
+    if fontsize is None:
+        # as _font_size: the strip's text, from the axes' width in px
+        fontsize = _TEXT * _STRIP * ax.bbox.width * 72 / fig.dpi
+    if length is None:
+        left, right = ax.get_xlim()
+        length = _nice_length(abs(right - left) * size / 4)
+    text = _text_colour(fig)
+    behind = "white" if text == "black" else "black"
+    bar = Rectangle(
+        (0, 0),
+        length / size,
+        0,
+        linewidth=fontsize / 6,
+        edgecolor=text,
+        facecolor=text,
+    )
+    holder = AuxTransformBox(ax.transData)
+    holder.add_artist(bar)
+    area = TextArea(
+        _si_length(length), textprops={"color": text, "fontsize": fontsize}
+    )
+    (label,) = area.get_children()
+    assert isinstance(label, Text)
+    packed = VPacker(
+        children=[area, holder], align="center", pad=0, sep=fontsize * 0.3
+    )
+    # pad and borderpad in font sizes: inside the box, and to the corner
+    box = AnchoredOffsetbox(
+        loc,
+        child=packed,
+        pad=0.3,
+        borderpad=0.5,
+        frameon=True,
+        prop=FontProperties(size=fontsize),
+    )
+    box.patch.set_facecolor(to_rgba(behind, 0.7))
+    box.patch.set_edgecolor("none")
+    for part in (bar, holder, area, label, packed, box, box.patch):
+        part.set_gid(_SCALE_BAR_GID)
+    ax.add_artist(box)
+    return ScaleBar(bar, label, box)
+
+
+def _positive(value: object, name: str) -> float:
+    if (
+        not isinstance(value, numbers.Real)
+        or isinstance(value, bool)
+        or not math.isfinite(value)
+        or value <= 0
+    ):
+        raise ParamsError(f"{name} must be a number > 0, got {value!r}")
+    return float(value)
+
+
+def _nice_length(limit: float) -> float:
+    """Return the longest 1, 2 or 5 x 10^n within `limit`."""
+    exponent = math.floor(math.log10(limit))
+    for mantissa in (5, 2, 1):
+        # from text: 5e-07 exactly, not 5 * 1e-07
+        value = float(f"{mantissa}e{exponent}")
+        if value <= limit * (1 + 1e-9):
+            return value
+    return float(f"1e{exponent}")
+
+
+def _si_length(metres: float) -> str:
+    """Return a length with an SI prefix: ``500 nm``, ``2 µm``."""
+    for factor, unit in _SI_PREFIXES:
+        if metres >= factor * (1 - 1e-9):
+            break
+    return f"{round(metres / factor, 9):g} {unit}"
 
 
 def _place_legend(

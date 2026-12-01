@@ -159,7 +159,8 @@ def draw_sheet(
     """Draw the image cut and the circles of `sheet` on `ax`.
 
     `options` are those of `agglpy.draw.particles` /
-    `agglpy.draw.agglomerates`; returns the drawn image, if any.
+    `agglpy.draw.agglomerates`; `scale_bar` adds one (`fontsize`:
+    `agglpy.draw.scale_bar`'s). Returns the drawn image, if any.
     """
     drawn = None
     if picture is not None:
@@ -187,6 +188,8 @@ def draw_sheet(
             select=sheet.select,
             **options,
         )
+    if scale_bar:
+        _draw.scale_bar(ax, sheet.pixel_size, fontsize=fontsize)
     return drawn
 
 

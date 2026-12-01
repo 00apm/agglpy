@@ -580,6 +580,7 @@ class Results:
         linewidth: float = 1.0,
         legend: bool | str = True,
         circles: bool = False,
+        scale_bar: bool = False,
         window: Window = "region",
     ) -> "Drawings":
         """Draw the particles or agglomerates of each image, in px.
@@ -645,6 +646,9 @@ class Results:
         circles : bool, default False
             Also outline every member circle of a coloured
             agglomerate (``what="agglomerates"`` only).
+        scale_bar : bool, default False
+            Add a scale bar at the lower left of each image
+            (`agglpy.draw.scale_bar`).
         window : {"region", "image"} or tuple of int, default "region"
             The area drawn, circles cut at its edge: the
             analysed region (of the params ``analyze()`` used), the
@@ -664,8 +668,9 @@ class Results:
         ParamsError
             If no image or a name not in these results is
             given, `what` is another name, `color_by` is a column
-            of `images` only, `image` or `circles` is not True /
-            False, `circles` comes with ``what="particles"``,
+            of `images` only, `image`, `circles` or `scale_bar` is
+            not True / False, `circles` comes with
+            ``what="particles"``,
             `window` is not a window of every drawn image,
             `alpha` / `image_alpha` is not within 0-1,
             `linewidth` is negative, or an option does not fit the
@@ -728,10 +733,11 @@ class Results:
         # the edge's own check, here so no figure is made first
         _draw._Style(alpha, linewidth, image_alpha)
         _draw._others_style(others, linewidth)
-        if not isinstance(circles, bool):
-            raise ParamsError(
-                f"circles must be True or False, got {circles!r}"
-            )
+        for name, value in (("circles", circles), ("scale_bar", scale_bar)):
+            if not isinstance(value, bool):
+                raise ParamsError(
+                    f"{name} must be True or False, got {value!r}"
+                )
         if circles and what == "particles":
             raise ParamsError(
                 "circles= outlines the members of agglomerates: draw "
@@ -762,6 +768,7 @@ class Results:
         return Drawings(
             sheets,
             image=image,
+            scale_bar=scale_bar,
             background=background,
             collection=self._origin.collection,
             options={
@@ -867,6 +874,8 @@ class Drawings(Mapping[str, Figure]):
         drawn.
     image : bool
         Draw the image file underneath.
+    scale_bar : bool
+        Add a scale bar to each figure.
     background : color or None
         The figure's colour; None for transparent.
     collection : Path
@@ -886,12 +895,14 @@ class Drawings(Mapping[str, Figure]):
         sheets: Mapping[str, Sheet],
         *,
         image: bool,
+        scale_bar: bool,
         background: ColorType | None,
         collection: Path,
         options: Mapping[str, Any],
     ) -> None:
         self._sheets = dict(sheets)
         self._image = image
+        self._scale_bar = scale_bar
         self._background = background
         # where exports go by default, and where they must not go
         self._collection = collection
@@ -922,7 +933,9 @@ class Drawings(Mapping[str, Figure]):
             origin=(x, y),
         )
         picture = read_checked(sheet) if self._image else None
-        draw_sheet(ax, sheet, picture, self._options, scale_bar=False)
+        draw_sheet(
+            ax, sheet, picture, self._options, scale_bar=self._scale_bar
+        )
         return fig
 
     def __iter__(self) -> Iterator[str]:
