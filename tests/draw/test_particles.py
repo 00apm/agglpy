@@ -218,26 +218,37 @@ def test_the_scale_indicator_matches_the_tick_labels():
 
 
 @pytest.mark.parametrize("strip", [True, False])
-def test_a_log_scale_has_plain_labels_at_1_2_5(strip):
+@pytest.mark.parametrize(
+    ("values", "labels"),
+    [
+        # a count: 1, 2, 5 per decade, plain numbers
+        ([1.0, 67.0, 3.0], ["1", "2", "5", "10", "20", "50"]),
+        # sizes in m: no e-notation
+        (
+            [2e-8, 1e-6, 5e-8],
+            [
+                r"$5\times10^{-8}$",
+                r"$1\times10^{-7}$",
+                r"$2\times10^{-7}$",
+                r"$5\times10^{-7}$",
+            ],
+        ),
+        # over 3 decades: one tick per decade, so they don't crowd
+        ([0.002, 900.0, 1.0], ["0.01", "0.1", "1", "10", "100"]),
+    ],
+)
+def test_a_log_scale_has_plain_labels(strip, values, labels):
     fig, ax = draw.figure((120, 100), legend=strip)
-    p = table(n=[1.0, 67.0, 3.0])
-    drawing = draw.particles(ax, p, color_by="n", norm=LogNorm())
+    drawing = draw.particles(ax, table(n=values), color_by="n", norm=LogNorm())
     render(fig)
     axis = drawing.colorbar.ax.yaxis
     low, high = drawing.colorbar.ax.get_ylim()
     shown = [
-        (tick.get_loc(), tick.label1.get_text())
+        tick.label1.get_text()
         for tick in axis.get_major_ticks()
         if low <= tick.get_loc() <= high
     ]
-    assert shown == [
-        (1, "1"),
-        (2, "2"),
-        (5, "5"),
-        (10, "10"),
-        (20, "20"),
-        (50, "50"),
-    ]
+    assert shown == labels
     assert not axis.get_minorticklocs().size
 
 
