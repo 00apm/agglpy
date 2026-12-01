@@ -16,7 +16,7 @@ from collections.abc import (
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Unpack
 
 import numpy as np
 import pandas as pd
@@ -28,6 +28,7 @@ from numpy.typing import ArrayLike
 from agglpy import draw as _draw
 from agglpy._export import _check_replaceable, write_results
 from agglpy.app._files import replace_file
+from agglpy.app._gallery import GalleryStyle, gallery
 from agglpy.app._report import reemit
 from agglpy.app._sheets import (
     Sheet,
@@ -781,6 +782,128 @@ class Results:
                 # draw.particles takes no circles=
                 **({"circles": circles} if what == "agglomerates" else {}),
             },
+        )
+
+    def gallery(
+        self,
+        rows: pd.DataFrame,
+        *,
+        frame_size: float | None = None,
+        caption: Hashable | None = None,
+        by: str | Iterable[str] | None = None,
+        ncols: int = 6,
+        **style: Unpack[GalleryStyle],
+    ) -> Figure:
+        """Draw chosen agglomerates as square tiles on one scale.
+
+        One tile per row of `rows`, in row order: a frame of the
+        same size in m around each agglomerate, centred on its
+        bounding box, with the image faded underneath, the
+        agglomerate filled and outlined in its colour, its
+        neighbours grey and a scale bar on the first tile.
+
+        Parameters
+        ----------
+        rows : DataFrame
+            Rows of `agglomerates`, chosen in pandas (e.g.
+            ``res.agglomerates.nlargest(12, "D")``), from these
+            results or another `Results` of the same analysis (a
+            subset); read by ``image`` and ``agglomerate_id``, not
+            by the index. A repeated row is drawn twice.
+        frame_size : float, optional
+            The tile's side in m, the same for every tile; an
+            agglomerate larger than it is cut at the frame. None
+            takes the largest bounding-box side of the agglomerates
+            in `rows` times 1.1, rounded up to 2 significant digits
+            (12.32 µm → 13 µm).
+        caption : hashable, optional
+            A column of `rows` shown under each tile, formatted
+            in pandas first (line breaks and mathtext work); NaN
+            shows nothing.
+        by : str or iterable of str, optional
+            As ``summary(by=)``: a column of `rows` or of `images`
+            (``"image"``, a sheet column) or a list of them. Each
+            group starts a new row of tiles under a heading (its
+            values joined by " · "), in order of first appearance;
+            one frame size and colour scale for all groups.
+        ncols : int, default 6
+            Tiles per row; fewer rows give fewer columns.
+        **style
+            `draw`'s styling options, the same names and meanings,
+            with the gallery's defaults: ``color_by="member_count"``
+            (a column of `rows`; NaN drawn as a neighbour),
+            ``cmap="plasma"`` (numbers only), ``norm`` linear
+            (``"log"`` for a log scale), ``vmin`` / ``vmax`` from
+            the values in `rows`, ``colors=None``, ``alpha=0.6``,
+            ``linewidth=0.5`` (points), ``others={"color":
+            "#3c3c3c", "alpha": 0.5}``, ``circles=True``,
+            ``image_alpha=0.35``, ``background="white"``,
+            ``legend=True`` (a colorbar below, titled with the
+            column name; a legend for labels), ``scale_bar=True``.
+
+        Returns
+        -------
+        Figure
+            A matplotlib figure, shown in a notebook as the last
+            expression of a cell; save it with ``fig.savefig``.
+
+        Raises
+        ------
+        TableError
+            If `rows` is not a DataFrame with ``image`` and
+            ``agglomerate_id`` without missing values, holds
+            agglomerates not in these results, or `caption`,
+            `color_by` or a `by` column is missing.
+        ParamsError
+            If `rows` is empty, `frame_size` is not a number > 0,
+            `ncols` not an integer >= 1, a style option is unknown,
+            is ``select`` / ``window`` / ``what`` / ``image``, or
+            has a wrong value (as in `draw`).
+        FileNotFoundError
+            If an image file is gone.
+        ImageError
+            If an image file no longer has the analysed size.
+
+        See Also
+        --------
+        draw : One figure per image.
+        agglpy.draw.scale_bar : A scale bar on any image axes.
+
+        Notes
+        -----
+        Every check comes before the first image is read; each image
+        file is read once. A tile shows the analysed region only:
+        beyond it, and beyond the image, `background` fills it.
+        Neighbours are the agglomerates of the results the gallery
+        is called on: ``res.subset(...).gallery(rows)`` leaves out
+        those not in the subset.
+
+        The figure is a plain matplotlib figure, 30 mm per tile:
+
+        - ``fig.axes[:len(rows)]`` are the tiles in layout order (by
+          group with `by`, else the row order);
+        - fonts: ``with mpl.rc_context({"font.size": 8}):`` around
+          the call, or a style sheet;
+        - the scale bar: restyle it through
+          ``fig.findobj(lambda a: a.get_gid() == "agglpy scale
+          bar")``, or draw with ``scale_bar=False`` and add one with
+          ``agglpy.draw.scale_bar(fig.axes[0], pixel_size)``;
+        - ``ax.spines[:].set_visible(False)`` removes a tile's
+          outline;
+        - two galleries to compare need the same `frame_size` (and
+          `vmin` / `vmax`).
+
+        Print at any resolution with ``fig.savefig("gallery.png",
+        dpi=300)``.
+        """
+        return gallery(
+            self,
+            rows,
+            frame_size=frame_size,
+            caption=caption,
+            by=by,
+            ncols=ncols,
+            style=style,
         )
 
     def _image_mask(
