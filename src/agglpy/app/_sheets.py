@@ -6,7 +6,7 @@ image file's pixels of the area, and the drawing on the axes.
 """
 
 import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -51,19 +51,72 @@ class Sheet:
     pixel_size: float
 
 
-def region_of(res: "Results", name: str) -> Bounds:
-    """Return the analysed region of image `name`, in px."""
-    row = res.images[res.images.image == name].iloc[0]
-    region = res._origin.images[name]["region"]
-    assert isinstance(region, Mapping)
-    return region_bounds(
-        RegionParams(**region), int(row.width), int(row.height)
-    )
+@dataclass(frozen=True)
+class ImageRows:
+    """One image's rows of the results, back in px, and its file.
+
+    The tables keep the index of the results' tables, so colour values
+    and selections on that index are picked by label.
+    """
+
+    particles: pd.DataFrame
+    agglomerates: pd.DataFrame
+    contacts: pd.DataFrame
+    width: int
+    height: int
+    path: Path
+    pixel_size: float
+    region: Bounds
+
+
+def image_rows(res: "Results", names: Iterable[str]) -> dict[str, ImageRows]:
+    """Split the rows of the images `names` out of `res`, once.
+
+    One pass over each table, however many areas of an image are drawn
+    from them later.
+    """
+    images = res.images.set_index("image")
+    at = {
+        name: table.groupby("image", sort=False).indices
+        for name, table in (
+            ("particles", res.particles),
+            ("agglomerates", res.agglomerates),
+            ("contacts", res.contacts),
+        )
+    }
+    none = np.array([], dtype=np.intp)
+    out = {}
+    for name in dict.fromkeys(names):
+        row = images.loc[name]
+        width, height = int(row.width), int(row.height)
+        size = float(row.pixel_size)
+        mine = res.particles.iloc[at["particles"].get(name, none)]
+        particles = mine[["x", "y", "r"]] / size
+        particles["id"] = mine.id
+        particles["agglomerate_id"] = mine.agglomerate_id
+        agglomerates = res.agglomerates.iloc[
+            at["agglomerates"].get(name, none)
+        ][["agglomerate_id"]]
+        contacts = res.contacts.iloc[at["contacts"].get(name, none)].drop(
+            columns="image"
+        )
+        region = res._origin.images[name]["region"]
+        assert isinstance(region, Mapping)
+        out[name] = ImageRows(
+            particles,
+            agglomerates,
+            contacts,
+            width,
+            height,
+            res._origin.files[name],
+            size,
+            region_bounds(RegionParams(**region), width, height),
+        )
+    return out
 
 
 def sheet(
-    res: "Results",
-    name: str,
+    rows: ImageRows,
     what: str,
     values: pd.Series,
     chosen: pd.Series,
@@ -71,31 +124,24 @@ def sheet(
     *,
     region_only: bool = False,
 ) -> Sheet:
-    """Copy what drawing `area` of image `name` needs, back in px.
+    """Copy what drawing `area` of one image needs, in px.
 
-    `values` and `chosen` are on the index of ``res.<what>``. Only the
-    agglomerates reaching into the area, whole: their outlines need
-    every member and contact. With `region_only` the image fills the
-    area only inside the analysed region.
+    `values` and `chosen` are on the index of ``res.<what>`` (or of
+    this image's part of it). Only the agglomerates reaching into the
+    area, whole: their outlines need every member and contact. With
+    `region_only` the image fills the area only inside the analysed
+    region.
     """
-    row = res.images[res.images.image == name].iloc[0]
-    width, height = int(row.width), int(row.height)
-    size = float(row.pixel_size)
-    mine = res.particles.image == name
-    particles = res.particles.loc[mine, ["x", "y", "r"]] / size
-    particles["id"] = res.particles.id[mine]
-    particles["agglomerate_id"] = res.particles.agglomerate_id[mine]
+    particles = rows.particles.copy()
     agglomerates = contacts = None
     if what == "particles":
-        particles[VALUES] = values[mine]
+        particles[VALUES] = values.loc[particles.index]
+        select = chosen.loc[particles.index]
     else:
-        mine = res.agglomerates.image == name
-        agglomerates = res.agglomerates.loc[mine, ["agglomerate_id"]]
-        agglomerates[VALUES] = values[mine]
-        contacts = res.contacts[res.contacts.image == name].drop(
-            columns="image"
-        )
-    select = chosen[mine]
+        agglomerates = rows.agglomerates.copy()
+        agglomerates[VALUES] = values.loc[agglomerates.index]
+        select = chosen.loc[agglomerates.index]
+        contacts = rows.contacts
     reach = inside_region(particles, area, touches_edge=True)
     drawn = particles.agglomerate_id[reach].unique()
     kept = particles.agglomerate_id.isin(drawn)
@@ -108,7 +154,7 @@ def sheet(
         contacts = contacts[contacts.agglomerate_id.isin(drawn)]
     shown = area
     if region_only:
-        region = region_of(res, name)
+        region = rows.region
         shown = Bounds(
             max(area.x_min, region.x_min),
             max(area.y_min, region.y_min),
@@ -120,12 +166,12 @@ def sheet(
         agglomerates,
         contacts,
         select.copy(),
-        width,
-        height,
-        res._origin.files[name],
+        rows.width,
+        rows.height,
+        rows.path,
         area,
         shown,
-        size,
+        rows.pixel_size,
     )
 
 

@@ -13,7 +13,13 @@ from matplotlib.typing import ColorType
 from agglpy import _grid
 from agglpy import draw as _draw
 from agglpy._notebook import ShownFigure
-from agglpy.app._sheets import Sheet, draw_sheet, read_checked, sheet
+from agglpy.app._sheets import (
+    Sheet,
+    draw_sheet,
+    image_rows,
+    read_checked,
+    sheet,
+)
 from agglpy.core._images import names
 from agglpy.core._region import Bounds
 from agglpy.errors import ParamsError, TableError
@@ -135,27 +141,27 @@ def gallery(
         key=key,
         background=options["background"],
     )
-    size = res.images.set_index("image").pixel_size
+    per_image = image_rows(res, (boxes[i][0] for i in order))
     tiles: list[tuple[Any, str, Sheet, Bounds]] = []
     for ax, i in zip(grid.tiles, order, strict=True):
         image, x, y, _ = boxes[i]
-        half = side / float(size[image]) / 2
+        rows_of = per_image[image]
+        half = side / rows_of.pixel_size / 2
         frame = Bounds(x - half, y - half, x + half, y + half)
-        chosen = pd.Series(False, index=res.agglomerates.index)
-        chosen.iloc[positions[i]] = True
-        # the row's value on its agglomerate's index, its dtype kept
-        value = values.iloc[[i]].set_axis(
-            [res.agglomerates.index[positions[i]]]
-        )
+        # on the image's agglomerates only, not the whole table
+        label = res.agglomerates.index[positions[i]]
+        index = rows_of.agglomerates.index
+        chosen = pd.Series(index == label, index=index)
+        # the row's value on its agglomerate's label, its dtype kept
+        value = values.iloc[[i]].set_axis([label]).reindex(index)
         tiles.append(
             (
                 ax,
                 image,
                 sheet(
-                    res,
-                    image,
+                    rows_of,
                     "agglomerates",
-                    value.reindex(res.agglomerates.index),
+                    value,
                     chosen,
                     frame,
                     region_only=True,
