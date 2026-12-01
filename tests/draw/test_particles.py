@@ -217,6 +217,30 @@ def test_the_scale_indicator_matches_the_tick_labels():
     ) == matplotlib.colors.to_rgba("white")
 
 
+@pytest.mark.parametrize("strip", [True, False])
+def test_a_log_scale_has_plain_labels_at_1_2_5(strip):
+    fig, ax = draw.figure((120, 100), legend=strip)
+    p = table(n=[1.0, 67.0, 3.0])
+    drawing = draw.particles(ax, p, color_by="n", norm=LogNorm())
+    render(fig)
+    axis = drawing.colorbar.ax.yaxis
+    low, high = drawing.colorbar.ax.get_ylim()
+    shown = [
+        (tick.get_loc(), tick.label1.get_text())
+        for tick in axis.get_major_ticks()
+        if low <= tick.get_loc() <= high
+    ]
+    assert shown == [
+        (1, "1"),
+        (2, "2"),
+        (5, "5"),
+        (10, "10"),
+        (20, "20"),
+        (50, "50"),
+    ]
+    assert not axis.get_minorticklocs().size
+
+
 def test_without_strip_the_colorbar_goes_next_to_the_axes():
     _fig, ax = draw.figure((120, 100), legend=False)
     drawing = draw.particles(ax, table(), color_by="D")
