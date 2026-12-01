@@ -295,6 +295,7 @@ def _options(rows: pd.DataFrame, style: Mapping[str, Any]) -> dict[str, Any]:
         options["alpha"], options["linewidth"], options["image_alpha"]
     )
     _draw._others_style(options["others"], options["linewidth"])
+    _draw._check_legend(options["legend"])
     for name in ("circles", "scale_bar"):
         if not isinstance(options[name], bool):
             raise ParamsError(

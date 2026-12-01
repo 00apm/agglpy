@@ -734,6 +734,7 @@ class Results:
         # the edge's own check, here so no figure is made first
         _draw._Style(alpha, linewidth, image_alpha)
         _draw._others_style(others, linewidth)
+        _draw._check_legend(legend)
         for name, value in (("circles", circles), ("scale_bar", scale_bar)):
             if not isinstance(value, bool):
                 raise ParamsError(

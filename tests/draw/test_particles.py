@@ -388,6 +388,9 @@ def test_select_is_matched_by_index_not_position():
         ({"alpha": 1.5}, "alpha"),
         ({"image_alpha": -0.1}, "image_alpha"),
         ({"linewidth": -1}, "linewidth"),
+        # None or 0 would title the colorbar "None" or "0"
+        ({"legend": None}, "legend must be True, False or a title"),
+        ({"legend": 0}, "legend must be True, False or a title"),
     ],
 )
 def test_options_that_do_not_fit_raise(options, message):

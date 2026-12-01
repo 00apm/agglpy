@@ -418,8 +418,9 @@ def particles(
         If an option does not fit the column (`colors` for numbers,
         `cmap` / `norm` / `vmin` / `vmax` for labels), `norm` comes
         with `vmin` / `vmax`, `alpha` or `image_alpha` is not within
-        0-1, `linewidth` is negative, or `others` is not a colour or
-        a mapping of its three keys.
+        0-1, `linewidth` is negative, `others` is not a colour or a
+        mapping of its three keys, or `legend` is not True, False or
+        a string.
 
     Notes
     -----
@@ -431,6 +432,7 @@ def particles(
     chosen = _selection(particles, select)
     style = _Style(alpha, linewidth, image_alpha)
     others_style = _others_style(others, linewidth)
+    _check_legend(legend)
     palette = _palette(values[chosen], cmap, norm, vmin, vmax, colors)
     # NaN has no colour: drawn as others
     colored = chosen & palette.has_colour(values)
@@ -561,6 +563,7 @@ def agglomerates(
     chosen = _selection(agglomerates, select)
     style = _Style(alpha, linewidth, image_alpha)
     others_style = _others_style(others, linewidth)
+    _check_legend(legend)
     if not isinstance(circles, bool | np.bool_):
         raise ParamsError(f"circles must be True or False, got {circles!r}")
     palette = _palette(values[chosen], cmap, norm, vmin, vmax, colors)
@@ -953,6 +956,14 @@ class _Style:
             raise ParamsError(
                 f"linewidth must be >= 0, got {self.linewidth!r}"
             )
+
+
+def _check_legend(legend: object) -> None:
+    # None or 0 would title the colorbar "None" or "0"
+    if not isinstance(legend, bool | str):
+        raise ParamsError(
+            f"legend must be True, False or a title, got {legend!r}"
+        )
 
 
 @dataclass(frozen=True)

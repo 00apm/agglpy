@@ -396,6 +396,11 @@ def _nan_key(res: Results) -> pd.DataFrame:
             "others takes the keys",
         ),
         (
+            lambda r: r.gallery(r.agglomerates, legend=None),
+            ParamsError,
+            "legend must be True, False or a title",
+        ),
+        (
             lambda r: r.gallery(r.agglomerates, circles="yes"),
             ParamsError,
             "circles must be True or False",
