@@ -25,6 +25,8 @@ from agglpy.draw import _plain_log_ticks, _text_colour, _with_alpha
 _MM = 1 / 25.4  # inches
 _TILE_MM = 30.0
 _GAP_MM = 1.5
+# Extra space above the heading of a group after the first.
+_HEADING_GAP_MM = 3.0
 # On screen; print with savefig(dpi=...).
 _DPI = 200
 # Line height as a multiple of the font size.
@@ -78,6 +80,9 @@ def grid(
     index = 0
     for heading, count in groups:
         if heading is not None:
+            if y > 0:
+                # set apart from the captions above, not one more line
+                y += _HEADING_GAP_MM
             headings.append((y, heading))
             y += line + _GAP_MM / 2
         for start in range(0, count, ncols):

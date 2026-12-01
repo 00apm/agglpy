@@ -62,6 +62,18 @@ def test_groups_start_new_rows_under_headings():
     assert heading.y0 >= g.tiles[2].get_window_extent().y1
 
 
+def test_a_heading_stands_apart_from_the_captions_above():
+    g = _grid_of([("a", 1), ("b", 1)], ncols=1, captions=["x", "y"])
+    g.figure.canvas.draw()
+    heading, caption = (
+        next(t for t in g.figure.texts if t.get_text() == text)
+        for text in ("b", "x")
+    )
+    gap = caption.get_window_extent().y0 - heading.get_window_extent().y1
+    # in mm: clearly more than the gap between a tile and its caption
+    assert gap / g.figure.dpi * MM >= 3
+
+
 def test_captions_take_room_and_follow_font_size():
     none = _grid_of([(None, 2)], ncols=2)
     one = _grid_of([(None, 2)], ncols=2, captions=["x", "y"])
