@@ -16,7 +16,7 @@ from collections.abc import (
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Unpack
 
 import numpy as np
 import pandas as pd
@@ -28,7 +28,17 @@ from numpy.typing import ArrayLike
 from agglpy import draw as _draw
 from agglpy._export import _check_replaceable, write_results
 from agglpy.app._files import replace_file
+from agglpy.app._gallery import GalleryStyle, gallery
 from agglpy.app._report import reemit
+from agglpy.app._sheets import (
+    Sheet,
+    check_file,
+    check_size,
+    draw_sheet,
+    read_checked,
+    region_of,
+    sheet,
+)
 from agglpy.app._sources import PathLike
 from agglpy.app._window import Window, window_bounds
 from agglpy.app._work import check_dpi, export_folder
@@ -37,20 +47,17 @@ from agglpy.core import _metrics
 from agglpy.core._agglomerates import select_agglomerates
 from agglpy.core._images import names
 from agglpy.core._properties import DIMENSIONS
-from agglpy.core._region import Bounds, inside_region, region_bounds
 from agglpy.core._structure import (
     AGGLOMERATE_COLUMNS,
     PARTICLE_COLUMNS,
     structure_properties,
 )
 from agglpy.errors import (
-    ImageError,
     OutputExistsError,
     ParamsError,
     TableError,
 )
-from agglpy.io import read_image, read_image_metadata
-from agglpy.params import RegionParams
+from agglpy.io import read_image_metadata
 
 __all__ = ["Drawings", "Origin", "Results"]
 
@@ -564,15 +571,17 @@ class Results:
         image: bool = True,
         image_alpha: float = 1.0,
         background: ColorType | None = "white",
-        others: ColorType | None = "grey",
+        others: _draw.OthersStyle = "grey",
         cmap: str | Colormap | None = None,
-        norm: Normalize | None = None,
+        norm: str | Normalize | None = None,
         vmin: float | None = None,
         vmax: float | None = None,
         colors: Mapping[Any, ColorType] | None = None,
         alpha: float = 0.5,
         linewidth: float = 1.0,
         legend: bool | str = True,
+        circles: bool = False,
+        scale_bar: bool = False,
         window: Window = "region",
     ) -> "Drawings":
         """Draw the particles or agglomerates of each image, in px.
@@ -611,12 +620,14 @@ class Results:
             matplotlib colour (``"white"``, ``"#FF000033"``, ``(0,
             1, 0, 0.47)`` with values in 0-1) or None for a
             transparent figure.
-        others : color or None, default "grey"
-            As in `agglpy.draw.particles`.
+        others : color, mapping or None, default "grey"
+            As in `agglpy.draw.particles`: thin outlines, or
+            ``{"color": "grey", "alpha": 0.5}`` to fill them.
         cmap : str or Colormap, optional
             As in `agglpy.draw.particles`.
-        norm : Normalize, optional
-            As in `agglpy.draw.particles`.
+        norm : {"linear", "log"} or Normalize, optional
+            As in `agglpy.draw.particles`: ``"log"`` for a log
+            scale.
         vmin : float, optional
             As in `agglpy.draw.particles`; the smallest selected
             value of all drawn images when None.
@@ -633,6 +644,12 @@ class Results:
             A colorbar or legend in a strip right of the image;
             a string titles it; False draws the figure without the
             strip, the image's size exactly.
+        circles : bool, default False
+            Also outline every member circle of a coloured
+            agglomerate (``what="agglomerates"`` only).
+        scale_bar : bool, default False
+            Add a scale bar at the lower left of each image
+            (`agglpy.draw.scale_bar`).
         window : {"region", "image"} or tuple of int, default "region"
             The area drawn, circles cut at its edge: the
             analysed region (of the params ``analyze()`` used), the
@@ -652,7 +669,9 @@ class Results:
         ParamsError
             If no image or a name not in these results is
             given, `what` is another name, `color_by` is a column
-            of `images` only, `image` is not True / False,
+            of `images` only, `image`, `circles` or `scale_bar` is
+            not True / False, `circles` comes with
+            ``what="particles"``,
             `window` is not a window of every drawn image,
             `alpha` / `image_alpha` is not within 0-1,
             `linewidth` is negative, or an option does not fit the
@@ -714,6 +733,18 @@ class Results:
             )
         # the edge's own check, here so no figure is made first
         _draw._Style(alpha, linewidth, image_alpha)
+        _draw._others_style(others, linewidth)
+        _draw._check_legend(legend)
+        for name, value in (("circles", circles), ("scale_bar", scale_bar)):
+            if not isinstance(value, bool):
+                raise ParamsError(
+                    f"{name} must be True or False, got {value!r}"
+                )
+        if circles and what == "particles":
+            raise ParamsError(
+                "circles= outlines the members of agglomerates: draw "
+                'with what="agglomerates"'
+            )
         drawn = table.image.isin(names)
         scale = _draw.color_scale(
             table[color_by][drawn & chosen],
@@ -723,12 +754,23 @@ class Results:
             vmax=vmax,
             colors=colors,
         )
+        sheets = {}
+        for name in names:
+            row = self.images[self.images.image == name].iloc[0]
+            area = window_bounds(
+                window,
+                int(row.width),
+                int(row.height),
+                region_of(self, name),
+                name,
+            )
+            sheets[name] = sheet(
+                self, name, what, table[color_by], chosen, area
+            )
         return Drawings(
-            {
-                name: self._sheet(name, what, color_by, chosen, window)
-                for name in names
-            },
+            sheets,
             image=image,
+            scale_bar=scale_bar,
             background=background,
             collection=self._origin.collection,
             options={
@@ -738,69 +780,131 @@ class Results:
                 "alpha": alpha,
                 "linewidth": linewidth,
                 "legend": str(color_by) if legend is True else legend,
+                # draw.particles takes no circles=
+                **({"circles": circles} if what == "agglomerates" else {}),
             },
         )
 
-    def _sheet(
+    def gallery(
         self,
-        name: str,
-        what: str,
-        color_by: Hashable,
-        chosen: pd.Series,
-        window: object,
-    ) -> "_Sheet":
-        """Copy what `Drawings` needs of one image, back in px.
+        rows: pd.DataFrame,
+        *,
+        frame_size: float | None = None,
+        caption: Hashable | None = None,
+        by: str | Iterable[str] | None = None,
+        ncols: int = 6,
+        **style: Unpack[GalleryStyle],
+    ) -> Figure:
+        """Draw chosen agglomerates as square tiles on one scale.
 
-        Only the agglomerates reaching into the area drawn, whole:
-        their outlines need every member and contact.
+        One tile per row of `rows`, in row order: a frame of the
+        same size in m around each agglomerate, centred on its
+        bounding box, with the image faded underneath, the
+        agglomerate filled and outlined in its colour, its
+        neighbours grey and a scale bar on the first tile.
+
+        Parameters
+        ----------
+        rows : DataFrame
+            Rows of `agglomerates`, chosen in pandas (e.g.
+            ``res.agglomerates.nlargest(12, "D")``), from these
+            results or another `Results` of the same analysis (a
+            subset); read by ``image`` and ``agglomerate_id``, not
+            by the index. A repeated row is drawn twice.
+        frame_size : float, optional
+            The tile's side in m, the same for every tile; an
+            agglomerate larger than it is cut at the frame. None
+            takes the largest bounding-box side of the agglomerates
+            in `rows` times 1.1, rounded up to 2 significant digits
+            (12.32 µm → 13 µm).
+        caption : hashable, optional
+            A column of `rows` shown under each tile, formatted
+            in pandas first (line breaks and mathtext work); NaN
+            shows nothing.
+        by : str or iterable of str, optional
+            As ``summary(by=)``: a column of `rows` or of `images`
+            (``"image"``, a sheet column) or a list of them. Each
+            group starts a new row of tiles under a heading (its
+            values joined by " · "), in order of first appearance;
+            one frame size and colour scale for all groups.
+        ncols : int, default 6
+            Tiles per row; fewer rows give fewer columns.
+        **style
+            `draw`'s styling options, the same names and meanings,
+            with the gallery's defaults: ``color_by="member_count"``
+            (a column of `rows`; NaN drawn as a neighbour),
+            ``cmap="plasma"`` (numbers only), ``norm`` linear
+            (``"log"`` for a log scale), ``vmin`` / ``vmax`` from
+            the values in `rows`, ``colors=None``, ``alpha=0.6``,
+            ``linewidth=0.5`` (points), ``others={"color":
+            "#3c3c3c", "alpha": 0.5}``, ``circles=True``,
+            ``image_alpha=0.35``, ``background="white"``,
+            ``legend=True`` (a colorbar below, titled with the
+            column name; a legend for labels), ``scale_bar=True``.
+
+        Returns
+        -------
+        Figure
+            A matplotlib figure, shown in a notebook as the last
+            expression of a cell; save it with ``fig.savefig``.
+
+        Raises
+        ------
+        TableError
+            If `rows` is not a DataFrame with ``image`` and
+            ``agglomerate_id`` without missing values, holds
+            agglomerates not in these results, or `caption`,
+            `color_by` or a `by` column is missing.
+        ParamsError
+            If `rows` is empty, `frame_size` is not a number > 0,
+            `ncols` not an integer >= 1, a style option is unknown,
+            is ``select`` / ``window`` / ``what`` / ``image``, or
+            has a wrong value (as in `draw`).
+        FileNotFoundError
+            If an image file is gone.
+        ImageError
+            If an image file no longer has the analysed size.
+
+        See Also
+        --------
+        draw : One figure per image.
+        agglpy.draw.scale_bar : A scale bar on any image axes.
+
+        Notes
+        -----
+        Every check comes before the first image is read; each image
+        file is read once. A tile shows the analysed region only:
+        beyond it, and beyond the image, `background` fills it.
+        Neighbours are the agglomerates of the results the gallery
+        is called on: ``res.subset(...).gallery(rows)`` leaves out
+        those not in the subset.
+
+        The figure is a plain matplotlib figure, 30 mm per tile:
+
+        - ``fig.axes[:len(rows)]`` are the tiles in layout order (by
+          group with `by`, else the row order);
+        - fonts: ``with mpl.rc_context({"font.size": 8}):`` around
+          the call, or a style sheet;
+        - the scale bar: restyle it through
+          ``fig.findobj(lambda a: a.get_gid() == "agglpy scale
+          bar")``, or draw with ``scale_bar=False`` and add one with
+          ``agglpy.draw.scale_bar(fig.axes[0], pixel_size)``;
+        - ``ax.spines[:].set_visible(False)`` removes a tile's
+          outline;
+        - two galleries to compare need the same `frame_size` (and
+          `vmin` / `vmax`).
+
+        Print at any resolution with ``fig.savefig("gallery.png",
+        dpi=300)``.
         """
-        row = self.images[self.images.image == name].iloc[0]
-        width, height = int(row.width), int(row.height)
-        region = self._origin.images[name]["region"]
-        assert isinstance(region, Mapping)
-        area = window_bounds(
-            window,
-            width,
-            height,
-            region_bounds(RegionParams(**region), width, height),
-            name,
-        )
-        size = float(row.pixel_size)
-        mine = self.particles.image == name
-        particles = self.particles.loc[mine, ["x", "y", "r"]] / size
-        particles["id"] = self.particles.id[mine]
-        particles["agglomerate_id"] = self.particles.agglomerate_id[mine]
-        agglomerates = contacts = None
-        # under its own name: color_by="r" must not replace r in px
-        if what == "particles":
-            particles[_VALUES] = self.particles[color_by][mine]
-        else:
-            mine = self.agglomerates.image == name
-            agglomerates = self.agglomerates.loc[mine, ["agglomerate_id"]]
-            agglomerates[_VALUES] = self.agglomerates[color_by][mine]
-            contacts = self.contacts[self.contacts.image == name].drop(
-                columns="image"
-            )
-        select = chosen[mine]
-        reach = inside_region(particles, area, touches_edge=True)
-        drawn = particles.agglomerate_id[reach].unique()
-        kept = particles.agglomerate_id.isin(drawn)
-        particles = particles[kept]
-        if agglomerates is None or contacts is None:
-            select = select[kept]
-        else:
-            in_area = agglomerates.agglomerate_id.isin(drawn)
-            agglomerates, select = agglomerates[in_area], select[in_area]
-            contacts = contacts[contacts.agglomerate_id.isin(drawn)]
-        return _Sheet(
-            particles,
-            agglomerates,
-            contacts,
-            select.copy(),
-            width,
-            height,
-            self._origin.files[name],
-            area,
+        return gallery(
+            self,
+            rows,
+            frame_size=frame_size,
+            caption=caption,
+            by=by,
+            ncols=ncols,
+            style=style,
         )
 
     def _image_mask(
@@ -876,22 +980,6 @@ class Results:
 
 # Figures a notebook shows inline; all of a collection: tens of MB.
 _THUMBNAILS = 4
-# The colour column of the tables ``Drawings`` holds.
-_VALUES = "agglpy color_by"
-
-
-@dataclass(frozen=True)
-class _Sheet:
-    """One image of ``Drawings``: its rows in px and its file."""
-
-    particles: pd.DataFrame
-    agglomerates: pd.DataFrame | None
-    contacts: pd.DataFrame | None
-    select: pd.Series
-    width: int
-    height: int
-    path: Path
-    area: Bounds
 
 
 class Drawings(Mapping[str, Figure]):
@@ -910,6 +998,8 @@ class Drawings(Mapping[str, Figure]):
         drawn.
     image : bool
         Draw the image file underneath.
+    scale_bar : bool
+        Add a scale bar to each figure.
     background : color or None
         The figure's colour; None for transparent.
     collection : Path
@@ -926,15 +1016,17 @@ class Drawings(Mapping[str, Figure]):
 
     def __init__(
         self,
-        sheets: Mapping[str, _Sheet],
+        sheets: Mapping[str, Sheet],
         *,
         image: bool,
+        scale_bar: bool,
         background: ColorType | None,
         collection: Path,
         options: Mapping[str, Any],
     ) -> None:
         self._sheets = dict(sheets)
         self._image = image
+        self._scale_bar = scale_bar
         self._background = background
         # where exports go by default, and where they must not go
         self._collection = collection
@@ -964,30 +1056,10 @@ class Drawings(Mapping[str, Figure]):
             background=self._background,
             origin=(x, y),
         )
-        if self._image:
-            # only the area's pixels, under the circles
-            cut = _image(sheet)[y : y + height, x : x + width]
-            _draw.image(
-                ax, cut, alpha=self._options["image_alpha"], origin=(x, y)
-            )
-        if sheet.agglomerates is None or sheet.contacts is None:
-            _draw.particles(
-                ax,
-                sheet.particles,
-                color_by=_VALUES,
-                select=sheet.select,
-                **self._options,
-            )
-        else:
-            _draw.agglomerates(
-                ax,
-                sheet.particles,
-                sheet.agglomerates,
-                sheet.contacts,
-                color_by=_VALUES,
-                select=sheet.select,
-                **self._options,
-            )
+        picture = read_checked(sheet) if self._image else None
+        draw_sheet(
+            ax, sheet, picture, self._options, scale_bar=self._scale_bar
+        )
         return fig
 
     def __iter__(self) -> Iterator[str]:
@@ -1072,9 +1144,9 @@ class Drawings(Mapping[str, Figure]):
         if self._image:
             # headers only: a changed image stops it before any PNG
             for sheet in self._sheets.values():
-                _check_file(sheet)
+                check_file(sheet)
                 meta = read_image_metadata(sheet.path)
-                _check_size(sheet, meta.width, meta.height)
+                check_size(sheet, meta.width, meta.height)
         folder.mkdir(parents=True, exist_ok=True)
         made: list[Path] = []
         try:
@@ -1111,28 +1183,6 @@ class Drawings(Mapping[str, Figure]):
                 f"<p>and {len(rest)} more: {hint} or d.export(folder)</p>"
             )
         return "".join(parts)
-
-
-def _image(sheet: _Sheet) -> Any:
-    """Read the image file of `sheet`; check its size."""
-    _check_file(sheet)
-    image = read_image(sheet.path)
-    height, width = image.shape
-    _check_size(sheet, width, height)
-    return image
-
-
-def _check_file(sheet: _Sheet) -> None:
-    if not sheet.path.is_file():
-        raise FileNotFoundError(f"image file not found: {sheet.path}")
-
-
-def _check_size(sheet: _Sheet, width: int, height: int) -> None:
-    if (width, height) != (sheet.width, sheet.height):
-        raise ImageError(
-            f"{sheet.path.name} is now {width} x {height} px, analysed at "
-            f"{sheet.width} x {sheet.height} px: run analyze() again"
-        )
 
 
 def _in_order(parts: list[pd.DataFrame], of: pd.DataFrame) -> pd.DataFrame:

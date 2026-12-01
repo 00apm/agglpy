@@ -104,6 +104,53 @@ def test_others_take_any_colour():
     np.testing.assert_array_equal(image[90, 55], [255, 0, 0, 255])
 
 
+@pytest.mark.parametrize(
+    "others, centre",
+    [
+        ("red", WHITE),  # outlines only
+        ({"color": "red", "alpha": 1.0}, [255, 0, 0, 255]),
+        # the colour's alpha multiplies with alpha: half red over white
+        ({"color": (1, 0, 0, 0.5), "alpha": 1.0}, [255, 128, 128, 255]),
+        ({"alpha": 1.0}, GREY),  # colour left out: grey
+    ],
+)
+def test_others_can_fill(others, centre):
+    p = table()
+    image, _ = drawn(p, color_by="D", select=p["D"] > 15, others=others)
+    np.testing.assert_allclose(image[90, 50], centre, atol=1)
+
+
+def test_others_line_width():
+    p = table()
+    chosen = p["D"] > 15
+    _, d = drawn(p, color_by="D", select=chosen, others="red", linewidth=3)
+    assert d.others.get_linewidths()[0] == 1.5  # half of linewidth
+    _, d = drawn(
+        p,
+        color_by="D",
+        select=chosen,
+        others={"color": "red", "linewidth": 2},
+        linewidth=3,
+    )
+    assert d.others.get_linewidths()[0] == 2.0
+
+
+@pytest.mark.parametrize(
+    "others, message",
+    [
+        ({"fill": "red"}, "others takes the keys color, alpha, linewidth"),
+        ({"color": "no colour"}, "not a colour"),
+        ({"color": "red", "alpha": 2}, "alpha must be within 0-1"),
+        ({"color": "red", "linewidth": -1}, "linewidth must be >= 0"),
+        (5, "not a colour"),
+    ],
+)
+def test_others_are_checked(others, message):
+    p = table()
+    with pytest.raises(ParamsError, match=message):
+        drawn(p, color_by="D", select=p["D"] > 15, others=others)
+
+
 def test_the_range_comes_from_the_selected_values():
     p = table(D=[20.0, 30.0, 10.0])
     image, _ = drawn(p, color_by="D", cmap="viridis", select=p["D"] > 15)
@@ -341,6 +388,9 @@ def test_select_is_matched_by_index_not_position():
         ({"alpha": 1.5}, "alpha"),
         ({"image_alpha": -0.1}, "image_alpha"),
         ({"linewidth": -1}, "linewidth"),
+        # None or 0 would title the colorbar "None" or "0"
+        ({"legend": None}, "legend must be True, False or a title"),
+        ({"legend": 0}, "legend must be True, False or a title"),
     ],
 )
 def test_options_that_do_not_fit_raise(options, message):
@@ -377,3 +427,25 @@ def test_transparent_outside_the_circles():
     image = render(fig)
     assert image[5, 5, 3] == 0  # background: transparent
     assert image[40, 30, 3] == 255  # an opaque circle
+
+
+@pytest.mark.parametrize(
+    "v",
+    [
+        [-1.0, 2.0, 8.0],
+        # nullable integers: a missing value is no value, as NaN
+        pd.array([pd.NA, 2, 8], dtype="Int64"),
+    ],
+    ids=["float", "Int64 with NA"],
+)
+def test_non_positive_values_on_a_log_scale_are_others(v):
+    p = table(v=v)
+    _, ax = draw.figure((100, 120))
+    d = draw.particles(ax, p, color_by="v", norm="log", others="red")
+    assert len(d.fills.get_offsets()) == 2
+    assert len(d.others.get_offsets()) == 1
+    assert (d.colorbar.norm.vmin, d.colorbar.norm.vmax) == (2.0, 8.0)
+    # every value <= 0: nothing coloured, no colorbar, no error
+    _, ax = draw.figure((100, 120))
+    d = draw.particles(ax, p.assign(v=0.0), color_by="v", norm="log")
+    assert d.fills is None and d.colorbar is None

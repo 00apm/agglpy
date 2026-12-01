@@ -3,7 +3,7 @@
 import matplotlib
 import pandas as pd
 import pytest
-from matplotlib.colors import LogNorm
+from matplotlib.colors import LogNorm, Normalize
 
 from agglpy import draw
 from agglpy.errors import ParamsError, TableError
@@ -42,9 +42,38 @@ def test_numbers_and_labels_keep_the_scale_of_all_images():
     assert colors["c"] == TAB10(2)
 
 
+def test_norm_strings_take_vmin_and_vmax():
+    v = pd.Series([1.0, 10.0, 100.0], name="n")
+    log = draw.color_scale(v, norm="log")["norm"]
+    assert isinstance(log, LogNorm)
+    assert (log.vmin, log.vmax) == (1.0, 100.0)
+    assert draw.color_scale(v, norm="log", vmax=1000)["norm"].vmax == 1000
+    linear = draw.color_scale(v, norm="linear", vmin=0)["norm"]
+    assert type(linear) is Normalize
+    assert (linear.vmin, linear.vmax) == (0, 100.0)
+
+
 @pytest.mark.parametrize(
     "values, options, error, match",
     [
+        (
+            [1.0, 2.0],
+            {"norm": "logarithmic"},
+            ParamsError,
+            "norm must be 'linear', 'log'",
+        ),
+        (
+            [1.0, 2.0],
+            {"norm": "log", "vmin": 0},
+            ParamsError,
+            "> 0 on a log scale",
+        ),
+        (
+            ["a", "b"],
+            {"norm": "log"},
+            ParamsError,
+            "are for numeric columns",
+        ),
         (
             [1.0, 2.0],
             {"colors": {1.0: "red"}},

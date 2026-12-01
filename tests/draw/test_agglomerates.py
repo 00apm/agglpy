@@ -7,7 +7,7 @@ import pytest
 
 from agglpy import draw
 from agglpy.core import agglomerate_properties, find_agglomerates
-from agglpy.errors import TableError
+from agglpy.errors import ParamsError, TableError
 from agglpy.tables import make_particles
 
 from support.render import render, rgba
@@ -70,6 +70,34 @@ def test_no_inner_circle_lines():
     assert (image[40, 18] != WHITE).any()
 
 
+def test_circles_outline_every_member():
+    p, agg, c = tables()
+    image, drawing = drawn(
+        p,
+        agg,
+        c,
+        color_by="member_count",
+        alpha=0.0,
+        linewidth=4,
+        circles=True,
+    )
+    # the line test_no_inner_circle_lines keeps white
+    assert (image[40, 38] != WHITE).any()
+    assert len(drawing.circles.get_offsets()) == 3
+    # each circle in its agglomerate's colour: the pair's two alike
+    edges = drawing.circles.get_edgecolors()
+    np.testing.assert_array_equal(edges[0], edges[1])
+    assert not np.array_equal(edges[0], edges[2])
+    assert drawing.circles.get_linewidths()[0] == 4
+    assert drawn(p, agg, c, color_by="member_count")[1].circles is None
+
+
+def test_circles_must_be_true_or_false():
+    p, agg, c = tables()
+    with pytest.raises(ParamsError, match="circles must be True or False"):
+        drawn(p, agg, c, color_by="member_count", circles="yes")
+
+
 def test_outline_arcs_are_one_path_per_agglomerate():
     p, agg, c = tables()
     _, drawing = drawn(p, agg, c, color_by="member_count")
@@ -90,6 +118,19 @@ def test_members_of_unselected_agglomerates_are_others():
     np.testing.assert_array_equal(image[90, 50], WHITE)  # not filled
     assert (image[90, 55] != WHITE).any()  # its grey outline
     assert len(drawing.fills.get_paths()) == 1
+
+
+def test_members_of_unselected_agglomerates_can_be_filled():
+    p, agg, c = tables()
+    image, _ = drawn(
+        p,
+        agg,
+        c,
+        color_by="member_count",
+        select=agg["member_count"] > 1,
+        others={"color": "red", "alpha": 1.0},
+    )
+    np.testing.assert_array_equal(image[90, 50], [255, 0, 0, 255])
 
 
 def test_a_hole_in_a_ring_is_outlined_and_not_filled():

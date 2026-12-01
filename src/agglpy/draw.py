@@ -27,11 +27,19 @@ from matplotlib.collections import (
 from matplotlib.colorbar import Colorbar
 from matplotlib.colors import Colormap, LogNorm, Normalize, to_rgba
 from matplotlib.figure import Figure
+from matplotlib.font_manager import FontProperties
 from matplotlib.image import AxesImage
 from matplotlib.legend import Legend
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
+from matplotlib.offsetbox import (
+    AnchoredOffsetbox,
+    AuxTransformBox,
+    TextArea,
+    VPacker,
+)
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.path import Path
+from matplotlib.text import Text
 from matplotlib.ticker import FuncFormatter, LogLocator
 from matplotlib.typing import ColorType
 from numpy.typing import NDArray
@@ -43,12 +51,14 @@ from agglpy.errors import ParamsError, TableError
 
 __all__ = [
     "Drawing",
+    "ScaleBar",
     "agglomerates",
     "color_scale",
     "figure",
     "image",
     "legend",
     "particles",
+    "scale_bar",
 ]
 
 # File pixels per inch of the figures from ``figure``: at 72, one point
@@ -68,6 +78,20 @@ _STRIP_LABEL = "agglpy legend"
 # Default colours of label columns (10 colours).
 _PALETTE = "tab10"
 
+# The gid of every part of a scale bar, by which it is found.
+_SCALE_BAR_GID = "agglpy scale bar"
+# Units of a scale bar's label, largest first.
+_SI_PREFIXES = (
+    (1.0, "m"),
+    (1e-3, "mm"),
+    (1e-6, "µm"),
+    (1e-9, "nm"),
+    (1e-12, "pm"),
+)
+
+# ``others=``: a colour, None, or {"color", "alpha", "linewidth"}.
+OthersStyle = ColorType | Mapping[str, Any] | None
+
 
 @dataclass(frozen=True)
 class Drawing:
@@ -82,12 +106,15 @@ class Drawing:
     outlines : Collection or None
         The agglomerates' outer outlines; None for `particles`.
     others : Collection or None
-        The thin outlines of the unselected particles; None when there
-        are none or with ``others=None``.
+        The circles of the particles not coloured; None when there are
+        none or with ``others=None``.
     colorbar : Colorbar or None
         The colorbar of a numeric `color_by`, if drawn.
     legend : Legend or None
         The legend of a label `color_by`, if drawn.
+    circles : Collection or None
+        The member circles outlined with ``circles=True``
+        (`agglomerates`); None otherwise.
     """
 
     fills: Collection | None
@@ -95,9 +122,10 @@ class Drawing:
     others: Collection | None
     colorbar: Colorbar | None
     legend: Legend | None
+    circles: Collection | None = None
 
     def _figure(self) -> Figure | None:
-        for artist in (self.fills, self.outlines, self.others):
+        for artist in (self.fills, self.outlines, self.others, self.circles):
             if artist is not None:
                 figure = artist.get_figure()
                 if isinstance(figure, Figure):
@@ -121,6 +149,26 @@ class Drawing:
         if not isinstance(figure, ShownFigure):
             return None
         return figure._repr_mimebundle_(**kwargs)
+
+
+@dataclass(frozen=True)
+class ScaleBar:
+    """The artists of a scale bar, for restyling.
+
+    Attributes
+    ----------
+    bar : Rectangle
+        The bar: a line as long as the length shown.
+    label : Text
+        The length with its unit, e.g. ``"500 nm"``.
+    box : AnchoredOffsetbox
+        The box holding both, in the corner of the axes; its
+        ``patch`` is the background behind them.
+    """
+
+    bar: Rectangle
+    label: Text
+    box: AnchoredOffsetbox
 
 
 def figure(
@@ -281,9 +329,9 @@ def particles(
     select: pd.Series | None = None,
     image: NDArray[Any] | None = None,
     image_alpha: float = 1.0,
-    others: ColorType | None = "grey",
+    others: OthersStyle = "grey",
     cmap: str | Colormap | None = None,
-    norm: Normalize | None = None,
+    norm: str | Normalize | None = None,
     vmin: float | None = None,
     vmax: float | None = None,
     colors: Mapping[Any, ColorType] | None = None,
@@ -317,16 +365,22 @@ def particles(
         Opacity of `image`, 0-1. Below 1 the figure's background shows
         through (darker on black, lighter on white), so circles stand
         out.
-    others : colour or None, default "grey"
-        Colour of the thin outlines of unselected particles and of
-        particles without a value; None hides them.
+    others : colour, mapping or None, default "grey"
+        How particles not coloured (unselected, or without a value) are
+        drawn: a colour gives thin outlines (half of `linewidth`);
+        ``{"color": ..., "alpha": ..., "linewidth": ...}`` fills them
+        too, `alpha` and `linewidth` meaning what the options of those
+        names do (left out: alpha 0, half of `linewidth`; color
+        "grey"); a colour's own alpha multiplies with `alpha`. None
+        hides them.
     cmap : str or Colormap, optional
         Colormap of a numeric column; matplotlib's default when None.
-    norm : Normalize, optional
-        Scaling of a numeric column, e.g. ``LogNorm()``; not modified.
-        Not together with `vmin` / `vmax`. A ``LogNorm`` colorbar has
-        plain labels: 1, 2, 5, 10, 20, ... up to 3 decades, one per
-        decade above.
+    norm : {"linear", "log"} or Normalize, optional
+        Scaling of a numeric column: ``"log"`` for a log scale, with
+        `vmin` / `vmax` > 0; values <= 0 are then drawn as `others`.
+        A matplotlib ``Normalize`` is used as given (not modified),
+        without `vmin` / `vmax`. A log colorbar has plain labels: 1, 2,
+        5, 10, 20, ... up to 3 decades, one per decade above.
     vmin : float, optional
         Value of the colormap's lower end; None takes the smallest
         selected value.
@@ -364,7 +418,9 @@ def particles(
         If an option does not fit the column (`colors` for numbers,
         `cmap` / `norm` / `vmin` / `vmax` for labels), `norm` comes
         with `vmin` / `vmax`, `alpha` or `image_alpha` is not within
-        0-1, or `linewidth` is negative.
+        0-1, `linewidth` is negative, `others` is not a colour or a
+        mapping of its three keys, or `legend` is not True, False or
+        a string.
 
     Notes
     -----
@@ -375,11 +431,13 @@ def particles(
     values = _column(particles, color_by)
     chosen = _selection(particles, select)
     style = _Style(alpha, linewidth, image_alpha)
+    others_style = _others_style(others, linewidth)
+    _check_legend(legend)
     palette = _palette(values[chosen], cmap, norm, vmin, vmax, colors)
     # NaN has no colour: drawn as others
     colored = chosen & palette.has_colour(values)
     _draw_image(ax, image, style.image_alpha)
-    others_artist = _others(ax, x, y, r, ~colored, others, style)
+    others_artist = _others(ax, x, y, r, ~colored, others_style)
     # largest first: a smaller circle lands on top of a larger one
     order = np.argsort(-r[colored], kind="stable")
     rgba = palette.rgba(values[colored])[order]
@@ -416,15 +474,16 @@ def agglomerates(
     select: pd.Series | None = None,
     image: NDArray[Any] | None = None,
     image_alpha: float = 1.0,
-    others: ColorType | None = "grey",
+    others: OthersStyle = "grey",
     cmap: str | Colormap | None = None,
-    norm: Normalize | None = None,
+    norm: str | Normalize | None = None,
     vmin: float | None = None,
     vmax: float | None = None,
     colors: Mapping[Any, ColorType] | None = None,
     alpha: float = 0.5,
     linewidth: float = 1.0,
     legend: bool | str = True,
+    circles: bool = False,
 ) -> Drawing:
     """Draw each agglomerate as one shape coloured by its column.
 
@@ -460,11 +519,11 @@ def agglomerates(
         As in `particles`.
     image_alpha : float, default 1.0
         As in `particles`.
-    others : colour or None, default "grey"
+    others : colour, mapping or None, default "grey"
         As in `particles`.
     cmap : str or Colormap, optional
         As in `particles`.
-    norm : Normalize, optional
+    norm : {"linear", "log"} or Normalize, optional
         As in `particles`.
     vmin, vmax : float, optional
         As in `particles`.
@@ -476,6 +535,9 @@ def agglomerates(
         As in `particles`.
     legend : bool or str, default True
         As in `particles`.
+    circles : bool, default False
+        Also outline every member circle of a coloured agglomerate,
+        in its colour at `linewidth`.
 
     Returns
     -------
@@ -500,6 +562,10 @@ def agglomerates(
     values = _column(agglomerates, color_by)
     chosen = _selection(agglomerates, select)
     style = _Style(alpha, linewidth, image_alpha)
+    others_style = _others_style(others, linewidth)
+    _check_legend(legend)
+    if not isinstance(circles, bool | np.bool_):
+        raise ParamsError(f"circles must be True or False, got {circles!r}")
     palette = _palette(values[chosen], cmap, norm, vmin, vmax, colors)
     colored = chosen & palette.has_colour(values)
 
@@ -510,9 +576,9 @@ def agglomerates(
     )
     row = shown.reindex(members).fillna(-1).to_numpy(dtype=np.int64)
     _draw_image(ax, image, style.image_alpha)
-    others_artist = _others(ax, x, y, r, row < 0, others, style)
+    others_artist = _others(ax, x, y, r, row < 0, others_style)
 
-    fills = outlines = None
+    fills = outlines = members_artist = None
     if colored.any():
         rgba = palette.rgba(values[colored])
         drawn = row >= 0
@@ -536,6 +602,19 @@ def agglomerates(
             linewidths=style.linewidth,
         )
         ax.add_collection(fills, autolim=False)
+        if circles:
+            members_artist = EllipseCollection(
+                2 * r[drawn],
+                2 * r[drawn],
+                np.zeros(int(drawn.sum())),
+                units="xy",
+                offsets=np.column_stack([x[drawn], y[drawn]]),
+                offset_transform=ax.transData,
+                facecolors="none",
+                edgecolors=rgba[codes],
+                linewidths=style.linewidth,
+            )
+            ax.add_collection(members_artist, autolim=False)
         ax.add_collection(outlines, autolim=False)
     _fit(ax, x, y, r, image)
     bar, key = (
@@ -543,14 +622,14 @@ def agglomerates(
         if colored.any()
         else (None, None)
     )
-    return Drawing(fills, outlines, others_artist, bar, key)
+    return Drawing(fills, outlines, others_artist, bar, key, members_artist)
 
 
 def color_scale(
     values: pd.Series,
     *,
     cmap: str | Colormap | None = None,
-    norm: Normalize | None = None,
+    norm: str | Normalize | None = None,
     vmin: float | None = None,
     vmax: float | None = None,
     colors: Mapping[Any, ColorType] | None = None,
@@ -568,7 +647,7 @@ def color_scale(
         The `color_by` values of every image to be drawn.
     cmap : str or Colormap, optional
         As in `particles`.
-    norm : Normalize, optional
+    norm : {"linear", "log"} or Normalize, optional
         As in `particles`; not modified.
     vmin, vmax : float, optional
         As in `particles`; None takes the end from `values`.
@@ -614,6 +693,11 @@ class _Palette:
     def has_colour(self, values: pd.Series) -> NDArray[np.bool_]:
         if self.labels is not None:
             return values.isin(list(self.labels)).to_numpy(dtype=bool)
+        assert self.scale is not None
+        if isinstance(self.scale.norm, LogNorm):
+            # no place on a log scale: drawn as others, like NaN; a
+            # nullable column's <NA> compares to <NA>, not False
+            return (values > 0).to_numpy(dtype=bool, na_value=False)
         return values.notna().to_numpy(dtype=bool)
 
     def rgba(self, values: pd.Series) -> NDArray[np.float64]:
@@ -631,7 +715,7 @@ class _Palette:
 def _palette(
     values: pd.Series,
     cmap: str | Colormap | None,
-    norm: Normalize | None,
+    norm: str | Normalize | None,
     vmin: float | None,
     vmax: float | None,
     colors: Mapping[Any, ColorType] | None,
@@ -646,13 +730,7 @@ def _palette(
                 f"colors= is for label columns; {values.name!r} holds "
                 "numbers (use cmap=)"
             )
-        if norm is not None and (vmin is not None or vmax is not None):
-            raise ParamsError("pass either norm= or vmin= / vmax=")
-        # A copy: matplotlib fills an unset range in place, which would
-        # carry this image's range over to the next call.
-        scale_norm = (
-            copy.copy(norm) if norm is not None else Normalize(vmin, vmax)
-        )
+        scale_norm = _norm(norm, vmin, vmax)
         present = values.dropna().to_numpy(dtype=np.float64)
         if len(present):
             scale_norm.autoscale_None(present)
@@ -697,6 +775,30 @@ def _palette(
     )
 
 
+def _norm(
+    norm: str | Normalize | None, vmin: float | None, vmax: float | None
+) -> Normalize:
+    """Return a new norm of a numeric column, its range maybe unset."""
+    if isinstance(norm, Normalize):
+        if vmin is not None or vmax is not None:
+            raise ParamsError("pass either norm= or vmin= / vmax=")
+        # A copy: matplotlib fills an unset range in place, which would
+        # carry this image's range over to the next call.
+        return copy.copy(norm)
+    if norm is None or (isinstance(norm, str) and norm == "linear"):
+        return Normalize(vmin, vmax)
+    if isinstance(norm, str) and norm == "log":
+        if any(v is not None and not v > 0 for v in (vmin, vmax)):
+            raise ParamsError(
+                "vmin and vmax must be > 0 on a log scale, got "
+                f"vmin={vmin!r}, vmax={vmax!r}"
+            )
+        return LogNorm(vmin, vmax)
+    raise ParamsError(
+        f"norm must be 'linear', 'log' or a matplotlib Normalize, got {norm!r}"
+    )
+
+
 def _sorted(labels: list[Any]) -> list[Any]:
     try:
         return sorted(labels)
@@ -727,11 +829,11 @@ def _others(
     y: NDArray[np.float64],
     r: NDArray[np.float64],
     mask: NDArray[np.bool_],
-    colour: ColorType | None,
-    style: "_Style",
+    style: "_OthersStyle | None",
 ) -> Collection | None:
-    if colour is None or not mask.any():
+    if style is None or not mask.any():
         return None
+    rgba = np.array([style.rgba], dtype=np.float64)
     outlines = EllipseCollection(
         2 * r[mask],
         2 * r[mask],
@@ -739,9 +841,10 @@ def _others(
         units="xy",
         offsets=np.column_stack([x[mask], y[mask]]),
         offset_transform=ax.transData,
-        facecolors="none",
-        edgecolors=[to_rgba(colour)],
-        linewidths=style.linewidth / 2,
+        # a plain colour: outlines only, the artist as it always was
+        facecolors=_with_alpha(rgba, style.alpha) if style.alpha else "none",
+        edgecolors=rgba,
+        linewidths=style.linewidth,
     )
     ax.add_collection(outlines, autolim=False)
     return outlines
@@ -855,6 +958,56 @@ class _Style:
             )
 
 
+def _check_legend(legend: object) -> None:
+    # None or 0 would title the colorbar "None" or "0"
+    if not isinstance(legend, bool | str):
+        raise ParamsError(
+            f"legend must be True, False or a title, got {legend!r}"
+        )
+
+
+@dataclass(frozen=True)
+class _OthersStyle:
+    """How the particles not coloured are drawn."""
+
+    rgba: tuple[float, float, float, float]
+    alpha: float
+    linewidth: float
+
+
+_OTHERS_KEYS = ("color", "alpha", "linewidth")
+
+
+def _others_style(
+    others: OthersStyle, linewidth: float
+) -> _OthersStyle | None:
+    """Read ``others=``: a colour, None or a mapping of three keys."""
+    if others is None:
+        return None
+    if isinstance(others, Mapping):
+        unknown = [key for key in others if key not in _OTHERS_KEYS]
+        if unknown:
+            raise ParamsError(
+                "others takes the keys color, alpha, linewidth; got "
+                f"{_listed(unknown)}"
+            )
+        options = dict(others)
+    else:
+        options = {"color": others}
+    colour = options.get("color", "grey")
+    try:
+        rgba = to_rgba(colour)
+    except (ValueError, TypeError):
+        raise ParamsError(f"others: {colour!r} is not a colour") from None
+    try:
+        style = _Style(
+            options.get("alpha", 0.0), options.get("linewidth", linewidth / 2)
+        )
+    except ParamsError as exc:
+        raise ParamsError(f"others: {exc}") from None
+    return _OthersStyle(rgba, style.alpha, style.linewidth)
+
+
 def _legend(
     ax: Axes,
     palette: _Palette,
@@ -949,6 +1102,139 @@ def legend(
         for label, colour in colors.items()
     ]
     return _place_legend(ax, handles, title)
+
+
+def scale_bar(
+    ax: Axes,
+    pixel_size: float,
+    *,
+    length: float | None = None,
+    loc: str = "lower left",
+    fontsize: float | None = None,
+) -> ScaleBar:
+    """Add a scale bar to axes in image px.
+
+    The bar is 1, 2 or 5 x 10^n m long, the longest of those within a
+    quarter of the axes' visible width, labelled with an SI prefix
+    (``50 nm``, ``2 µm``, ``1 mm``). Bar and label are in the text
+    colour of the figure's background, on a box of the opposite colour
+    at 70 % opacity, set off from the corner.
+
+    Parameters
+    ----------
+    ax : Axes
+        Axes in image px, e.g. from `figure`, a figure of
+        ``res.draw`` or a preview.
+    pixel_size : float
+        The image's pixel size in m per px.
+    length : float, optional
+        The bar's length in m; None chooses it as above.
+    loc : str, default "lower left"
+        The corner or side, as matplotlib's legend locations
+        (``"upper right"``, ``"lower center"``, ...).
+    fontsize : float, optional
+        Label size in points; None sizes it like the legend text of
+        `figure`'s figures (it follows the image width).
+
+    Returns
+    -------
+    ScaleBar
+        The added artists; every part has the ``gid``
+        ``"agglpy scale bar"``.
+
+    Raises
+    ------
+    ParamsError
+        If `pixel_size` or `length` is not a number > 0 or `loc` is
+        not a location.
+
+    Notes
+    -----
+    Restyle a drawn scale bar through its parts, e.g.
+    ``sb.label.set_fontsize(12)``, or find them in a figure by
+    ``fig.findobj(lambda a: a.get_gid() == "agglpy scale bar")``.
+    """
+    size = _positive(pixel_size, "pixel_size")
+    if length is not None:
+        length = _positive(length, "length")
+    if not isinstance(loc, str) or loc not in AnchoredOffsetbox.codes:
+        raise ParamsError(
+            f"loc must be one of {_listed(sorted(AnchoredOffsetbox.codes))}, "
+            f"got {loc!r}"
+        )
+    fig = ax.get_figure()
+    assert isinstance(fig, Figure)
+    if fontsize is None:
+        # as _font_size: the strip's text, from the axes' width in px
+        fontsize = _TEXT * _STRIP * ax.bbox.width * 72 / fig.dpi
+    if length is None:
+        left, right = ax.get_xlim()
+        length = _nice_length(abs(right - left) * size / 4)
+    text = _text_colour(fig)
+    behind = "white" if text == "black" else "black"
+    bar = Rectangle(
+        (0, 0),
+        length / size,
+        0,
+        linewidth=fontsize / 6,
+        edgecolor=text,
+        facecolor=text,
+    )
+    holder = AuxTransformBox(ax.transData)
+    holder.add_artist(bar)
+    area = TextArea(
+        _si_length(length), textprops={"color": text, "fontsize": fontsize}
+    )
+    (label,) = area.get_children()
+    assert isinstance(label, Text)
+    packed = VPacker(
+        children=[area, holder], align="center", pad=0, sep=fontsize * 0.3
+    )
+    # pad and borderpad in font sizes: inside the box, and to the corner
+    box = AnchoredOffsetbox(
+        loc,
+        child=packed,
+        pad=0.3,
+        borderpad=0.5,
+        frameon=True,
+        prop=FontProperties(size=fontsize),
+    )
+    box.patch.set_facecolor(to_rgba(behind, 0.7))
+    box.patch.set_edgecolor("none")
+    for part in (bar, holder, area, label, packed, box, box.patch):
+        part.set_gid(_SCALE_BAR_GID)
+    ax.add_artist(box)
+    return ScaleBar(bar, label, box)
+
+
+def _positive(value: object, name: str) -> float:
+    if (
+        not isinstance(value, numbers.Real)
+        or isinstance(value, bool)
+        or not math.isfinite(value)
+        or value <= 0
+    ):
+        raise ParamsError(f"{name} must be a number > 0, got {value!r}")
+    return float(value)
+
+
+def _nice_length(limit: float) -> float:
+    """Return the longest 1, 2 or 5 x 10^n within `limit`."""
+    exponent = math.floor(math.log10(limit))
+    for mantissa in (5, 2, 1):
+        # from text: 5e-07 exactly, not 5 * 1e-07
+        value = float(f"{mantissa}e{exponent}")
+        if value <= limit * (1 + 1e-9):
+            return value
+    return float(f"1e{exponent}")
+
+
+def _si_length(metres: float) -> str:
+    """Return a length with an SI prefix: ``500 nm``, ``2 µm``."""
+    for factor, unit in _SI_PREFIXES:
+        if metres >= factor * (1 - 1e-9):
+            break
+    return f"{round(metres / factor, 9):g} {unit}"
 
 
 def _place_legend(
