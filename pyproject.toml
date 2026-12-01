@@ -214,6 +214,7 @@ source_modules = [
 ]
 forbidden_modules = [
     "agglpy._export",
+    "agglpy._grid",
     "agglpy._notebook",
     "agglpy.draw",
     "agglpy.io",
@@ -247,6 +248,7 @@ name = "Nothing below the application imports it"
 type = "forbidden"
 source_modules = [
     "agglpy._export",
+    "agglpy._grid",
     "agglpy._notebook",
     "agglpy._pipeline",
     "agglpy._yaml",
@@ -268,6 +270,7 @@ type = "forbidden"
 allow_indirect_imports = true
 source_modules = [
     "agglpy._export",
+    "agglpy._grid",
     "agglpy._notebook",
     "agglpy._pipeline",
     "agglpy.app",
