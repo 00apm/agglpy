@@ -377,3 +377,16 @@ def test_transparent_outside_the_circles():
     image = render(fig)
     assert image[5, 5, 3] == 0  # background: transparent
     assert image[40, 30, 3] == 255  # an opaque circle
+
+
+def test_non_positive_values_on_a_log_scale_are_others():
+    p = table(v=[-1.0, 2.0, 8.0])
+    _, ax = draw.figure((100, 120))
+    d = draw.particles(ax, p, color_by="v", norm="log", others="red")
+    assert len(d.fills.get_offsets()) == 2
+    assert len(d.others.get_offsets()) == 1
+    assert (d.colorbar.norm.vmin, d.colorbar.norm.vmax) == (2.0, 8.0)
+    # every value <= 0: nothing coloured, no colorbar, no error
+    _, ax = draw.figure((100, 120))
+    d = draw.particles(ax, p.assign(v=0.0), color_by="v", norm="log")
+    assert d.fills is None and d.colorbar is None

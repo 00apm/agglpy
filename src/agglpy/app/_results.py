@@ -566,7 +566,7 @@ class Results:
         background: ColorType | None = "white",
         others: ColorType | None = "grey",
         cmap: str | Colormap | None = None,
-        norm: Normalize | None = None,
+        norm: str | Normalize | None = None,
         vmin: float | None = None,
         vmax: float | None = None,
         colors: Mapping[Any, ColorType] | None = None,
@@ -615,8 +615,9 @@ class Results:
             As in `agglpy.draw.particles`.
         cmap : str or Colormap, optional
             As in `agglpy.draw.particles`.
-        norm : Normalize, optional
-            As in `agglpy.draw.particles`.
+        norm : {"linear", "log"} or Normalize, optional
+            As in `agglpy.draw.particles`: ``"log"`` for a log
+            scale.
         vmin : float, optional
             As in `agglpy.draw.particles`; the smallest selected
             value of all drawn images when None.

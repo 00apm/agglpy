@@ -283,7 +283,7 @@ def particles(
     image_alpha: float = 1.0,
     others: ColorType | None = "grey",
     cmap: str | Colormap | None = None,
-    norm: Normalize | None = None,
+    norm: str | Normalize | None = None,
     vmin: float | None = None,
     vmax: float | None = None,
     colors: Mapping[Any, ColorType] | None = None,
@@ -322,11 +322,12 @@ def particles(
         particles without a value; None hides them.
     cmap : str or Colormap, optional
         Colormap of a numeric column; matplotlib's default when None.
-    norm : Normalize, optional
-        Scaling of a numeric column, e.g. ``LogNorm()``; not modified.
-        Not together with `vmin` / `vmax`. A ``LogNorm`` colorbar has
-        plain labels: 1, 2, 5, 10, 20, ... up to 3 decades, one per
-        decade above.
+    norm : {"linear", "log"} or Normalize, optional
+        Scaling of a numeric column: ``"log"`` for a log scale, with
+        `vmin` / `vmax` > 0; values <= 0 are then drawn as `others`.
+        A matplotlib ``Normalize`` is used as given (not modified),
+        without `vmin` / `vmax`. A log colorbar has plain labels: 1, 2,
+        5, 10, 20, ... up to 3 decades, one per decade above.
     vmin : float, optional
         Value of the colormap's lower end; None takes the smallest
         selected value.
@@ -418,7 +419,7 @@ def agglomerates(
     image_alpha: float = 1.0,
     others: ColorType | None = "grey",
     cmap: str | Colormap | None = None,
-    norm: Normalize | None = None,
+    norm: str | Normalize | None = None,
     vmin: float | None = None,
     vmax: float | None = None,
     colors: Mapping[Any, ColorType] | None = None,
@@ -464,7 +465,7 @@ def agglomerates(
         As in `particles`.
     cmap : str or Colormap, optional
         As in `particles`.
-    norm : Normalize, optional
+    norm : {"linear", "log"} or Normalize, optional
         As in `particles`.
     vmin, vmax : float, optional
         As in `particles`.
@@ -550,7 +551,7 @@ def color_scale(
     values: pd.Series,
     *,
     cmap: str | Colormap | None = None,
-    norm: Normalize | None = None,
+    norm: str | Normalize | None = None,
     vmin: float | None = None,
     vmax: float | None = None,
     colors: Mapping[Any, ColorType] | None = None,
@@ -568,7 +569,7 @@ def color_scale(
         The `color_by` values of every image to be drawn.
     cmap : str or Colormap, optional
         As in `particles`.
-    norm : Normalize, optional
+    norm : {"linear", "log"} or Normalize, optional
         As in `particles`; not modified.
     vmin, vmax : float, optional
         As in `particles`; None takes the end from `values`.
@@ -614,6 +615,10 @@ class _Palette:
     def has_colour(self, values: pd.Series) -> NDArray[np.bool_]:
         if self.labels is not None:
             return values.isin(list(self.labels)).to_numpy(dtype=bool)
+        assert self.scale is not None
+        if isinstance(self.scale.norm, LogNorm):
+            # no place on a log scale: drawn as others, like NaN
+            return (values > 0).to_numpy(dtype=bool)
         return values.notna().to_numpy(dtype=bool)
 
     def rgba(self, values: pd.Series) -> NDArray[np.float64]:
@@ -631,7 +636,7 @@ class _Palette:
 def _palette(
     values: pd.Series,
     cmap: str | Colormap | None,
-    norm: Normalize | None,
+    norm: str | Normalize | None,
     vmin: float | None,
     vmax: float | None,
     colors: Mapping[Any, ColorType] | None,
@@ -646,13 +651,7 @@ def _palette(
                 f"colors= is for label columns; {values.name!r} holds "
                 "numbers (use cmap=)"
             )
-        if norm is not None and (vmin is not None or vmax is not None):
-            raise ParamsError("pass either norm= or vmin= / vmax=")
-        # A copy: matplotlib fills an unset range in place, which would
-        # carry this image's range over to the next call.
-        scale_norm = (
-            copy.copy(norm) if norm is not None else Normalize(vmin, vmax)
-        )
+        scale_norm = _norm(norm, vmin, vmax)
         present = values.dropna().to_numpy(dtype=np.float64)
         if len(present):
             scale_norm.autoscale_None(present)
@@ -694,6 +693,30 @@ def _palette(
         )
     return _Palette(
         None, {label: palette(i) for i, label in enumerate(labels)}
+    )
+
+
+def _norm(
+    norm: str | Normalize | None, vmin: float | None, vmax: float | None
+) -> Normalize:
+    """Return a new norm of a numeric column, its range maybe unset."""
+    if isinstance(norm, Normalize):
+        if vmin is not None or vmax is not None:
+            raise ParamsError("pass either norm= or vmin= / vmax=")
+        # A copy: matplotlib fills an unset range in place, which would
+        # carry this image's range over to the next call.
+        return copy.copy(norm)
+    if norm is None or (isinstance(norm, str) and norm == "linear"):
+        return Normalize(vmin, vmax)
+    if isinstance(norm, str) and norm == "log":
+        if any(v is not None and not v > 0 for v in (vmin, vmax)):
+            raise ParamsError(
+                "vmin and vmax must be > 0 on a log scale, got "
+                f"vmin={vmin!r}, vmax={vmax!r}"
+            )
+        return LogNorm(vmin, vmax)
+    raise ParamsError(
+        f"norm must be 'linear', 'log' or a matplotlib Normalize, got {norm!r}"
     )
 
 

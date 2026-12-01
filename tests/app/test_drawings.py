@@ -74,6 +74,11 @@ def test_one_scale_over_the_drawn_images(res: Results) -> None:
     assert d["D7-018"] is not d["D7-018"]
 
 
+def test_draw_takes_norm_strings(res: Results) -> None:
+    (bar,) = _strip(res.draw(color_by="D", norm="log")["D7-018"]).child_axes
+    assert bar.yaxis.get_scale() == "log"
+
+
 def test_px_round_trip(res: Results, analysis_col: Collection) -> None:
     # color_by="r": the colours come from m, the circles stay in px
     d = res.draw("D7-018", what="particles", color_by="r", image=False)
