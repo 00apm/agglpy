@@ -29,6 +29,15 @@ from agglpy import draw as _draw
 from agglpy._export import _check_replaceable, write_results
 from agglpy.app._files import replace_file
 from agglpy.app._report import reemit
+from agglpy.app._sheets import (
+    Sheet,
+    check_file,
+    check_size,
+    draw_sheet,
+    read_checked,
+    region_of,
+    sheet,
+)
 from agglpy.app._sources import PathLike
 from agglpy.app._window import Window, window_bounds
 from agglpy.app._work import check_dpi, export_folder
@@ -37,20 +46,17 @@ from agglpy.core import _metrics
 from agglpy.core._agglomerates import select_agglomerates
 from agglpy.core._images import names
 from agglpy.core._properties import DIMENSIONS
-from agglpy.core._region import Bounds, inside_region, region_bounds
 from agglpy.core._structure import (
     AGGLOMERATE_COLUMNS,
     PARTICLE_COLUMNS,
     structure_properties,
 )
 from agglpy.errors import (
-    ImageError,
     OutputExistsError,
     ParamsError,
     TableError,
 )
-from agglpy.io import read_image, read_image_metadata
-from agglpy.params import RegionParams
+from agglpy.io import read_image_metadata
 
 __all__ = ["Drawings", "Origin", "Results"]
 
@@ -740,11 +746,21 @@ class Results:
             vmax=vmax,
             colors=colors,
         )
+        sheets = {}
+        for name in names:
+            row = self.images[self.images.image == name].iloc[0]
+            area = window_bounds(
+                window,
+                int(row.width),
+                int(row.height),
+                region_of(self, name),
+                name,
+            )
+            sheets[name] = sheet(
+                self, name, what, table[color_by], chosen, area
+            )
         return Drawings(
-            {
-                name: self._sheet(name, what, color_by, chosen, window)
-                for name in names
-            },
+            sheets,
             image=image,
             background=background,
             collection=self._origin.collection,
@@ -758,68 +774,6 @@ class Results:
                 # draw.particles takes no circles=
                 **({"circles": circles} if what == "agglomerates" else {}),
             },
-        )
-
-    def _sheet(
-        self,
-        name: str,
-        what: str,
-        color_by: Hashable,
-        chosen: pd.Series,
-        window: object,
-    ) -> "_Sheet":
-        """Copy what `Drawings` needs of one image, back in px.
-
-        Only the agglomerates reaching into the area drawn, whole:
-        their outlines need every member and contact.
-        """
-        row = self.images[self.images.image == name].iloc[0]
-        width, height = int(row.width), int(row.height)
-        region = self._origin.images[name]["region"]
-        assert isinstance(region, Mapping)
-        area = window_bounds(
-            window,
-            width,
-            height,
-            region_bounds(RegionParams(**region), width, height),
-            name,
-        )
-        size = float(row.pixel_size)
-        mine = self.particles.image == name
-        particles = self.particles.loc[mine, ["x", "y", "r"]] / size
-        particles["id"] = self.particles.id[mine]
-        particles["agglomerate_id"] = self.particles.agglomerate_id[mine]
-        agglomerates = contacts = None
-        # under its own name: color_by="r" must not replace r in px
-        if what == "particles":
-            particles[_VALUES] = self.particles[color_by][mine]
-        else:
-            mine = self.agglomerates.image == name
-            agglomerates = self.agglomerates.loc[mine, ["agglomerate_id"]]
-            agglomerates[_VALUES] = self.agglomerates[color_by][mine]
-            contacts = self.contacts[self.contacts.image == name].drop(
-                columns="image"
-            )
-        select = chosen[mine]
-        reach = inside_region(particles, area, touches_edge=True)
-        drawn = particles.agglomerate_id[reach].unique()
-        kept = particles.agglomerate_id.isin(drawn)
-        particles = particles[kept]
-        if agglomerates is None or contacts is None:
-            select = select[kept]
-        else:
-            in_area = agglomerates.agglomerate_id.isin(drawn)
-            agglomerates, select = agglomerates[in_area], select[in_area]
-            contacts = contacts[contacts.agglomerate_id.isin(drawn)]
-        return _Sheet(
-            particles,
-            agglomerates,
-            contacts,
-            select.copy(),
-            width,
-            height,
-            self._origin.files[name],
-            area,
         )
 
     def _image_mask(
@@ -895,22 +849,6 @@ class Results:
 
 # Figures a notebook shows inline; all of a collection: tens of MB.
 _THUMBNAILS = 4
-# The colour column of the tables ``Drawings`` holds.
-_VALUES = "agglpy color_by"
-
-
-@dataclass(frozen=True)
-class _Sheet:
-    """One image of ``Drawings``: its rows in px and its file."""
-
-    particles: pd.DataFrame
-    agglomerates: pd.DataFrame | None
-    contacts: pd.DataFrame | None
-    select: pd.Series
-    width: int
-    height: int
-    path: Path
-    area: Bounds
 
 
 class Drawings(Mapping[str, Figure]):
@@ -945,7 +883,7 @@ class Drawings(Mapping[str, Figure]):
 
     def __init__(
         self,
-        sheets: Mapping[str, _Sheet],
+        sheets: Mapping[str, Sheet],
         *,
         image: bool,
         background: ColorType | None,
@@ -983,30 +921,8 @@ class Drawings(Mapping[str, Figure]):
             background=self._background,
             origin=(x, y),
         )
-        if self._image:
-            # only the area's pixels, under the circles
-            cut = _image(sheet)[y : y + height, x : x + width]
-            _draw.image(
-                ax, cut, alpha=self._options["image_alpha"], origin=(x, y)
-            )
-        if sheet.agglomerates is None or sheet.contacts is None:
-            _draw.particles(
-                ax,
-                sheet.particles,
-                color_by=_VALUES,
-                select=sheet.select,
-                **self._options,
-            )
-        else:
-            _draw.agglomerates(
-                ax,
-                sheet.particles,
-                sheet.agglomerates,
-                sheet.contacts,
-                color_by=_VALUES,
-                select=sheet.select,
-                **self._options,
-            )
+        picture = read_checked(sheet) if self._image else None
+        draw_sheet(ax, sheet, picture, self._options, scale_bar=False)
         return fig
 
     def __iter__(self) -> Iterator[str]:
@@ -1091,9 +1007,9 @@ class Drawings(Mapping[str, Figure]):
         if self._image:
             # headers only: a changed image stops it before any PNG
             for sheet in self._sheets.values():
-                _check_file(sheet)
+                check_file(sheet)
                 meta = read_image_metadata(sheet.path)
-                _check_size(sheet, meta.width, meta.height)
+                check_size(sheet, meta.width, meta.height)
         folder.mkdir(parents=True, exist_ok=True)
         made: list[Path] = []
         try:
@@ -1130,28 +1046,6 @@ class Drawings(Mapping[str, Figure]):
                 f"<p>and {len(rest)} more: {hint} or d.export(folder)</p>"
             )
         return "".join(parts)
-
-
-def _image(sheet: _Sheet) -> Any:
-    """Read the image file of `sheet`; check its size."""
-    _check_file(sheet)
-    image = read_image(sheet.path)
-    height, width = image.shape
-    _check_size(sheet, width, height)
-    return image
-
-
-def _check_file(sheet: _Sheet) -> None:
-    if not sheet.path.is_file():
-        raise FileNotFoundError(f"image file not found: {sheet.path}")
-
-
-def _check_size(sheet: _Sheet, width: int, height: int) -> None:
-    if (width, height) != (sheet.width, sheet.height):
-        raise ImageError(
-            f"{sheet.path.name} is now {width} x {height} px, analysed at "
-            f"{sheet.width} x {sheet.height} px: run analyze() again"
-        )
 
 
 def _in_order(parts: list[pd.DataFrame], of: pd.DataFrame) -> pd.DataFrame:
