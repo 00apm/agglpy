@@ -513,9 +513,9 @@ def test_comparing_equal_regions_draws_no_outline(
         ((0, 0, 10), "window must be 'region', 'image' or"),
         ((0, 0, 10.0, 10), "window must be 'region', 'image' or"),
         ((0, 0, 0, 10), "at least 1 px wide and high"),
-        ((-1, 0, 10, 10), r"inside the image \(200 x 160 px"),
-        ((190, 0, 20, 10), r"inside the image \(200 x 160 px"),
-        ((0, 150, 10, 11), r"inside the image \(200 x 160 px"),
+        ((-1, 0, 10, 10), r"inside T1 \(200 x 160 px: x \+ width <= 200"),
+        ((190, 0, 20, 10), r"inside T1 \(200 x 160 px: x \+ width <= 200"),
+        ((0, 150, 10, 11), r"inside T1 \(200 x 160 px: x \+ width <= 200"),
     ],
 )
 def test_a_window_must_lie_in_the_image(

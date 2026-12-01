@@ -11,13 +11,14 @@ Window = Literal["region", "image"] | tuple[int, int, int, int]
 
 
 def window_bounds(
-    window: object, width: int, height: int, region: Bounds
+    window: object, width: int, height: int, region: Bounds, name: str
 ) -> Bounds:
     """Turn ``window=`` into the rectangle a figure shows, in px.
 
     ``"region"`` is `region`, ``"image"`` the whole ``width`` x
     ``height`` image, ``(x, y, width, height)`` the pixels from the
-    top-left pixel ``(x, y)`` on, which must lie inside the image.
+    top-left pixel ``(x, y)`` on, which must lie inside the image
+    (`name` says which).
     """
     if isinstance(window, str) and window == "region":
         return region
@@ -40,8 +41,8 @@ def window_bounds(
         )
     if x < 0 or y < 0 or x + w > width or y + h > height:
         raise ParamsError(
-            f"window {window!r} must lie inside the image ({width} x "
-            f"{height} px; x + width <= {width}, y + height <= {height})"
+            f"window {window!r} must lie inside {name} ({width} x {height} "
+            f"px: x + width <= {width}, y + height <= {height})"
         )
     return Bounds(x - 0.5, y - 0.5, x + w - 0.5, y + h - 0.5)
 

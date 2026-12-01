@@ -375,7 +375,10 @@ d["D7-017"]
 d.export()
 ```
 
-- Each figure shows the analysed region in px over the image file (`full_image=True`: the whole image).
+- Each figure shows the analysed region in px over the image file; `window="image"` the whole image,
+  `window=(x, y, width, height)` an area in px of the image (a zoom: `res.draw("D7-017", color_by="D",
+  window=(1200, 800, 400, 300))`). Agglomerates reaching into the area are drawn whole, cut at its edge; the
+  colour scale stays that of all drawn rows, so a colour means the same in the zoom and in the region.
 - One colour scale over all drawn images: numbers share one range, labels one colour each, so images compare at
   a glance; draw a series with `res.subset(images=...).draw(...)`.
 - A figure is made when looked at (`d[name]`) or exported, from the rows copied at `draw()`; the image file is

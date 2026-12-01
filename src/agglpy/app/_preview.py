@@ -1101,7 +1101,7 @@ class Preview:
         held = self._state.prepared
         height, width = held.raw.shape
         mine = held.bounds
-        area = window_bounds(window, width, height, mine)
+        area = window_bounds(window, width, height, mine, self.image_name)
         if other is None or not isinstance(window, str) or window != "region":
             return area
         theirs = other._state.prepared.bounds

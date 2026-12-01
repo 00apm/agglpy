@@ -281,7 +281,7 @@ def test_drawings_show_the_analysed_region(
 ) -> None:
     d = cut_res.draw(color_by="D", legend=False)
     assert render(d["D7-017"]).shape[:2] == (144, 200)
-    full = cut_res.draw(color_by="D", legend=False, full_image=True)
+    full = cut_res.draw(color_by="D", legend=False, window="image")
     assert render(full["D7-017"]).shape[:2] == (160, 200)
     path, *_ = d.export(tmp_path / "out")
     assert Image.open(path).size == (200, 144)
@@ -292,6 +292,43 @@ def test_a_whole_image_region_draws_the_whole_image(res: Results) -> None:
     assert render(d["D7-017"]).shape[:2] == (160, 200)
 
 
-def test_full_image_must_be_true_or_false(res: Results) -> None:
-    with pytest.raises(ParamsError, match="full_image must be True or False"):
-        res.draw(color_by="D", full_image="no")
+@pytest.mark.parametrize("what", ["agglomerates", "particles"])
+def test_a_window_draws_what_reaches_into_it(res: Results, what: str) -> None:
+    # D7-018: the pair at x 30-68, the single at x 112-128; the window
+    # x 55-94, y 20-59 holds part of the pair only
+    window = (55, 20, 40, 40)
+    options = {"what": what, "color_by": "D", "legend": False}
+    whole = res.draw("D7-018", **options)
+    d = res.draw("D7-018", **options, window=window)
+    sheet = d._sheets["D7-018"]
+    # the pair whole, so its outline stays right; the single left out
+    assert list(sheet.particles.id) == [1, 2]
+    assert len(sheet.select) == (1 if what == "agglomerates" else 2)
+    if what == "agglomerates":
+        assert len(sheet.contacts) == 1
+    shown = render(d["D7-018"])
+    assert shown.shape[:2] == (40, 40)
+    # the same pixels, image and colours, as that area of the region
+    # (antialiasing where an outline crosses the edge: off by 1)
+    same = render(whole["D7-018"])[20:60, 55:95]
+    np.testing.assert_allclose(shown.astype(int), same.astype(int), atol=1)
+
+
+def test_a_window_keeps_the_colour_scale_of_all_rows(res: Results) -> None:
+    d = res.draw(color_by="D", window=(55, 20, 40, 40))
+    assert _norm(d["D7-018"]) == pytest.approx(
+        (res.agglomerates.D.min(), res.agglomerates.D.max())
+    )
+    # nothing reaches into this one: the image and the colorbar only
+    empty = res.draw("D7-018", color_by="D", window=(150, 120, 30, 30))
+    assert empty._sheets["D7-018"].particles.empty
+    assert render(empty["D7-018"]).shape[:2] == (30, 30 + 4)
+
+
+def test_a_window_must_lie_in_every_drawn_image(res: Results) -> None:
+    with pytest.raises(ParamsError, match="window must be 'region', 'image'"):
+        res.draw(color_by="D", window="no")
+    with pytest.raises(
+        ParamsError, match=r"must lie inside D7-017 \(200 x 160 px"
+    ):
+        res.draw(color_by="D", window=(190, 0, 20, 10))
