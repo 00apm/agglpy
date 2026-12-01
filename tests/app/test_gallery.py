@@ -316,6 +316,13 @@ def _unknown_keys(n: int) -> pd.DataFrame:
     return pd.DataFrame({"image": "X", "agglomerate_id": range(1, n + 1)})
 
 
+def _key_as(res: Results, value: object) -> pd.DataFrame:
+    """The first row with agglomerate_id alue (0.6 must not match 0)."""
+    rows = res.agglomerates.iloc[:1].astype({"agglomerate_id": object})
+    rows.loc[rows.index[0], "agglomerate_id"] = value
+    return rows
+
+
 def _nan_key(res: Results) -> pd.DataFrame:
     rows = res.agglomerates.astype({"agglomerate_id": float})
     rows.loc[rows.index[0], "agglomerate_id"] = np.nan
@@ -334,6 +341,8 @@ def _nan_key(res: Results) -> pd.DataFrame:
         (lambda r: r.gallery(r.agglomerates.iloc[:0]), ParamsError, "no rows"),
         (lambda r: r.gallery(_nan_key(r)), TableError, "missing values"),
         (lambda r: r.gallery(_unknown_keys(7)), TableError, "and 2 more"),
+        (lambda r: r.gallery(_key_as(r, 0.6)), TableError, "whole numbers"),
+        (lambda r: r.gallery(_key_as(r, "1")), TableError, "whole numbers"),
         (
             lambda r: r.gallery(r.agglomerates, frame_size=0),
             ParamsError,

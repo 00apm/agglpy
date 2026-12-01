@@ -214,6 +214,15 @@ def _positions(res: "Results", rows: object) -> list[int]:
         raise TableError(
             "rows: image and agglomerate_id must have no missing values"
         )
+    for aid in keys.agglomerate_id:
+        # int() would match 0.6 or "1" to an agglomerate silently
+        whole = isinstance(aid, numbers.Integral) or (
+            isinstance(aid, float) and aid.is_integer()
+        )
+        if not whole or isinstance(aid, bool):
+            raise TableError(
+                f"rows: agglomerate_id must be whole numbers, got {aid!r}"
+            )
     ag = res.agglomerates
     where = {
         (image, int(aid)): i
