@@ -573,6 +573,7 @@ class Results:
         alpha: float = 0.5,
         linewidth: float = 1.0,
         legend: bool | str = True,
+        circles: bool = False,
         window: Window = "region",
     ) -> "Drawings":
         """Draw the particles or agglomerates of each image, in px.
@@ -635,6 +636,9 @@ class Results:
             A colorbar or legend in a strip right of the image;
             a string titles it; False draws the figure without the
             strip, the image's size exactly.
+        circles : bool, default False
+            Also outline every member circle of a coloured
+            agglomerate (``what="agglomerates"`` only).
         window : {"region", "image"} or tuple of int, default "region"
             The area drawn, circles cut at its edge: the
             analysed region (of the params ``analyze()`` used), the
@@ -654,7 +658,8 @@ class Results:
         ParamsError
             If no image or a name not in these results is
             given, `what` is another name, `color_by` is a column
-            of `images` only, `image` is not True / False,
+            of `images` only, `image` or `circles` is not True /
+            False, `circles` comes with ``what="particles"``,
             `window` is not a window of every drawn image,
             `alpha` / `image_alpha` is not within 0-1,
             `linewidth` is negative, or an option does not fit the
@@ -717,6 +722,15 @@ class Results:
         # the edge's own check, here so no figure is made first
         _draw._Style(alpha, linewidth, image_alpha)
         _draw._others_style(others, linewidth)
+        if not isinstance(circles, bool):
+            raise ParamsError(
+                f"circles must be True or False, got {circles!r}"
+            )
+        if circles and what == "particles":
+            raise ParamsError(
+                "circles= outlines the members of agglomerates: draw "
+                'with what="agglomerates"'
+            )
         drawn = table.image.isin(names)
         scale = _draw.color_scale(
             table[color_by][drawn & chosen],
@@ -741,6 +755,8 @@ class Results:
                 "alpha": alpha,
                 "linewidth": linewidth,
                 "legend": str(color_by) if legend is True else legend,
+                # draw.particles takes no circles=
+                **({"circles": circles} if what == "agglomerates" else {}),
             },
         )
 

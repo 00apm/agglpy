@@ -91,6 +91,9 @@ class Drawing:
         The colorbar of a numeric `color_by`, if drawn.
     legend : Legend or None
         The legend of a label `color_by`, if drawn.
+    circles : Collection or None
+        The member circles outlined with ``circles=True``
+        (`agglomerates`); None otherwise.
     """
 
     fills: Collection | None
@@ -98,9 +101,10 @@ class Drawing:
     others: Collection | None
     colorbar: Colorbar | None
     legend: Legend | None
+    circles: Collection | None = None
 
     def _figure(self) -> Figure | None:
-        for artist in (self.fills, self.outlines, self.others):
+        for artist in (self.fills, self.outlines, self.others, self.circles):
             if artist is not None:
                 figure = artist.get_figure()
                 if isinstance(figure, Figure):
@@ -436,6 +440,7 @@ def agglomerates(
     alpha: float = 0.5,
     linewidth: float = 1.0,
     legend: bool | str = True,
+    circles: bool = False,
 ) -> Drawing:
     """Draw each agglomerate as one shape coloured by its column.
 
@@ -487,6 +492,9 @@ def agglomerates(
         As in `particles`.
     legend : bool or str, default True
         As in `particles`.
+    circles : bool, default False
+        Also outline every member circle of a coloured agglomerate,
+        in its colour at `linewidth`.
 
     Returns
     -------
@@ -512,6 +520,8 @@ def agglomerates(
     chosen = _selection(agglomerates, select)
     style = _Style(alpha, linewidth, image_alpha)
     others_style = _others_style(others, linewidth)
+    if not isinstance(circles, bool | np.bool_):
+        raise ParamsError(f"circles must be True or False, got {circles!r}")
     palette = _palette(values[chosen], cmap, norm, vmin, vmax, colors)
     colored = chosen & palette.has_colour(values)
 
@@ -524,7 +534,7 @@ def agglomerates(
     _draw_image(ax, image, style.image_alpha)
     others_artist = _others(ax, x, y, r, row < 0, others_style)
 
-    fills = outlines = None
+    fills = outlines = members_artist = None
     if colored.any():
         rgba = palette.rgba(values[colored])
         drawn = row >= 0
@@ -548,6 +558,19 @@ def agglomerates(
             linewidths=style.linewidth,
         )
         ax.add_collection(fills, autolim=False)
+        if circles:
+            members_artist = EllipseCollection(
+                2 * r[drawn],
+                2 * r[drawn],
+                np.zeros(int(drawn.sum())),
+                units="xy",
+                offsets=np.column_stack([x[drawn], y[drawn]]),
+                offset_transform=ax.transData,
+                facecolors="none",
+                edgecolors=rgba[codes],
+                linewidths=style.linewidth,
+            )
+            ax.add_collection(members_artist, autolim=False)
         ax.add_collection(outlines, autolim=False)
     _fit(ax, x, y, r, image)
     bar, key = (
@@ -555,7 +578,7 @@ def agglomerates(
         if colored.any()
         else (None, None)
     )
-    return Drawing(fills, outlines, others_artist, bar, key)
+    return Drawing(fills, outlines, others_artist, bar, key, members_artist)
 
 
 def color_scale(

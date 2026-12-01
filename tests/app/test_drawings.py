@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 import tifffile
 from matplotlib.axes import Axes
+from matplotlib.collections import EllipseCollection
 from matplotlib.figure import Figure
 from PIL import Image
 
@@ -77,6 +78,16 @@ def test_one_scale_over_the_drawn_images(res: Results) -> None:
 def test_draw_takes_norm_strings(res: Results) -> None:
     (bar,) = _strip(res.draw(color_by="D", norm="log")["D7-018"]).child_axes
     assert bar.yaxis.get_scale() == "log"
+
+
+def test_draw_circles(res: Results) -> None:
+    fig = res.draw("D7-018", color_by="D", circles=True)["D7-018"]
+    (circles,) = (
+        c for c in fig.axes[0].collections if isinstance(c, EllipseCollection)
+    )
+    assert len(circles.get_offsets()) == 3  # the pair and the single
+    with pytest.raises(ParamsError, match="circles= outlines the members"):
+        res.draw(what="particles", color_by="D", circles=True)
 
 
 def test_px_round_trip(res: Results, analysis_col: Collection) -> None:
