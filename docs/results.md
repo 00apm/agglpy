@@ -387,8 +387,45 @@ d.export()
   area drawn), by default into `exports/drawings` in the collection. Every check comes before the first write. No
   record: export next to `res.export()` of the same results. `dpi=288` makes each PNG 4 times as wide and high
   (circles and texts included); use it rather than a loop over `d[name].savefig(...)`, which skips the checks.
+- `circles=True` also outlines every member circle of a coloured agglomerate, so the primary particles show inside
+  the filled shape.
+- `scale_bar=True` adds a scale bar (1, 2 or 5 × 10ⁿ m) at the lower left of each image; `agglpy.draw.scale_bar(ax,
+  pixel_size)` adds one to any figure in image px.
+- `others={"color": "grey", "alpha": 0.5}` fills the unselected objects instead of outlining them thinly, so they
+  stay visible in print.
 
-Options (selection, image opacity, colours, legend): `help(res.draw)`.
+Options (selection, image opacity, colours and `norm="log"`, legend): `help(res.draw)`.
+
+## Gallery
+
+`res.gallery(rows)` draws chosen agglomerates side by side: one square tile per row of `rows`, every tile the same
+size in m, so the objects compare at a glance, even from images with different pixel sizes. It returns one matplotlib
+`Figure` (30 mm per tile, six tiles per row).
+
+```python
+ag = res.agglomerates
+res.gallery(ag.nlargest(12, "D"))                                       # the largest
+res.gallery(ag.sample(12, random_state=1))                              # at random, repeatable
+res.gallery(ag[ag.D.between(5e-6, 10e-6)].sample(6, random_state=1))   # a size range
+rows = ag.merge(res.images[["image", "series"]]).sort_values("D", ascending=False)
+fig = res.gallery(rows.groupby("series").head(6), by="series", caption="D")   # per group
+fig.savefig("gallery.png", dpi=300)
+```
+
+- `rows` are rows of `res.agglomerates`, chosen in pandas; they are matched by `image` and `agglomerate_id`, so a
+  sorted, filtered or repeated table works, and so do rows of a subset. One tile per row, in row order.
+- A tile is a frame around one agglomerate, centred on its bounding box, over the analysed region of its image
+  (beyond the region, and beyond the image, the background shows). Neighbours are drawn grey.
+- `frame_size` is the tile's side in m. By default it fits the largest agglomerate in `rows` with 10 % margin,
+  rounded up to 2 significant digits. Two galleries to compare need the same `frame_size` (and `vmin` / `vmax`).
+- `caption` is a column of `rows` shown under each tile (format it in pandas first; line breaks and mathtext work).
+- `by` groups the tiles as `res.summary(by=)` does: each group starts a new row under a heading, with one frame
+  size and colour scale for all groups.
+- The style options are those of `res.draw`, with the gallery's defaults: coloured by `member_count` on `plasma`,
+  the image faded on white, neighbours filled grey, member circles outlined, a scale bar on the first tile and a
+  colorbar below. Any of them can be changed, e.g. `res.gallery(rows, color_by="D", norm="log")`.
+
+Options, fonts (`matplotlib.rc_context`) and restyling: `help(res.gallery)`.
 
 ## Export
 
