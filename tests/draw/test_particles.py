@@ -225,7 +225,7 @@ def test_the_scale_indicator_matches_the_tick_labels():
         ([1.0, 67.0, 3.0], ["1", "2", "5", "10", "20", "50"]),
         # sizes in m: no e-notation
         (
-            [2e-8, 1e-6, 5e-8],
+            [2e-8, 8e-7, 5e-8],
             [
                 r"$5\times10^{-8}$",
                 r"$1\times10^{-7}$",
