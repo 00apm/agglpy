@@ -4,7 +4,7 @@ colour key below (agglpy._grid, private)."""
 import matplotlib as mpl
 import pytest
 from matplotlib.cm import ScalarMappable
-from matplotlib.colors import LogNorm, to_rgba
+from matplotlib.colors import LogNorm, Normalize, to_rgba
 from matplotlib.figure import Figure
 
 from agglpy import _grid
@@ -116,6 +116,23 @@ def test_colorbar_below_is_centred():
     assert bar.ax.get_xlabel() == "member_count"
     # below the tiles
     assert _mm(g.figure, bar.ax)[1] < _mm(g.figure, g.tiles[0])[1]
+
+
+@pytest.mark.parametrize(
+    "norm, title",
+    [
+        # values in m: the factor goes into the title, not beside it
+        (Normalize(1e-8, 5e-8), r"D ($\times10^{-8}$)"),
+        (Normalize(2, 25), "D"),  # no factor
+        (LogNorm(1e-8, 5e-8), "D"),  # plain log labels carry it
+    ],
+)
+def test_the_scale_factor_is_in_the_title(norm, title):
+    g = _grid_of([(None, 1)], ncols=1, key=True)  # an 18 mm key
+    bar = _grid.colorbar_below(g, ScalarMappable(norm, "plasma"), "D")
+    g.figure.canvas.draw()
+    assert bar.ax.get_xlabel() == title
+    assert bar.ax.xaxis.get_offset_text().get_text() == ""
 
 
 def test_legend_below_lists_the_labels():
