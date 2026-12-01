@@ -125,6 +125,8 @@ def test_colorbar_below_is_centred():
         (Normalize(1e-8, 5e-8), r"D ($\times10^{-8}$)"),
         (Normalize(2, 25), "D"),  # no factor
         (LogNorm(1e-8, 5e-8), "D"),  # plain log labels carry it
+        # close values far from 0: no hidden "+1e5" offset either
+        (Normalize(100000, 100003), "D"),
     ],
 )
 def test_the_scale_factor_is_in_the_title(norm, title):
@@ -132,7 +134,10 @@ def test_the_scale_factor_is_in_the_title(norm, title):
     bar = _grid.colorbar_below(g, ScalarMappable(norm, "plasma"), "D")
     g.figure.canvas.draw()
     assert bar.ax.get_xlabel() == title
-    assert bar.ax.xaxis.get_offset_text().get_text() == ""
+    # nothing beside the bar: the labels carry the whole value
+    formatter = bar.ax.xaxis.get_major_formatter()
+    formatter.format_ticks(bar.ax.get_xticks())
+    assert formatter.get_offset() == ""
 
 
 def test_legend_below_lists_the_labels():

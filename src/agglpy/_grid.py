@@ -175,8 +175,12 @@ def colorbar_below(
 
 def _power_of_ten(bar: Colorbar) -> int:
     """Return the power of ten the tick labels would show, e.g. -8."""
-    if not isinstance(bar.ax.xaxis.get_major_formatter(), ScalarFormatter):
+    formatter = bar.ax.xaxis.get_major_formatter()
+    if not isinstance(formatter, ScalarFormatter):
         return 0  # a log scale's plain labels, or one set by hand
+    # close values far from 0 would get an offset ("+1e5") beside the
+    # bar too: the labels carry the whole value instead
+    formatter.set_useOffset(False)
     ticks = np.abs(bar.ax.xaxis.get_majorticklocs())
     largest = float(ticks.max()) if len(ticks) else 0.0
     if largest == 0:
