@@ -119,6 +119,8 @@ def test_draw_refuses_before_rendering(res: Results) -> None:
         res.draw(color_by="D", image_alpha=2)
     with pytest.raises(ParamsError, match="reads the image file"):
         res.draw(color_by="D", image=np.zeros((160, 200), np.uint8))
+    with pytest.raises(ParamsError, match="others takes the keys"):
+        res.draw(color_by="D", others={"edge": "k"})
 
 
 def test_image_underneath_read_on_access(

@@ -92,6 +92,19 @@ def test_members_of_unselected_agglomerates_are_others():
     assert len(drawing.fills.get_paths()) == 1
 
 
+def test_members_of_unselected_agglomerates_can_be_filled():
+    p, agg, c = tables()
+    image, _ = drawn(
+        p,
+        agg,
+        c,
+        color_by="member_count",
+        select=agg["member_count"] > 1,
+        others={"color": "red", "alpha": 1.0},
+    )
+    np.testing.assert_array_equal(image[90, 50], [255, 0, 0, 255])
+
+
 def test_a_hole_in_a_ring_is_outlined_and_not_filled():
     angle = np.linspace(0, 2 * np.pi, 24, endpoint=False)
     p, contacts = find_agglomerates(

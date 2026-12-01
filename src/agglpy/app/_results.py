@@ -564,7 +564,7 @@ class Results:
         image: bool = True,
         image_alpha: float = 1.0,
         background: ColorType | None = "white",
-        others: ColorType | None = "grey",
+        others: _draw.OthersStyle = "grey",
         cmap: str | Colormap | None = None,
         norm: str | Normalize | None = None,
         vmin: float | None = None,
@@ -611,8 +611,9 @@ class Results:
             matplotlib colour (``"white"``, ``"#FF000033"``, ``(0,
             1, 0, 0.47)`` with values in 0-1) or None for a
             transparent figure.
-        others : color or None, default "grey"
-            As in `agglpy.draw.particles`.
+        others : color, mapping or None, default "grey"
+            As in `agglpy.draw.particles`: thin outlines, or
+            ``{"color": "grey", "alpha": 0.5}`` to fill them.
         cmap : str or Colormap, optional
             As in `agglpy.draw.particles`.
         norm : {"linear", "log"} or Normalize, optional
@@ -715,6 +716,7 @@ class Results:
             )
         # the edge's own check, here so no figure is made first
         _draw._Style(alpha, linewidth, image_alpha)
+        _draw._others_style(others, linewidth)
         drawn = table.image.isin(names)
         scale = _draw.color_scale(
             table[color_by][drawn & chosen],

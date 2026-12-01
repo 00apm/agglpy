@@ -104,6 +104,53 @@ def test_others_take_any_colour():
     np.testing.assert_array_equal(image[90, 55], [255, 0, 0, 255])
 
 
+@pytest.mark.parametrize(
+    "others, centre",
+    [
+        ("red", WHITE),  # outlines only
+        ({"color": "red", "alpha": 1.0}, [255, 0, 0, 255]),
+        # the colour's alpha multiplies with alpha: half red over white
+        ({"color": (1, 0, 0, 0.5), "alpha": 1.0}, [255, 128, 128, 255]),
+        ({"alpha": 1.0}, GREY),  # colour left out: grey
+    ],
+)
+def test_others_can_fill(others, centre):
+    p = table()
+    image, _ = drawn(p, color_by="D", select=p["D"] > 15, others=others)
+    np.testing.assert_allclose(image[90, 50], centre, atol=1)
+
+
+def test_others_line_width():
+    p = table()
+    chosen = p["D"] > 15
+    _, d = drawn(p, color_by="D", select=chosen, others="red", linewidth=3)
+    assert d.others.get_linewidths()[0] == 1.5  # half of linewidth
+    _, d = drawn(
+        p,
+        color_by="D",
+        select=chosen,
+        others={"color": "red", "linewidth": 2},
+        linewidth=3,
+    )
+    assert d.others.get_linewidths()[0] == 2.0
+
+
+@pytest.mark.parametrize(
+    "others, message",
+    [
+        ({"fill": "red"}, "others takes the keys color, alpha, linewidth"),
+        ({"color": "no colour"}, "not a colour"),
+        ({"color": "red", "alpha": 2}, "alpha must be within 0-1"),
+        ({"color": "red", "linewidth": -1}, "linewidth must be >= 0"),
+        (5, "not a colour"),
+    ],
+)
+def test_others_are_checked(others, message):
+    p = table()
+    with pytest.raises(ParamsError, match=message):
+        drawn(p, color_by="D", select=p["D"] > 15, others=others)
+
+
 def test_the_range_comes_from_the_selected_values():
     p = table(D=[20.0, 30.0, 10.0])
     image, _ = drawn(p, color_by="D", cmap="viridis", select=p["D"] > 15)

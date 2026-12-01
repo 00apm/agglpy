@@ -68,6 +68,9 @@ _STRIP_LABEL = "agglpy legend"
 # Default colours of label columns (10 colours).
 _PALETTE = "tab10"
 
+# ``others=``: a colour, None, or {"color", "alpha", "linewidth"}.
+OthersStyle = ColorType | Mapping[str, Any] | None
+
 
 @dataclass(frozen=True)
 class Drawing:
@@ -82,8 +85,8 @@ class Drawing:
     outlines : Collection or None
         The agglomerates' outer outlines; None for `particles`.
     others : Collection or None
-        The thin outlines of the unselected particles; None when there
-        are none or with ``others=None``.
+        The circles of the particles not coloured; None when there are
+        none or with ``others=None``.
     colorbar : Colorbar or None
         The colorbar of a numeric `color_by`, if drawn.
     legend : Legend or None
@@ -281,7 +284,7 @@ def particles(
     select: pd.Series | None = None,
     image: NDArray[Any] | None = None,
     image_alpha: float = 1.0,
-    others: ColorType | None = "grey",
+    others: OthersStyle = "grey",
     cmap: str | Colormap | None = None,
     norm: str | Normalize | None = None,
     vmin: float | None = None,
@@ -317,9 +320,14 @@ def particles(
         Opacity of `image`, 0-1. Below 1 the figure's background shows
         through (darker on black, lighter on white), so circles stand
         out.
-    others : colour or None, default "grey"
-        Colour of the thin outlines of unselected particles and of
-        particles without a value; None hides them.
+    others : colour, mapping or None, default "grey"
+        How particles not coloured (unselected, or without a value) are
+        drawn: a colour gives thin outlines (half of `linewidth`);
+        ``{"color": ..., "alpha": ..., "linewidth": ...}`` fills them
+        too, `alpha` and `linewidth` meaning what the options of those
+        names do (left out: alpha 0, half of `linewidth`; color
+        "grey"); a colour's own alpha multiplies with `alpha`. None
+        hides them.
     cmap : str or Colormap, optional
         Colormap of a numeric column; matplotlib's default when None.
     norm : {"linear", "log"} or Normalize, optional
@@ -365,7 +373,8 @@ def particles(
         If an option does not fit the column (`colors` for numbers,
         `cmap` / `norm` / `vmin` / `vmax` for labels), `norm` comes
         with `vmin` / `vmax`, `alpha` or `image_alpha` is not within
-        0-1, or `linewidth` is negative.
+        0-1, `linewidth` is negative, or `others` is not a colour or
+        a mapping of its three keys.
 
     Notes
     -----
@@ -376,11 +385,12 @@ def particles(
     values = _column(particles, color_by)
     chosen = _selection(particles, select)
     style = _Style(alpha, linewidth, image_alpha)
+    others_style = _others_style(others, linewidth)
     palette = _palette(values[chosen], cmap, norm, vmin, vmax, colors)
     # NaN has no colour: drawn as others
     colored = chosen & palette.has_colour(values)
     _draw_image(ax, image, style.image_alpha)
-    others_artist = _others(ax, x, y, r, ~colored, others, style)
+    others_artist = _others(ax, x, y, r, ~colored, others_style)
     # largest first: a smaller circle lands on top of a larger one
     order = np.argsort(-r[colored], kind="stable")
     rgba = palette.rgba(values[colored])[order]
@@ -417,7 +427,7 @@ def agglomerates(
     select: pd.Series | None = None,
     image: NDArray[Any] | None = None,
     image_alpha: float = 1.0,
-    others: ColorType | None = "grey",
+    others: OthersStyle = "grey",
     cmap: str | Colormap | None = None,
     norm: str | Normalize | None = None,
     vmin: float | None = None,
@@ -461,7 +471,7 @@ def agglomerates(
         As in `particles`.
     image_alpha : float, default 1.0
         As in `particles`.
-    others : colour or None, default "grey"
+    others : colour, mapping or None, default "grey"
         As in `particles`.
     cmap : str or Colormap, optional
         As in `particles`.
@@ -501,6 +511,7 @@ def agglomerates(
     values = _column(agglomerates, color_by)
     chosen = _selection(agglomerates, select)
     style = _Style(alpha, linewidth, image_alpha)
+    others_style = _others_style(others, linewidth)
     palette = _palette(values[chosen], cmap, norm, vmin, vmax, colors)
     colored = chosen & palette.has_colour(values)
 
@@ -511,7 +522,7 @@ def agglomerates(
     )
     row = shown.reindex(members).fillna(-1).to_numpy(dtype=np.int64)
     _draw_image(ax, image, style.image_alpha)
-    others_artist = _others(ax, x, y, r, row < 0, others, style)
+    others_artist = _others(ax, x, y, r, row < 0, others_style)
 
     fills = outlines = None
     if colored.any():
@@ -750,11 +761,11 @@ def _others(
     y: NDArray[np.float64],
     r: NDArray[np.float64],
     mask: NDArray[np.bool_],
-    colour: ColorType | None,
-    style: "_Style",
+    style: "_OthersStyle | None",
 ) -> Collection | None:
-    if colour is None or not mask.any():
+    if style is None or not mask.any():
         return None
+    rgba = np.array([style.rgba], dtype=np.float64)
     outlines = EllipseCollection(
         2 * r[mask],
         2 * r[mask],
@@ -762,9 +773,10 @@ def _others(
         units="xy",
         offsets=np.column_stack([x[mask], y[mask]]),
         offset_transform=ax.transData,
-        facecolors="none",
-        edgecolors=[to_rgba(colour)],
-        linewidths=style.linewidth / 2,
+        # a plain colour: outlines only, the artist as it always was
+        facecolors=_with_alpha(rgba, style.alpha) if style.alpha else "none",
+        edgecolors=rgba,
+        linewidths=style.linewidth,
     )
     ax.add_collection(outlines, autolim=False)
     return outlines
@@ -876,6 +888,48 @@ class _Style:
             raise ParamsError(
                 f"linewidth must be >= 0, got {self.linewidth!r}"
             )
+
+
+@dataclass(frozen=True)
+class _OthersStyle:
+    """How the particles not coloured are drawn."""
+
+    rgba: tuple[float, float, float, float]
+    alpha: float
+    linewidth: float
+
+
+_OTHERS_KEYS = ("color", "alpha", "linewidth")
+
+
+def _others_style(
+    others: OthersStyle, linewidth: float
+) -> _OthersStyle | None:
+    """Read ``others=``: a colour, None or a mapping of three keys."""
+    if others is None:
+        return None
+    if isinstance(others, Mapping):
+        unknown = [key for key in others if key not in _OTHERS_KEYS]
+        if unknown:
+            raise ParamsError(
+                "others takes the keys color, alpha, linewidth; got "
+                f"{_listed(unknown)}"
+            )
+        options = dict(others)
+    else:
+        options = {"color": others}
+    colour = options.get("color", "grey")
+    try:
+        rgba = to_rgba(colour)
+    except (ValueError, TypeError):
+        raise ParamsError(f"others: {colour!r} is not a colour") from None
+    try:
+        style = _Style(
+            options.get("alpha", 0.0), options.get("linewidth", linewidth / 2)
+        )
+    except ParamsError as exc:
+        raise ParamsError(f"others: {exc}") from None
+    return _OthersStyle(rgba, style.alpha, style.linewidth)
 
 
 def _legend(
