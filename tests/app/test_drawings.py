@@ -183,6 +183,15 @@ def test_drawings_export_one_png_per_image(
     assert paths[1].read_bytes() == before  # replaced by the drawing
     # no temporary files left
     assert sorted(p.name for p in folder.iterdir()) == [p.name for p in paths]
+    # dpi=288: 4 times as wide and high, the checks as before
+    with pytest.raises(OutputExistsError, match=r"D7-017\.png"):
+        d.export(folder, dpi=288)
+    large = d.export(tmp_path / "png" / "b", dpi=288)
+    with Image.open(large[0]) as png:
+        assert png.size == (800, 640)
+    with pytest.raises(ParamsError, match="dpi must be a number > 0"):
+        d.export(tmp_path / "png" / "c", dpi=0)
+    assert not (tmp_path / "png" / "c").exists()
 
 
 def test_drawings_export_stops_on_a_missing_or_changed_image(

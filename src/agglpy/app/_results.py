@@ -31,7 +31,7 @@ from agglpy.app._files import replace_file
 from agglpy.app._report import reemit
 from agglpy.app._sources import PathLike
 from agglpy.app._window import Window, window_bounds
-from agglpy.app._work import export_folder
+from agglpy.app._work import check_dpi, export_folder
 from agglpy.core import _distributions as distributions
 from agglpy.core import _metrics
 from agglpy.core._agglomerates import select_agglomerates
@@ -1007,11 +1007,15 @@ class Drawings(Mapping[str, Figure]):
         return f"Drawings({len(names)} {noun}: {shown}{more})"
 
     def export(
-        self, folder: PathLike | None = None, *, overwrite: bool = False
+        self,
+        folder: PathLike | None = None,
+        *,
+        dpi: float = 72,
+        overwrite: bool = False,
     ) -> list[Path]:
         """Write one ``<image>.png`` per image into a folder.
 
-        Each PNG has 72 dpi and the figure's size: with
+        At the default 72 dpi a PNG has one pixel per image pixel: with
         ``legend=False`` it lies pixel for pixel over the area drawn
         (``window`` of `Results.draw`). No record is
         written: export next to `Results.export` of the same
@@ -1024,6 +1028,9 @@ class Drawings(Mapping[str, Figure]):
             None gives ``exports/drawings`` in the collection, where
             a repeated export needs ``overwrite=True``. A relative
             path is taken from the current working directory.
+        dpi : float, default 72
+            Resolution of the PNGs: 288 makes each 4 times as wide
+            and high, circles and texts included.
         overwrite : bool, default False
             Replace PNGs of these images already there.
 
@@ -1036,7 +1043,7 @@ class Drawings(Mapping[str, Figure]):
         ------
         ParamsError
             If `folder` lies in the collection's work
-            folder ``agglpy/``.
+            folder ``agglpy/`` or `dpi` is not a number > 0.
         OutputExistsError
             If a PNG of a drawn image is there and
             `overwrite` is False; nothing is written.
@@ -1050,6 +1057,7 @@ class Drawings(Mapping[str, Figure]):
             If an image file no longer has the analysed
             size; nothing is written.
         """
+        dpi = check_dpi(dpi)
         folder = export_folder(self._collection, folder, "drawings")
         paths = [folder / f"{name}.png" for name in self]
         existing = [p for p in paths if p.exists()]
@@ -1072,9 +1080,7 @@ class Drawings(Mapping[str, Figure]):
             for name, path in zip(self, paths, strict=True):
                 fig = self[name]
                 new = not path.exists()
-                replace_file(
-                    path, partial(fig.savefig, format="png", dpi="figure")
-                )
+                replace_file(path, partial(fig.savefig, format="png", dpi=dpi))
                 if new:
                     made.append(path)
         except BaseException:

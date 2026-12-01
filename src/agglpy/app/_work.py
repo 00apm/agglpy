@@ -1,5 +1,7 @@
 """The work folder of one image and the state of its particle files."""
 
+import math
+import numbers
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -92,6 +94,27 @@ def export_folder(
             f"elsewhere, e.g. {(collection / EXPORTS_FOLDER).as_posix()}"
         )
     return chosen
+
+
+def check_dpi(dpi: object) -> float:
+    """Return the ``dpi=`` of an export, checked: a number > 0.
+
+    Raises
+    ------
+    ParamsError
+        If `dpi` is not a finite number > 0.
+    """
+    if (
+        isinstance(dpi, bool)
+        or not isinstance(dpi, numbers.Real)
+        or not math.isfinite(dpi)
+        or dpi <= 0
+    ):
+        raise ParamsError(
+            f"dpi must be a number > 0 (72: one PNG pixel per image "
+            f"pixel), got {dpi!r}"
+        )
+    return float(dpi)
 
 
 def image_folder(collection: Path, name: str) -> Path:

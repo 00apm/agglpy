@@ -600,6 +600,7 @@ def test_export_files_and_names(
     assert list(data) == [
         "image",
         "window",
+        "dpi",
         "created",
         "agglpy",
         "dependencies",
@@ -644,6 +645,13 @@ def test_export_writes_the_window(
     assert Image.open(tmp_path / "w" / "T1 edges 1.png").size == (50, 40)
     record = _yaml.load(tmp_path / "w" / "T1 preview.yml")
     assert record["window"] == [30, 20, 50, 40]
+    assert record["dpi"] == 72
+    p.export(tmp_path / "d", window=(30, 20, 50, 40), dpi=288)
+    assert Image.open(tmp_path / "d" / "T1 edges 1.png").size == (200, 160)
+    assert _yaml.load(tmp_path / "d" / "T1 preview.yml")["dpi"] == 288
+    for dpi in (0, -72, True, "72", float("nan")):
+        with pytest.raises(ParamsError, match="dpi must be a number > 0"):
+            p.export(tmp_path / "c", dpi=dpi)
     with pytest.raises(ParamsError, match="window must be 'region'"):
         p.export(tmp_path / "c", window=True)
     assert not (tmp_path / "c").exists()

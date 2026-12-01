@@ -384,8 +384,9 @@ d.export()
 - A figure is made when looked at (`d[name]`) or exported, from the rows copied at `draw()`; the image file is
   read then. A notebook shows the first 4.
 - `d.export(folder=None)` writes one `<image>.png` per image (72 dpi; with `legend=False` pixel for pixel over the
-  region), by default into `exports/drawings` in the collection. Every check comes before the first write. No
-  record: export next to `res.export()` of the same results.
+  area drawn), by default into `exports/drawings` in the collection. Every check comes before the first write. No
+  record: export next to `res.export()` of the same results. `dpi=288` makes each PNG 4 times as wide and high
+  (circles and texts included); use it rather than a loop over `d[name].savefig(...)`, which skips the checks.
 
 Options (selection, image opacity, colours, legend): `help(res.draw)`.
 

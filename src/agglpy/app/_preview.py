@@ -42,7 +42,7 @@ from agglpy.app._records import now, versions
 from agglpy.app._report import warning_text
 from agglpy.app._sources import PathLike, resolve_stored
 from agglpy.app._window import Window, window_bounds, window_record
-from agglpy.app._work import export_folder
+from agglpy.app._work import check_dpi, export_folder
 from agglpy.core._detect import hct_edges
 from agglpy.core._region import Bounds
 from agglpy.errors import OutputExistsError, ParamsError
@@ -485,6 +485,7 @@ class Preview:
         folder: PathLike | None = None,
         *,
         window: Window = "region",
+        dpi: float = 72,
         overwrite: bool = False,
     ) -> list[Path]:
         """Write every view as a PNG, and ``<image> preview.yml``.
@@ -495,7 +496,7 @@ class Preview:
         and ``<image> circles <k>.png`` per range, ``<image>
         circles.png``. ``preview.yml`` holds the params in the
         ``agglpy.yml`` layout, the numbers per range, the warnings, the
-        window, the date and the versions.
+        window, the dpi, the date and the versions.
 
         Parameters
         ----------
@@ -507,6 +508,9 @@ class Preview:
         window : {"region", "image"} or tuple of int, default "region"
             The area of the views, as in `circles`; the file
             names stay the same.
+        dpi : float, default 72
+            Resolution of the PNGs: 72 gives one PNG pixel per
+            image pixel, 288 4 times as many each way.
         overwrite : bool, default False
             Replace files of this image already there.
 
@@ -519,8 +523,8 @@ class Preview:
         ------
         ParamsError
             If `folder` lies in the collection's work
-            folder ``agglpy/`` or `window` is not a window
-            of the image.
+            folder ``agglpy/``, `window` is not a window
+            of the image or `dpi` is not a number > 0.
         OutputExistsError
             If one of the files is there and
             `overwrite` is False; nothing is written.
@@ -529,6 +533,7 @@ class Preview:
             program; nothing is changed.
         """
         self._area(None, window)  # checks it first
+        dpi = check_dpi(dpi)
         state = self._state
         folder = export_folder(state.collection.folder, folder, "tuning")
         views = self._export_views(window)
@@ -543,16 +548,14 @@ class Preview:
             )
         _check_replaceable(existing)
         folder.mkdir(parents=True, exist_ok=True)
-        text = _yaml.dumps(self._export_record(window))
+        text = _yaml.dumps(self._export_record(window, dpi))
         made: list[Path] = []
         try:
             for view, path in zip(views.values(), paths, strict=False):
                 new = not path.exists()
                 # one figure at a time: a large image's figures are big
                 fig = view()
-                replace_file(
-                    path, partial(fig.savefig, format="png", dpi="figure")
-                )
+                replace_file(path, partial(fig.savefig, format="png", dpi=dpi))
                 if new:
                     made.append(path)
             new = not paths[-1].exists()
@@ -586,7 +589,9 @@ class Preview:
             views["circles.png"] = partial(self.circles, window=window)
         return views
 
-    def _export_record(self, window: Window) -> dict[str, Any]:
+    def _export_record(
+        self, window: Window, dpi: float = 72
+    ) -> dict[str, Any]:
         """Return the content of ``preview.yml``."""
         state = self._state
         agglpy_version, dependencies = versions()
@@ -607,6 +612,7 @@ class Preview:
         return {
             "image": state.name,
             "window": window_record(window),
+            "dpi": dpi,
             "created": now(),
             "agglpy": agglpy_version,
             "dependencies": dependencies,
