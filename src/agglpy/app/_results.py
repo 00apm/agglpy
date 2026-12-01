@@ -906,7 +906,8 @@ class Drawings(Mapping[str, Figure]):
     Parameters
     ----------
     sheets : mapping
-        Per image name, its rows in px, its size, file and region.
+        Per image name, its rows in px, its size, file and the area
+        drawn.
     image : bool
         Draw the image file underneath.
     background : color or None
