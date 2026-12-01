@@ -25,13 +25,14 @@ from matplotlib.collections import (
     PathCollection,
 )
 from matplotlib.colorbar import Colorbar
-from matplotlib.colors import Colormap, Normalize, to_rgba
+from matplotlib.colors import Colormap, LogNorm, Normalize, to_rgba
 from matplotlib.figure import Figure
 from matplotlib.image import AxesImage
 from matplotlib.legend import Legend
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.path import Path
+from matplotlib.ticker import FuncFormatter, LogLocator
 from matplotlib.typing import ColorType
 from numpy.typing import NDArray
 
@@ -58,6 +59,8 @@ _DPI = 72
 _STRIP = 0.12
 # Legend text height as a fraction of the strip width.
 _TEXT = 0.1
+# Most decades a log colorbar shows with ticks at 1, 2, 5 per decade.
+_LOG_DECADES = 3
 # Most rebuilds of a legend shrinking into the strip.
 _FIT_ROUNDS = 4
 # Label of the strip's axes, by which the draw functions find it.
@@ -321,7 +324,9 @@ def particles(
         Colormap of a numeric column; matplotlib's default when None.
     norm : Normalize, optional
         Scaling of a numeric column, e.g. ``LogNorm()``; not modified.
-        Not together with `vmin` / `vmax`.
+        Not together with `vmin` / `vmax`. A ``LogNorm`` colorbar has
+        plain labels: 1, 2, 5, 10, 20, ... up to 3 decades, one per
+        decade above.
     vmin : float, optional
         Value of the colormap's lower end; None takes the smallest
         selected value.
@@ -867,10 +872,12 @@ def _legend(
     if palette.scale is not None:
         if strip is None:
             bar = fig.colorbar(palette.scale, ax=ax, label=title)
+            _plain_log_ticks(bar)
             return bar, None
         size = _font_size(fig, strip)
         cax = strip.inset_axes((0.1, 0.1, 0.15, 0.8))
         bar = fig.colorbar(palette.scale, cax=cax)
+        _plain_log_ticks(bar)
         bar.set_label(title, color=text, fontsize=size)
         bar.ax.tick_params(colors=text, labelsize=size)
         # the scale indicator (e.g. 1e-6): tick_params colours it only
@@ -887,6 +894,30 @@ def _legend(
         for label, c in palette.labels.items()
     ]
     return None, _place_legend(ax, handles, title)
+
+
+def _plain_log_ticks(bar: Colorbar) -> None:
+    """Label a log scale 1, 2, 5, 10, 20, ... instead of 10⁰, 10¹.
+
+    Over more decades one tick per decade, so the labels don't crowd.
+    """
+    norm = bar.norm
+    if not isinstance(norm, LogNorm) or not norm.scaled():
+        return
+    assert norm.vmin is not None and norm.vmax is not None
+    if math.log10(norm.vmax / norm.vmin) <= _LOG_DECADES:
+        bar.locator = LogLocator(subs=(1.0, 2.0, 5.0))
+    bar.formatter = FuncFormatter(_plain_number)
+    bar.minorticks_off()
+
+
+def _plain_number(value: float, _pos: object = None) -> str:
+    """``%g``, but 2e-07 in mathtext: 2 times 10 to the -7 (m)."""
+    text = f"{value:g}"
+    mantissa, _, exponent = text.partition("e")
+    if not exponent:
+        return text
+    return rf"${mantissa}\times10^{{{int(exponent)}}}$"
 
 
 def legend(

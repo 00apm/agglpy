@@ -375,14 +375,18 @@ d["D7-017"]
 d.export()
 ```
 
-- Each figure shows the analysed region in px over the image file (`full_image=True`: the whole image).
+- Each figure shows the analysed region in px over the image file; `window="image"` the whole image,
+  `window=(x, y, width, height)` an area in px of the image (a zoom: `res.draw("D7-017", color_by="D",
+  window=(1200, 800, 400, 300))`). Agglomerates reaching into the area are drawn whole, cut at its edge; the
+  colour scale stays that of all drawn rows, so a colour means the same in the zoom and in the region.
 - One colour scale over all drawn images: numbers share one range, labels one colour each, so images compare at
   a glance; draw a series with `res.subset(images=...).draw(...)`.
 - A figure is made when looked at (`d[name]`) or exported, from the rows copied at `draw()`; the image file is
   read then. A notebook shows the first 4.
 - `d.export(folder=None)` writes one `<image>.png` per image (72 dpi; with `legend=False` pixel for pixel over the
-  region), by default into `exports/drawings` in the collection. Every check comes before the first write. No
-  record: export next to `res.export()` of the same results.
+  area drawn), by default into `exports/drawings` in the collection. Every check comes before the first write. No
+  record: export next to `res.export()` of the same results. `dpi=288` makes each PNG 4 times as wide and high
+  (circles and texts included); use it rather than a loop over `d[name].savefig(...)`, which skips the checks.
 
 Options (selection, image opacity, colours, legend): `help(res.draw)`.
 

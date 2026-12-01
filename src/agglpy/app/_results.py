@@ -30,13 +30,14 @@ from agglpy._export import _check_replaceable, write_results
 from agglpy.app._files import replace_file
 from agglpy.app._report import reemit
 from agglpy.app._sources import PathLike
-from agglpy.app._work import export_folder
+from agglpy.app._window import Window, window_bounds
+from agglpy.app._work import check_dpi, export_folder
 from agglpy.core import _distributions as distributions
 from agglpy.core import _metrics
 from agglpy.core._agglomerates import select_agglomerates
 from agglpy.core._images import names
 from agglpy.core._properties import DIMENSIONS
-from agglpy.core._region import Bounds, region_bounds
+from agglpy.core._region import Bounds, inside_region, region_bounds
 from agglpy.core._structure import (
     AGGLOMERATE_COLUMNS,
     PARTICLE_COLUMNS,
@@ -572,7 +573,7 @@ class Results:
         alpha: float = 0.5,
         linewidth: float = 1.0,
         legend: bool | str = True,
-        full_image: bool = False,
+        window: Window = "region",
     ) -> "Drawings":
         """Draw the particles or agglomerates of each image, in px.
 
@@ -632,10 +633,14 @@ class Results:
             A colorbar or legend in a strip right of the image;
             a string titles it; False draws the figure without the
             strip, the image's size exactly.
-        full_image : bool, default False
-            Draw the whole image; False draws the analysed
-            region (the region of the params ``analyze()`` used),
-            circles cut at its edge.
+        window : {"region", "image"} or tuple of int, default "region"
+            The area drawn, circles cut at its edge: the
+            analysed region (of the params ``analyze()`` used), the
+            whole image, or ``(x, y, width, height)`` in px of the
+            image, from the top-left pixel ``(x, y)`` on, lying
+            inside every drawn image. The colour scale stays that
+            of all drawn rows, so a colour means the same in a
+            window and in the whole region.
 
         Returns
         -------
@@ -647,8 +652,9 @@ class Results:
         ParamsError
             If no image or a name not in these results is
             given, `what` is another name, `color_by` is a column
-            of `images` only, `image` or `full_image` is not True /
-            False, `alpha` / `image_alpha` is not within 0-1,
+            of `images` only, `image` is not True / False,
+            `window` is not a window of every drawn image,
+            `alpha` / `image_alpha` is not within 0-1,
             `linewidth` is negative, or an option does not fit the
             column.
         TableError
@@ -706,10 +712,6 @@ class Results:
                 "image must be True or False: res.draw reads the image "
                 "file itself"
             )
-        if not isinstance(full_image, bool):
-            raise ParamsError(
-                f"full_image must be True or False, got {full_image!r}"
-            )
         # the edge's own check, here so no figure is made first
         _draw._Style(alpha, linewidth, image_alpha)
         drawn = table.image.isin(names)
@@ -723,11 +725,10 @@ class Results:
         )
         return Drawings(
             {
-                name: self._sheet(name, what, color_by, chosen)
+                name: self._sheet(name, what, color_by, chosen, window)
                 for name in names
             },
             image=image,
-            full_image=full_image,
             background=background,
             collection=self._origin.collection,
             options={
@@ -746,9 +747,24 @@ class Results:
         what: str,
         color_by: Hashable,
         chosen: pd.Series,
+        window: object,
     ) -> "_Sheet":
-        """Copy what `Drawings` needs of one image, back in px."""
+        """Copy what `Drawings` needs of one image, back in px.
+
+        Only the agglomerates reaching into the area drawn, whole:
+        their outlines need every member and contact.
+        """
         row = self.images[self.images.image == name].iloc[0]
+        width, height = int(row.width), int(row.height)
+        region = self._origin.images[name]["region"]
+        assert isinstance(region, Mapping)
+        area = window_bounds(
+            window,
+            width,
+            height,
+            region_bounds(RegionParams(**region), width, height),
+            name,
+        )
         size = float(row.pixel_size)
         mine = self.particles.image == name
         particles = self.particles.loc[mine, ["x", "y", "r"]] / size
@@ -766,9 +782,16 @@ class Results:
                 columns="image"
             )
         select = chosen[mine]
-        width, height = int(row.width), int(row.height)
-        region = self._origin.images[name]["region"]
-        assert isinstance(region, Mapping)
+        reach = inside_region(particles, area, touches_edge=True)
+        drawn = particles.agglomerate_id[reach].unique()
+        kept = particles.agglomerate_id.isin(drawn)
+        particles = particles[kept]
+        if agglomerates is None or contacts is None:
+            select = select[kept]
+        else:
+            in_area = agglomerates.agglomerate_id.isin(drawn)
+            agglomerates, select = agglomerates[in_area], select[in_area]
+            contacts = contacts[contacts.agglomerate_id.isin(drawn)]
         return _Sheet(
             particles,
             agglomerates,
@@ -777,7 +800,7 @@ class Results:
             width,
             height,
             self._origin.files[name],
-            region_bounds(RegionParams(**region), width, height),
+            area,
         )
 
     def _image_mask(
@@ -868,7 +891,7 @@ class _Sheet:
     width: int
     height: int
     path: Path
-    bounds: Bounds
+    area: Bounds
 
 
 class Drawings(Mapping[str, Figure]):
@@ -883,11 +906,10 @@ class Drawings(Mapping[str, Figure]):
     Parameters
     ----------
     sheets : mapping
-        Per image name, its rows in px, its size, file and region.
+        Per image name, its rows in px, its size, file and the area
+        drawn.
     image : bool
         Draw the image file underneath.
-    full_image : bool
-        Draw the whole image instead of the analysed region.
     background : color or None
         The figure's colour; None for transparent.
     collection : Path
@@ -907,14 +929,12 @@ class Drawings(Mapping[str, Figure]):
         sheets: Mapping[str, _Sheet],
         *,
         image: bool,
-        full_image: bool,
         background: ColorType | None,
         collection: Path,
         options: Mapping[str, Any],
     ) -> None:
         self._sheets = dict(sheets)
         self._image = image
-        self._full_image = full_image
         self._background = background
         # where exports go by default, and where they must not go
         self._collection = collection
@@ -935,27 +955,27 @@ class Drawings(Mapping[str, Figure]):
             size.
         """
         sheet = self._sheets[name]
-        image = _image(sheet) if self._image else None
-        if self._full_image:
-            shape, origin = (sheet.height, sheet.width), (0.0, 0.0)
-        else:
-            # the image is drawn whole underneath: the limits cut it
-            b = sheet.bounds
-            shape = (round(b.y_max - b.y_min), round(b.x_max - b.x_min))
-            origin = (b.x_min + 0.5, b.y_min + 0.5)
+        a = sheet.area
+        x, y = round(a.x_min + 0.5), round(a.y_min + 0.5)
+        height, width = round(a.y_max - a.y_min), round(a.x_max - a.x_min)
         fig, ax = _draw.figure(
-            shape,
+            (height, width),
             legend=self._options["legend"] is not False,
             background=self._background,
-            origin=origin,
+            origin=(x, y),
         )
+        if self._image:
+            # only the area's pixels, under the circles
+            cut = _image(sheet)[y : y + height, x : x + width]
+            _draw.image(
+                ax, cut, alpha=self._options["image_alpha"], origin=(x, y)
+            )
         if sheet.agglomerates is None or sheet.contacts is None:
             _draw.particles(
                 ax,
                 sheet.particles,
                 color_by=_VALUES,
                 select=sheet.select,
-                image=image,
                 **self._options,
             )
         else:
@@ -966,7 +986,6 @@ class Drawings(Mapping[str, Figure]):
                 sheet.contacts,
                 color_by=_VALUES,
                 select=sheet.select,
-                image=image,
                 **self._options,
             )
         return fig
@@ -989,13 +1008,17 @@ class Drawings(Mapping[str, Figure]):
         return f"Drawings({len(names)} {noun}: {shown}{more})"
 
     def export(
-        self, folder: PathLike | None = None, *, overwrite: bool = False
+        self,
+        folder: PathLike | None = None,
+        *,
+        dpi: float = 72,
+        overwrite: bool = False,
     ) -> list[Path]:
         """Write one ``<image>.png`` per image into a folder.
 
-        Each PNG has 72 dpi and the figure's size: with
-        ``legend=False`` it lies pixel for pixel over the analysed
-        region (over the image with ``full_image=True``). No record is
+        At the default 72 dpi a PNG has one pixel per image pixel: with
+        ``legend=False`` it lies pixel for pixel over the area drawn
+        (``window`` of `Results.draw`). No record is
         written: export next to `Results.export` of the same
         results, whose record covers the drawings.
 
@@ -1006,6 +1029,9 @@ class Drawings(Mapping[str, Figure]):
             None gives ``exports/drawings`` in the collection, where
             a repeated export needs ``overwrite=True``. A relative
             path is taken from the current working directory.
+        dpi : float, default 72
+            Resolution of the PNGs: 288 makes each 4 times as wide
+            and high, circles and texts included.
         overwrite : bool, default False
             Replace PNGs of these images already there.
 
@@ -1018,7 +1044,7 @@ class Drawings(Mapping[str, Figure]):
         ------
         ParamsError
             If `folder` lies in the collection's work
-            folder ``agglpy/``.
+            folder ``agglpy/`` or `dpi` is not a number > 0.
         OutputExistsError
             If a PNG of a drawn image is there and
             `overwrite` is False; nothing is written.
@@ -1032,6 +1058,7 @@ class Drawings(Mapping[str, Figure]):
             If an image file no longer has the analysed
             size; nothing is written.
         """
+        dpi = check_dpi(dpi)
         folder = export_folder(self._collection, folder, "drawings")
         paths = [folder / f"{name}.png" for name in self]
         existing = [p for p in paths if p.exists()]
@@ -1054,9 +1081,7 @@ class Drawings(Mapping[str, Figure]):
             for name, path in zip(self, paths, strict=True):
                 fig = self[name]
                 new = not path.exists()
-                replace_file(
-                    path, partial(fig.savefig, format="png", dpi="figure")
-                )
+                replace_file(path, partial(fig.savefig, format="png", dpi=dpi))
                 if new:
                     made.append(path)
         except BaseException:

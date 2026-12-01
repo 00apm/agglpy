@@ -41,7 +41,8 @@ from agglpy.app._files import replace_file
 from agglpy.app._records import now, versions
 from agglpy.app._report import warning_text
 from agglpy.app._sources import PathLike, resolve_stored
-from agglpy.app._work import export_folder
+from agglpy.app._window import Window, window_bounds, window_record
+from agglpy.app._work import check_dpi, export_folder
 from agglpy.core._detect import hct_edges
 from agglpy.core._region import Bounds
 from agglpy.errors import OutputExistsError, ParamsError
@@ -483,18 +484,19 @@ class Preview:
         self,
         folder: PathLike | None = None,
         *,
-        full_image: bool = False,
+        window: Window = "region",
+        dpi: float = 72,
         overwrite: bool = False,
     ) -> list[Path]:
         """Write every view as a PNG, and ``<image> preview.yml``.
 
-        The views in their default form (the analysed region, the
-        whole image in ``image.png``): ``<image> image.png``,
+        The views in their default form, of the area `window`
+        (``image.png`` always the whole image): ``<image> image.png``,
         ``<image> stage <step>.png`` per step, ``<image> edges <k>.png``
         and ``<image> circles <k>.png`` per range, ``<image>
         circles.png``. ``preview.yml`` holds the params in the
         ``agglpy.yml`` layout, the numbers per range, the warnings, the
-        date and the versions.
+        window, the dpi, the date and the versions.
 
         Parameters
         ----------
@@ -503,9 +505,12 @@ class Preview:
             None gives ``exports/tuning`` in the collection, where a
             repeated export needs ``overwrite=True``. A relative
             path is taken from the current working directory.
-        full_image : bool, default False
-            Every view of the whole image, the region
-            outlined; the file names stay the same.
+        window : {"region", "image"} or tuple of int, default "region"
+            The area of the views, as in `circles`; the file
+            names stay the same.
+        dpi : float, default 72
+            Resolution of the PNGs: 72 gives one PNG pixel per
+            image pixel, 288 4 times as many each way.
         overwrite : bool, default False
             Replace files of this image already there.
 
@@ -518,8 +523,8 @@ class Preview:
         ------
         ParamsError
             If `folder` lies in the collection's work
-            folder ``agglpy/`` or `full_image` is not True /
-            False.
+            folder ``agglpy/``, `window` is not a window
+            of the image or `dpi` is not a number > 0.
         OutputExistsError
             If one of the files is there and
             `overwrite` is False; nothing is written.
@@ -527,10 +532,11 @@ class Preview:
             If a file to replace is open in another
             program; nothing is changed.
         """
-        _check_full_image(full_image)
+        self._area(None, window)  # checks it first
+        dpi = check_dpi(dpi)
         state = self._state
         folder = export_folder(state.collection.folder, folder, "tuning")
-        views = self._export_views(full_image)
+        views = self._export_views(window)
         names = [*views, "preview.yml"]
         paths = [folder / f"{state.name} {name}" for name in names]
         existing = [p for p in paths if p.exists()]
@@ -542,16 +548,14 @@ class Preview:
             )
         _check_replaceable(existing)
         folder.mkdir(parents=True, exist_ok=True)
-        text = _yaml.dumps(self._export_record(full_image))
+        text = _yaml.dumps(self._export_record(window, dpi))
         made: list[Path] = []
         try:
             for view, path in zip(views.values(), paths, strict=False):
                 new = not path.exists()
                 # one figure at a time: a large image's figures are big
                 fig = view()
-                replace_file(
-                    path, partial(fig.savefig, format="png", dpi="figure")
-                )
+                replace_file(path, partial(fig.savefig, format="png", dpi=dpi))
                 if new:
                     made.append(path)
             new = not paths[-1].exists()
@@ -568,30 +572,26 @@ class Preview:
         logger.info("%s: preview exported to %s", state.name, folder)
         return paths
 
-    def _export_views(
-        self, full_image: bool
-    ) -> dict[str, Callable[[], Figure]]:
+    def _export_views(self, window: Window) -> dict[str, Callable[[], Figure]]:
         """Map each file name ending to the view that draws it."""
         # image() is whole by default: it shows where the region lies
         views: dict[str, Callable[[], Figure]] = {"image.png": self.image}
         for stage in self._state.prepared.stages:
             views[f"stage {stage.name}.png"] = partial(
-                self.stage, stage.name, full_image=full_image
+                self.stage, stage.name, window=window
             )
         ks = range(1, len(_ranges_of(self.params)) + 1)
         for k in ks:
-            views[f"edges {k}.png"] = partial(
-                self.edges, k, full_image=full_image
-            )
+            views[f"edges {k}.png"] = partial(self.edges, k, window=window)
         for k in ks:
-            views[f"circles {k}.png"] = partial(
-                self.circles, k, full_image=full_image
-            )
+            views[f"circles {k}.png"] = partial(self.circles, k, window=window)
         if ks:
-            views["circles.png"] = partial(self.circles, full_image=full_image)
+            views["circles.png"] = partial(self.circles, window=window)
         return views
 
-    def _export_record(self, full_image: bool) -> dict[str, Any]:
+    def _export_record(
+        self, window: Window, dpi: float = 72
+    ) -> dict[str, Any]:
         """Return the content of ``preview.yml``."""
         state = self._state
         agglpy_version, dependencies = versions()
@@ -611,7 +611,8 @@ class Preview:
         ]
         return {
             "image": state.name,
-            "full_image": full_image,
+            "window": window_record(window),
+            "dpi": dpi,
             "created": now(),
             "agglpy": agglpy_version,
             "dependencies": dependencies,
@@ -626,18 +627,20 @@ class Preview:
     # Views: one new figure per call, the analysed region by default
     # -----------------------------------------------------------------
 
-    def image(self, *, full_image: bool = True) -> Figure:
+    def image(self, *, window: Window = "image") -> Figure:
         """Draw the raw image, the analysed region outlined in yellow.
 
         One figure pixel per image pixel; the outline lies on the
-        region's outermost pixels and is drawn only when the region is
-        smaller than the image.
+        region's outermost pixels and is drawn only when the region
+        differs from the area shown.
 
         Parameters
         ----------
-        full_image : bool, default True
-            The whole image; False shows the raw region
-            only, without the outline.
+        window : {"image", "region"} or tuple of int, default "image"
+            The area shown: the whole image, the raw region
+            only (without the outline), or ``(x, y, width,
+            height)`` in px of the image, from the top-left pixel
+            ``(x, y)`` on.
 
         Returns
         -------
@@ -647,11 +650,9 @@ class Preview:
         Raises
         ------
         ParamsError
-            If `full_image` is not True / False.
+            If `window` is not a window of the image.
         """
-        fig, ax = self._figure(
-            legend=False, background="white", full_image=full_image
-        )
+        fig, ax = self._figure(legend=False, background="white", window=window)
         draw.image(ax, self._state.prepared.raw)
         return fig
 
@@ -661,7 +662,7 @@ class Preview:
         *,
         compare: "Preview | None" = None,
         side_by_side: bool = False,
-        full_image: bool = False,
+        window: Window = "region",
     ) -> Figure:
         """Draw the region after a preprocessing step.
 
@@ -680,9 +681,9 @@ class Preview:
         side_by_side : bool, default False
             Without `compare`, two panels zoomed
             together: the raw image left, the step right.
-        full_image : bool, default False
-            The whole image's area: the region at its place
-            and outlined, the rest black.
+        window : {"region", "image"} or tuple of int, default "region"
+            The area shown, as in `circles`; outside the
+            region black.
 
         Returns
         -------
@@ -694,28 +695,26 @@ class Preview:
         ParamsError
             If no step of that name ran (in either
             preview), `compare` is not a preview of this image or
-            `full_image` is not True / False.
+            `window` is not a window of the image.
         """
-        _check_full_image(full_image)
+        self._area(None, window)  # checks it first
         mine = self._stage_image(name)
         if compare is not None:
             other = self._compared(compare, None)
             theirs = other._stage_image(name, "in compare")
-            fig, left, right = self._pair(False, "black", full_image, other)
+            fig, left, right = self._pair(False, "black", window, other)
             draw.image(left, theirs, origin=other._origin())
             draw.image(right, mine, origin=self._origin())
             self._pair_labels(left, right, other)
             return fig
         if side_by_side:
-            fig, left, right = self._pair(False, "black", full_image)
+            fig, left, right = self._pair(False, "black", window)
             self._underlay(left, "raw", 1.0)
             draw.image(right, mine, origin=self._origin())
             _label(left, "raw")
             _label(right, name)
             return fig
-        fig, ax = self._figure(
-            legend=False, background="black", full_image=full_image
-        )
+        fig, ax = self._figure(legend=False, background="black", window=window)
         draw.image(ax, mine, origin=self._origin())
         return fig
 
@@ -751,7 +750,7 @@ class Preview:
         side_by_side: bool = False,
         image: Underlay = None,
         image_alpha: float = 1.0,
-        full_image: bool = False,
+        window: Window = "region",
     ) -> Figure:
         """Draw the edges HoughCircles sees in range `k`.
 
@@ -777,9 +776,8 @@ class Preview:
             (the region) or None.
         image_alpha : float, default 1.0
             Its opacity, 0-1.
-        full_image : bool, default False
-            The whole image, the region outlined; False
-            shows the region (both regions with `compare`).
+        window : {"region", "image"} or tuple of int, default "region"
+            The area shown, as in `circles`.
 
         Returns
         -------
@@ -793,19 +791,19 @@ class Preview:
             preview), `compare` is not a preview of this image or
             an option is invalid.
         """
-        _check_full_image(full_image)
+        self._area(None, window)  # checks it first
         i = self._index(k)
         mine = self._edge_mask(i)
         if compare is None:
             if side_by_side:
-                fig, left, right = self._pair(False, "black", full_image)
+                fig, left, right = self._pair(False, "black", window)
                 self._underlay(left, image or "raw", image_alpha)
                 _paint(right, {"": (mine, _EDGE_COLOURS[_SAME])})
                 _label(left, image or "raw")
                 _label(right, "edges")
                 return fig
             fig, ax = self._figure(
-                legend=False, background="black", full_image=full_image
+                legend=False, background="black", window=window
             )
             self._underlay(ax, image, image_alpha)
             colour = (1.0, 1.0, 1.0) if image is None else (1.0, 1.0, 0.0)
@@ -826,7 +824,7 @@ class Preview:
             key: (mask, _EDGE_COLOURS[key]) for key, mask in masks.items()
         }
         if side_by_side:
-            fig, left, right = self._pair(True, "black", full_image, other)
+            fig, left, right = self._pair(True, "black", window, other)
             other._underlay(left, image, image_alpha)
             _paint(left, {key: layers[key] for key in (_GONE, _SAME)})
             self._underlay(right, image, image_alpha)
@@ -835,7 +833,7 @@ class Preview:
             draw.legend(right, legend)
             return fig
         fig, ax = self._figure(
-            legend=True, background="black", full_image=full_image, other=other
+            legend=True, background="black", window=window, other=other
         )
         self._underlay(ax, image, image_alpha)
         _paint(ax, layers)
@@ -886,7 +884,7 @@ class Preview:
         background: ColorType | None = "black",
         alpha: float = 0.0,
         linewidth: float = 1.0,
-        full_image: bool = False,
+        window: Window = "region",
     ) -> Figure:
         """Draw the circles of range `k`, or of every range by range.
 
@@ -920,10 +918,13 @@ class Preview:
             Opacity of the fill, 0 (outlines only) to 1.
         linewidth : float, default 1.0
             Width of the outlines in px.
-        full_image : bool, default False
-            The whole image, the region outlined, circles
-            drawn whole; False shows the region (both regions with
-            `compare`), circles cut at its edge.
+        window : {"region", "image"} or tuple of int, default "region"
+            The area shown, circles cut at its edge: the
+            region (with `compare`, the rectangle holding both
+            regions), the whole image, or ``(x, y, width,
+            height)`` in px of the image, from the top-left pixel
+            ``(x, y)`` on. A region differing from the area is
+            outlined.
 
         Returns
         -------
@@ -937,7 +938,7 @@ class Preview:
             preview), `compare` is not a preview of this image or
             an option is invalid.
         """
-        _check_full_image(full_image)
+        self._area(None, window)  # checks it first
         if k is None:
             self._index(1)  # the message of no ranges
             chosen = list(range(len(self._state.passes)))
@@ -947,7 +948,7 @@ class Preview:
         if compare is None:
             table, colours = self._by_range(chosen)
             if side_by_side:
-                fig, left, right = self._pair(True, background, full_image)
+                fig, left, right = self._pair(True, background, window)
                 self._underlay(left, image or "raw", image_alpha)
                 _circles(right, table, colours, style)
                 _label(left, image or "raw")
@@ -955,7 +956,7 @@ class Preview:
                 draw.legend(right, colours)
                 return fig
             fig, ax = self._figure(
-                legend=True, background=background, full_image=full_image
+                legend=True, background=background, window=window
             )
             self._underlay(ax, image, image_alpha)
             _circles(ax, table, colours, style)
@@ -979,7 +980,7 @@ class Preview:
             range=np.where(same_there, labels[_SAME], labels[_GONE])
         )
         if side_by_side:
-            fig, left, right = self._pair(True, background, full_image, other)
+            fig, left, right = self._pair(True, background, window, other)
             other._underlay(left, image, image_alpha)
             _circles(left, theirs, colours, style)
             self._underlay(right, image, image_alpha)
@@ -990,7 +991,7 @@ class Preview:
         fig, ax = self._figure(
             legend=True,
             background=background,
-            full_image=full_image,
+            window=window,
             other=other,
         )
         self._underlay(ax, image, image_alpha)
@@ -1060,10 +1061,10 @@ class Preview:
         self,
         legend: bool,
         background: ColorType | None,
-        full_image: bool,
+        window: Window,
         other: "Preview | None" = None,
     ) -> tuple[Figure, Axes, Axes]:
-        area = self._area(other, full_image)
+        area = self._area(other, window)
         fig, left, right = draw.figure_pair(
             _area_shape(area),
             legend=legend,
@@ -1084,11 +1085,10 @@ class Preview:
         *,
         legend: bool,
         background: ColorType | None,
-        full_image: bool,
+        window: Window,
         other: "Preview | None" = None,
     ) -> tuple[Figure, Axes]:
-        _check_full_image(full_image)
-        area = self._area(other, full_image)
+        area = self._area(other, window)
         fig, ax = draw.figure(
             _area_shape(area),
             legend=legend,
@@ -1098,18 +1098,18 @@ class Preview:
         self._outline_regions(ax, area, other)
         return fig, ax
 
-    def _area(self, other: "Preview | None", full_image: bool) -> Bounds:
-        """Return the area a view shows.
+    def _area(self, other: "Preview | None", window: object) -> Bounds:
+        """Return the area a view shows; check `window`.
 
-        The whole image, the region, or the smallest rectangle holding
-        both previews' regions.
+        The whole image, the region, a window, or with `other` and
+        ``"region"`` the smallest rectangle holding both regions.
         """
-        if full_image:
-            height, width = self._state.prepared.raw.shape
-            return Bounds(-0.5, -0.5, width - 0.5, height - 0.5)
-        mine = self._state.prepared.bounds
-        if other is None:
-            return mine
+        held = self._state.prepared
+        height, width = held.raw.shape
+        mine = held.bounds
+        area = window_bounds(window, width, height, mine, self.image_name)
+        if other is None or not isinstance(window, str) or window != "region":
+            return area
         theirs = other._state.prepared.bounds
         return Bounds(
             min(mine.x_min, theirs.x_min),
@@ -1330,8 +1330,8 @@ class Preview:
             ]
         views += [
             (
-                "… full_image=True",
-                "on every view: the whole image, the region outlined",
+                '… window="image" · window=(x, y, width, height)',
+                "on every view: the whole image · an area in px",
             ),
             ("p.particles · p.warnings", "the circle table (px) · warnings"),
         ]
@@ -1641,13 +1641,6 @@ def _pass_colour(i: int) -> tuple[float, float, float, float]:
         i % 10
     )
     return colour
-
-
-def _check_full_image(full_image: object) -> None:
-    if not isinstance(full_image, bool):
-        raise ParamsError(
-            f"full_image must be True or False, got {full_image!r}"
-        )
 
 
 def _area_shape(area: Bounds) -> tuple[int, int]:

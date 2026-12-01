@@ -217,6 +217,41 @@ def test_the_scale_indicator_matches_the_tick_labels():
     ) == matplotlib.colors.to_rgba("white")
 
 
+@pytest.mark.parametrize("strip", [True, False])
+@pytest.mark.parametrize(
+    ("values", "labels"),
+    [
+        # a count: 1, 2, 5 per decade, plain numbers
+        ([1.0, 67.0, 3.0], ["1", "2", "5", "10", "20", "50"]),
+        # sizes in m: no e-notation
+        (
+            [2e-8, 8e-7, 5e-8],
+            [
+                r"$5\times10^{-8}$",
+                r"$1\times10^{-7}$",
+                r"$2\times10^{-7}$",
+                r"$5\times10^{-7}$",
+            ],
+        ),
+        # over 3 decades: one tick per decade, so they don't crowd
+        ([0.002, 900.0, 1.0], ["0.01", "0.1", "1", "10", "100"]),
+    ],
+)
+def test_a_log_scale_has_plain_labels(strip, values, labels):
+    fig, ax = draw.figure((120, 100), legend=strip)
+    drawing = draw.particles(ax, table(n=values), color_by="n", norm=LogNorm())
+    render(fig)
+    axis = drawing.colorbar.ax.yaxis
+    low, high = drawing.colorbar.ax.get_ylim()
+    shown = [
+        tick.label1.get_text()
+        for tick in axis.get_major_ticks()
+        if low <= tick.get_loc() <= high
+    ]
+    assert shown == labels
+    assert not axis.get_minorticklocs().size
+
+
 def test_without_strip_the_colorbar_goes_next_to_the_axes():
     _fig, ax = draw.figure((120, 100), legend=False)
     drawing = draw.particles(ax, table(), color_by="D")
