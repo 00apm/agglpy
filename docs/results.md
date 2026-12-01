@@ -418,7 +418,9 @@ fig.savefig("gallery.png", dpi=300)
   (beyond the region, and beyond the image, the background shows). Neighbours are drawn grey.
 - `frame_size` is the tile's side in m. By default it fits the largest agglomerate in `rows` with 10 % margin,
   rounded up to 2 significant digits. Two galleries to compare need the same `frame_size` (and `vmin` / `vmax`).
-- `caption` is a column of `rows` shown under each tile (format it in pandas first; line breaks and mathtext work).
+- `caption` is a column of `rows` shown under each tile (format it in pandas first; mathtext works). Captions don't
+  wrap: about 14 characters fit a tile at 10 pt, so break longer ones with `"\n"`, e.g.
+  `"n = " + ag.member_count.astype(str) + "\n" + (ag.D * 1e6).round(1).astype(str) + " µm"`.
 - `by` groups the tiles as `res.summary(by=)` does: each group starts a new row under a heading, with one frame
   size and colour scale for all groups.
 - The style options are those of `res.draw`, with the gallery's defaults: coloured by `member_count` on `plasma`,

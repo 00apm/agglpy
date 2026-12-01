@@ -812,8 +812,9 @@ class Results:
             (12.32 µm → 13 µm).
         caption : hashable, optional
             A column of `rows` shown under each tile, formatted
-            in pandas first (line breaks and mathtext work); NaN
-            shows nothing.
+            in pandas first (mathtext works); NaN shows nothing.
+            Captions don't wrap: break a long one into lines
+            (about 14 characters fit a tile at 10 pt).
         by : str or iterable of str, optional
             As ``summary(by=)``: a column of `rows` or of `images`
             (``"image"``, a sheet column) or a list of them. Each
