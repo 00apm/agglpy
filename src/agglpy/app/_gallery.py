@@ -97,7 +97,7 @@ def gallery(
         raise ParamsError(f"ncols must be an integer >= 1, got {ncols!r}")
     if frame_size is not None:
         frame_size = _frame_size(frame_size)
-    if caption is not None and caption not in rows.columns:
+    if caption is not None and not _has_column(rows, caption):
         raise TableError(f"caption: no column {caption!r} in rows")
     by_names = names(by, "by")
     for name in by_names:
@@ -292,7 +292,7 @@ def _options(rows: pd.DataFrame, style: Mapping[str, Any]) -> dict[str, Any]:
         **style,
     }
     color_by = options["color_by"]
-    if color_by not in rows.columns:
+    if not _has_column(rows, color_by):
         raise TableError(f"color_by: no column {color_by!r} in rows")
     values = rows[color_by]
     numeric = pd.api.types.is_numeric_dtype(
@@ -382,6 +382,13 @@ def _groups(
         values = key if isinstance(key, tuple) else (key,)
         out.append((" · ".join(str(v) for v in values), list(part.index)))
     return out
+
+
+def _has_column(table: pd.DataFrame, name: object) -> bool:
+    try:
+        return name in table.columns
+    except TypeError:  # unhashable, e.g. a list of names
+        return False
 
 
 def _caption(value: object) -> str:
