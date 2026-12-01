@@ -426,8 +426,17 @@ def test_transparent_outside_the_circles():
     assert image[40, 30, 3] == 255  # an opaque circle
 
 
-def test_non_positive_values_on_a_log_scale_are_others():
-    p = table(v=[-1.0, 2.0, 8.0])
+@pytest.mark.parametrize(
+    "v",
+    [
+        [-1.0, 2.0, 8.0],
+        # nullable integers: a missing value is no value, as NaN
+        pd.array([pd.NA, 2, 8], dtype="Int64"),
+    ],
+    ids=["float", "Int64 with NA"],
+)
+def test_non_positive_values_on_a_log_scale_are_others(v):
+    p = table(v=v)
     _, ax = draw.figure((100, 120))
     d = draw.particles(ax, p, color_by="v", norm="log", others="red")
     assert len(d.fills.get_offsets()) == 2

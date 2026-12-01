@@ -692,8 +692,9 @@ class _Palette:
             return values.isin(list(self.labels)).to_numpy(dtype=bool)
         assert self.scale is not None
         if isinstance(self.scale.norm, LogNorm):
-            # no place on a log scale: drawn as others, like NaN
-            return (values > 0).to_numpy(dtype=bool)
+            # no place on a log scale: drawn as others, like NaN; a
+            # nullable column's <NA> compares to <NA>, not False
+            return (values > 0).to_numpy(dtype=bool, na_value=False)
         return values.notna().to_numpy(dtype=bool)
 
     def rgba(self, values: pd.Series) -> NDArray[np.float64]:

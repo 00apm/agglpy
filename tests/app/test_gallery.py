@@ -245,6 +245,13 @@ def test_label_column_gets_a_legend_below(res: Results) -> None:
     assert [t.get_text() for t in legend.get_texts()] == ["pair", "single"]
 
 
+def test_log_scale_on_a_nullable_column(res: Results) -> None:
+    # the neighbours of each tile have no value: <NA> in an Int64 column
+    rows = res.agglomerates.astype({"member_count": "Int64"})
+    fig = res.gallery(rows, frame_size=1e-6, norm="log")
+    assert len(fig.axes) == len(rows) + 1  # and the colorbar
+
+
 def test_log_scale_without_positive_values(res: Results) -> None:
     rows = res.agglomerates.assign(v=0.0)
     fig = res.gallery(rows, color_by="v", norm="log")
