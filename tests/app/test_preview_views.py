@@ -411,7 +411,7 @@ def test_compare_mismatches(tuning_col: Collection) -> None:
 
 
 # -----------------------------------------------------------------
-# The region or the whole image
+# The area shown: the region, the whole image or a window
 # -----------------------------------------------------------------
 
 
@@ -423,20 +423,49 @@ def _yellow(pixels: np.ndarray) -> bool:
     )
 
 
-def test_full_image_shows_the_whole_image_with_the_region_outlined(
+def test_window_image_shows_the_whole_image_with_the_region_outlined(
     p: Preview,
 ) -> None:
-    shown = render(p.circles(full_image=True))
+    shown = render(p.circles(window="image"))
     assert shown.shape[:2] == (160, 224)
     assert _yellow(shown[142:146, 100])
-    assert render(p.stage("clahe", full_image=True)).shape[:2] == (160, 200)
-    pair = render(p.stage("clahe", side_by_side=True, full_image=True))
+    assert render(p.stage("clahe", window="image")).shape[:2] == (160, 200)
+    pair = render(p.stage("clahe", side_by_side=True, window="image"))
     assert pair.shape[:2] == (160, 400)
     assert _yellow(pair[142:146, 100]) and _yellow(pair[142:146, 300])
-    assert render(p.edges(1, full_image=True)).shape[:2] == (160, 200)
+    assert render(p.edges(1, window="image")).shape[:2] == (160, 200)
     # the raw cut, no outline
-    cut = render(p.image(full_image=False))
+    cut = render(p.image(window="region"))
     np.testing.assert_array_equal(cut[:, :, 0], p._state.prepared.raw[:144])
+
+
+def test_a_window_shows_that_area_of_the_image(p: Preview) -> None:
+    # x 10-89, y 100-159: the region (rows 0-143) ends inside it
+    window = (10, 100, 80, 60)
+    raw = render(p.image(window=window))
+    assert raw.shape[:2] == (60, 80)
+    image = p._state.prepared.raw
+    np.testing.assert_array_equal(raw[:42, :, 0], image[100:142, 10:90])
+    assert _yellow(raw[42:46, 40])  # the region's bottom edge
+    stage = render(p.stage("clahe", window=window))
+    held = {s.name: s.image for s in p._state.prepared.stages}
+    np.testing.assert_array_equal(
+        stage[:42, :, 0], held["clahe"][100:142, 10:90]
+    )
+    assert not stage[46:, :, :3].any()  # below the region: black
+    pair = render(p.edges(1, side_by_side=True, window=window))
+    assert pair.shape[:2] == (60, 160)
+    # numpy integers count as whole px
+    shown = render(p.stage("clahe", window=tuple(np.int64(v) for v in window)))
+    np.testing.assert_array_equal(shown, stage)
+
+
+def test_a_window_wins_over_both_regions_of_compare(p: Preview) -> None:
+    q = p.change_region(bottom_fraction=0.2)
+    # x 60-109, y 20-59: no region edge passes through it
+    shown = render(q.stage("clahe", compare=p, window=(60, 20, 50, 40)))
+    assert shown.shape[:2] == (40, 100)
+    assert not _yellow(shown)
 
 
 def test_a_whole_image_region_shows_no_outline(p: Preview) -> None:
@@ -476,14 +505,29 @@ def test_comparing_equal_regions_draws_no_outline(
 
 
 @pytest.mark.parametrize("view", ["image", "stage", "edges", "circles"])
-def test_full_image_must_be_true_or_false(p: Preview, view: str) -> None:
+@pytest.mark.parametrize(
+    ("window", "message"),
+    [
+        ("yes", "window must be 'region', 'image' or"),
+        (True, "window must be 'region', 'image' or"),
+        ((0, 0, 10), "window must be 'region', 'image' or"),
+        ((0, 0, 10.0, 10), "window must be 'region', 'image' or"),
+        ((0, 0, 0, 10), "at least 1 px wide and high"),
+        ((-1, 0, 10, 10), r"inside the image \(200 x 160 px"),
+        ((190, 0, 20, 10), r"inside the image \(200 x 160 px"),
+        ((0, 150, 10, 11), r"inside the image \(200 x 160 px"),
+    ],
+)
+def test_a_window_must_lie_in_the_image(
+    p: Preview, view: str, window: object, message: str
+) -> None:
     call = {
-        "image": lambda: p.image(full_image="yes"),
-        "stage": lambda: p.stage("clahe", full_image="yes"),
-        "edges": lambda: p.edges(1, full_image="yes"),
-        "circles": lambda: p.circles(full_image="yes"),
+        "image": lambda: p.image(window=window),
+        "stage": lambda: p.stage("clahe", window=window),
+        "edges": lambda: p.edges(1, window=window),
+        "circles": lambda: p.circles(window=window),
     }[view]
-    with pytest.raises(ParamsError, match="full_image must be True or False"):
+    with pytest.raises(ParamsError, match=message):
         call()
 
 
@@ -502,7 +546,7 @@ def test_range_boundary_duplicate_is_left_out_of_views(
     assert _legend_texts(p.circles()) == ["range 1 (3)", "range 2 (3)"]
     assert _legend_texts(p.circles(1)) == ["range 1 (3)"]
     assert "near-identical" not in repr(p)
-    record = p._export_record(full_image=False)
+    record = p._export_record(window="region")
     assert [r["circles"] for r in record["ranges"]] == [3, 3]
     image = read_image(tuning_col.folder.parent / "images" / "T1.tif")
 
