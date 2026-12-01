@@ -4,6 +4,8 @@ import numbers
 from collections.abc import Sequence
 from typing import Literal
 
+import numpy as np
+
 from agglpy.core._region import Bounds
 from agglpy.errors import ParamsError
 
@@ -24,6 +26,8 @@ def window_bounds(
         return region
     if isinstance(window, str) and window == "image":
         return Bounds(-0.5, -0.5, width - 0.5, height - 0.5)
+    if isinstance(window, np.ndarray) and window.ndim == 1:
+        window = tuple(window)
     if (
         isinstance(window, str)
         or not isinstance(window, Sequence)
@@ -51,7 +55,7 @@ def window_record(window: object) -> str | list[int]:
     """Return `window` as plain YAML: a name or ``[x, y, w, h]``."""
     if isinstance(window, str):
         return window
-    assert isinstance(window, Sequence)
+    assert isinstance(window, Sequence | np.ndarray)
     return [int(v) for v in window]
 
 

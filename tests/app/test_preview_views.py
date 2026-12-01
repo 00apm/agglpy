@@ -455,7 +455,10 @@ def test_a_window_shows_that_area_of_the_image(p: Preview) -> None:
     assert not stage[46:, :, :3].any()  # below the region: black
     pair = render(p.edges(1, side_by_side=True, window=window))
     assert pair.shape[:2] == (60, 160)
-    # numpy integers count as whole px
+    # numpy integers count as whole px, in a tuple or an array
+    assert np.array_equal(
+        render(p.stage("clahe", window=np.array(window))), stage
+    )
     shown = render(p.stage("clahe", window=tuple(np.int64(v) for v in window)))
     np.testing.assert_array_equal(shown, stage)
 

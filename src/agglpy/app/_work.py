@@ -99,6 +99,8 @@ def export_folder(
 def check_dpi(dpi: object) -> float:
     """Return the ``dpi=`` of an export, checked: a number > 0.
 
+    A whole number comes back as an int: 72, not 72.0, in a record.
+
     Raises
     ------
     ParamsError
@@ -114,7 +116,8 @@ def check_dpi(dpi: object) -> float:
             f"dpi must be a number > 0 (72: one PNG pixel per image "
             f"pixel), got {dpi!r}"
         )
-    return float(dpi)
+    value = float(dpi)
+    return int(value) if value.is_integer() else value
 
 
 def image_folder(collection: Path, name: str) -> Path:

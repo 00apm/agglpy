@@ -329,9 +329,13 @@ def test_a_window_keeps_the_colour_scale_of_all_rows(res: Results) -> None:
         (res.agglomerates.D.min(), res.agglomerates.D.max())
     )
     # nothing reaches into this one: the image and the colorbar only
-    empty = res.draw("D7-018", color_by="D", window=(150, 120, 30, 30))
-    assert empty._sheets["D7-018"].particles.empty
-    assert render(empty["D7-018"]).shape[:2] == (30, 30 + 4)
+    for what in ("agglomerates", "particles"):
+        empty = res.draw(
+            "D7-018", what=what, color_by="D", window=(150, 120, 30, 30)
+        )
+        assert empty._sheets["D7-018"].particles.empty
+        assert empty._sheets["D7-018"].select.empty
+        assert render(empty["D7-018"]).shape[:2] == (30, 30 + 4)
 
 
 def test_a_window_must_lie_in_every_drawn_image(res: Results) -> None:
