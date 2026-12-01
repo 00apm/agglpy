@@ -5,6 +5,7 @@ colour key below. Sizes are in mm and points, so the figure prints at
 its size: a 30 mm tile, texts at matplotlib's ``font.size``.
 """
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -17,6 +18,7 @@ from matplotlib.colorbar import Colorbar
 from matplotlib.colors import to_rgba
 from matplotlib.legend import Legend
 from matplotlib.patches import Patch
+from matplotlib.ticker import FuncFormatter, ScalarFormatter
 from matplotlib.typing import ColorType
 
 from agglpy._notebook import ShownFigure
@@ -155,11 +157,38 @@ def colorbar_below(
     text = _text_colour(fig)
     bar = fig.colorbar(scale, cax=grid.key, orientation="horizontal")
     _plain_log_ticks(bar)
+    power = _power_of_ten(bar)
+    if power:
+        # matplotlib writes the factor at the bar's right end, where a
+        # narrow key's title runs into it: it goes into the title
+        factor = rf"($\times10^{{{power}}}$)"
+        title = factor if title is None else f"{title} {factor}"
+        bar.formatter = FuncFormatter(
+            lambda value, _pos: f"{round(value / 10.0**power, 9):g}"
+        )
     if title is not None:
         bar.set_label(title, color=text)
     bar.ax.tick_params(colors=text)
     bar.outline.set_edgecolor(text)
     return bar
+
+
+def _power_of_ten(bar: Colorbar) -> int:
+    """Return the power of ten the tick labels would show, e.g. -8."""
+    formatter = bar.ax.xaxis.get_major_formatter()
+    if not isinstance(formatter, ScalarFormatter):
+        return 0  # a log scale's plain labels, or one set by hand
+    # close values far from 0 would get an offset ("+1e5") beside the
+    # bar too: the labels carry the whole value instead
+    formatter.set_useOffset(False)
+    ticks = np.abs(bar.ax.xaxis.get_majorticklocs())
+    largest = float(ticks.max()) if len(ticks) else 0.0
+    if largest == 0:
+        return 0
+    power = math.floor(math.log10(largest))
+    # matplotlib's own rule: a factor outside these powers of ten
+    low, high = mpl.rcParams["axes.formatter.limits"]
+    return power if power <= low or power >= high else 0
 
 
 def legend_below(

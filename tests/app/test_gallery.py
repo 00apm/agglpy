@@ -358,6 +358,16 @@ def _nan_key(res: Results) -> pd.DataFrame:
             TableError,
             "caption",
         ),
+        (
+            lambda r: r.gallery(r.agglomerates, caption=["D"]),
+            TableError,
+            "caption: no column",
+        ),
+        (
+            lambda r: r.gallery(r.agglomerates, color_by=["D"]),
+            TableError,
+            "color_by: no column",
+        ),
         (lambda r: r.gallery(r.agglomerates, by="no"), TableError, "by"),
         (
             lambda r: r.gallery(r.agglomerates, ncols=0),

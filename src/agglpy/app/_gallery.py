@@ -13,7 +13,13 @@ from matplotlib.typing import ColorType
 from agglpy import _grid
 from agglpy import draw as _draw
 from agglpy._notebook import ShownFigure
-from agglpy.app._sheets import Sheet, draw_sheet, read_checked, sheet
+from agglpy.app._sheets import (
+    Sheet,
+    draw_sheet,
+    image_rows,
+    read_checked,
+    sheet,
+)
 from agglpy.core._images import names
 from agglpy.core._region import Bounds
 from agglpy.errors import ParamsError, TableError
@@ -97,7 +103,7 @@ def gallery(
         raise ParamsError(f"ncols must be an integer >= 1, got {ncols!r}")
     if frame_size is not None:
         frame_size = _frame_size(frame_size)
-    if caption is not None and caption not in rows.columns:
+    if caption is not None and not _has_column(rows, caption):
         raise TableError(f"caption: no column {caption!r} in rows")
     by_names = names(by, "by")
     for name in by_names:
@@ -135,27 +141,27 @@ def gallery(
         key=key,
         background=options["background"],
     )
-    size = res.images.set_index("image").pixel_size
+    per_image = image_rows(res, (boxes[i][0] for i in order))
     tiles: list[tuple[Any, str, Sheet, Bounds]] = []
     for ax, i in zip(grid.tiles, order, strict=True):
         image, x, y, _ = boxes[i]
-        half = side / float(size[image]) / 2
+        rows_of = per_image[image]
+        half = side / rows_of.pixel_size / 2
         frame = Bounds(x - half, y - half, x + half, y + half)
-        chosen = pd.Series(False, index=res.agglomerates.index)
-        chosen.iloc[positions[i]] = True
-        # the row's value on its agglomerate's index, its dtype kept
-        value = values.iloc[[i]].set_axis(
-            [res.agglomerates.index[positions[i]]]
-        )
+        # on the image's agglomerates only, not the whole table
+        label = res.agglomerates.index[positions[i]]
+        index = rows_of.agglomerates.index
+        chosen = pd.Series(index == label, index=index)
+        # the row's value on its agglomerate's label, its dtype kept
+        value = values.iloc[[i]].set_axis([label]).reindex(index)
         tiles.append(
             (
                 ax,
                 image,
                 sheet(
-                    res,
-                    image,
+                    rows_of,
                     "agglomerates",
-                    value.reindex(res.agglomerates.index),
+                    value,
                     chosen,
                     frame,
                     region_only=True,
@@ -292,7 +298,7 @@ def _options(rows: pd.DataFrame, style: Mapping[str, Any]) -> dict[str, Any]:
         **style,
     }
     color_by = options["color_by"]
-    if color_by not in rows.columns:
+    if not _has_column(rows, color_by):
         raise TableError(f"color_by: no column {color_by!r} in rows")
     values = rows[color_by]
     numeric = pd.api.types.is_numeric_dtype(
@@ -382,6 +388,13 @@ def _groups(
         values = key if isinstance(key, tuple) else (key,)
         out.append((" · ".join(str(v) for v in values), list(part.index)))
     return out
+
+
+def _has_column(table: pd.DataFrame, name: object) -> bool:
+    try:
+        return name in table.columns
+    except TypeError:  # unhashable, e.g. a list of names
+        return False
 
 
 def _caption(value: object) -> str:

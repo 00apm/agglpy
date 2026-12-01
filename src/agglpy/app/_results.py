@@ -35,8 +35,8 @@ from agglpy.app._sheets import (
     check_file,
     check_size,
     draw_sheet,
+    image_rows,
     read_checked,
-    region_of,
     sheet,
 )
 from agglpy.app._sources import PathLike
@@ -755,18 +755,11 @@ class Results:
             colors=colors,
         )
         sheets = {}
-        for name in names:
-            row = self.images[self.images.image == name].iloc[0]
+        for name, rows in image_rows(self, names).items():
             area = window_bounds(
-                window,
-                int(row.width),
-                int(row.height),
-                region_of(self, name),
-                name,
+                window, rows.width, rows.height, rows.region, name
             )
-            sheets[name] = sheet(
-                self, name, what, table[color_by], chosen, area
-            )
+            sheets[name] = sheet(rows, what, table[color_by], chosen, area)
         return Drawings(
             sheets,
             image=image,
@@ -819,8 +812,9 @@ class Results:
             (12.32 µm → 13 µm).
         caption : hashable, optional
             A column of `rows` shown under each tile, formatted
-            in pandas first (line breaks and mathtext work); NaN
-            shows nothing.
+            in pandas first (mathtext works); NaN shows nothing.
+            Captions don't wrap: break a long one into lines
+            (about 14 characters fit a tile at 10 pt).
         by : str or iterable of str, optional
             As ``summary(by=)``: a column of `rows` or of `images`
             (``"image"``, a sheet column) or a list of them. Each
