@@ -10,11 +10,11 @@ dependencies = [
     # NumPy 1.x and 2.x both work (full test suite, golden tests included).
     # The compiled packages below have floors at their first releases built
     # for NumPy 2; older wheels break when NumPy 2 is installed.
-    # pandas stays below 3.0: copy-on-write became mandatory and
-    # DataFrame.append was dropped - that needs its own migration.
+    # pandas 2 and 3, OpenCV 4 and 5 work the same (CI tests the floors
+    # and the newest releases).
     "numpy >= 1.24.4, < 3",
-    "pandas >= 2.2.2, < 3",
-    "opencv-python >= 4.10.0.84, < 5",
+    "pandas >= 2.2.2, < 4",
+    "opencv-python >= 4.10.0.84, < 6",
     "scipy >= 1.13, < 2",
     "scikit-image >= 0.24, < 1",
     "tifffile >= 2022.8.12",
@@ -50,10 +50,10 @@ notebook = [
     # %matplotlib widget: agglpy's figures on a canvas that zooms. The
     # JupyterLab server's env needs the same ipympl version (its
     # frontend), else the canvas shows an error instead of the figure.
-    "ipympl >= 0.9.8, < 0.10",
+    "ipympl >= 0.9.8, < 0.11",
 ]
 test = [
-    "pytest >= 8.3.3, < 9",
+    "pytest >= 8.3.3, < 10",
     "pytest-regressions >= 2.5, < 3",
     # tests check with PyYAML that other tools read and write agglpy's
     # YAML
@@ -61,7 +61,7 @@ test = [
 ]
 typing = [
     "mypy >= 1.11.2, < 2",
-    "pandas-stubs >= 2.1.1.230928, < 3",
+    "pandas-stubs >= 2.1.1.230928, < 4",
     "types-openpyxl >= 3.1.5",
     "types-tqdm >= 4.66.0.20240417",
 ]
