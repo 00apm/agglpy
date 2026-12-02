@@ -559,7 +559,7 @@ def _warn_shapes(
     path: Path,
 ) -> None:
     def size(i: Any) -> str:
-        return f"{raw.at[i, 'Width']:g} x {raw.at[i, 'Height']:g}"
+        return f"{raw['Width'].loc[i]:g} x {raw['Height'].loc[i]:g}"
 
     parts = [f"{path}: {len(raw)} ROIs"]
     if near.any():
@@ -570,7 +570,7 @@ def _warn_shapes(
         )
     if dropped.any():
         labels = [
-            f"{int(ids[i])}: {raw.at[i, 'Type']} {size(i)}"
+            f"{int(ids[i])}: {raw['Type'].loc[i]} {size(i)}"
             for i in raw.index[dropped]
         ]
         parts.append(
