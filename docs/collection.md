@@ -205,7 +205,8 @@ Fiji's ROI Manager and back without rounding them.
 
 **Install once:** copy the `.ijm` files from [`fiji/`](../fiji) into a new folder `plugins/agglpy/` of the Fiji
 installation and restart Fiji. They appear as Plugins > agglpy > import circles, save circles and quicksave circles.
-To run one by a key, add it with Plugins > Shortcuts > Add Shortcut… (for example `0`, `9` and `8`).
+To run one by a key, add it with Plugins > Shortcuts > Add Shortcut… (for example `0`, `F6` and `F5`; Fiji
+keeps `1`–`5` and `9` for its own commands).
 
 In the collection:
 
