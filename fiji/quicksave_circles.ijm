@@ -1,7 +1,7 @@
 // Quick save of the ROI Manager as a RoiSet .zip (exact circles, colours):
 // a backup while correcting. Asks for the folder on the first save of an
 // image, then saves there without asking until another image is saved;
-// the previous file becomes <name>.bak.zip.
+// with Alt held it asks again. The previous file becomes <name>.bak.zip.
 // To continue later: ROI Manager > More >> > Open... the .zip.
 // The result for agglpy is saved with save_circles.ijm (CSV).
 
@@ -16,7 +16,10 @@ name = File.getNameWithoutExtension(getTitle());
 image = getDirectory("image") + getTitle();
 path = call("ij.Prefs.get", "agglpy.quicksave.path", "");
 last = call("ij.Prefs.get", "agglpy.quicksave.image", "");
-if (image != last || path == "" || !File.isDirectory(File.getDirectory(path))) {
+// Alt held: ask again (another folder or name); Shift is taken by
+// ImageJ (opens the macro in the editor)
+if (isKeyDown("alt") || image != last || path == ""
+        || !File.isDirectory(File.getDirectory(path))) {
     folder = call("ij.Prefs.get", "agglpy.save_circles.folder", "");
     if (path != "")
         folder = File.getDirectory(path);

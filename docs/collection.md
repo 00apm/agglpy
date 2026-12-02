@@ -229,8 +229,9 @@ move in 2 px steps, which shows as a comb in fine size classes. save circles kee
 
 **Backups while correcting:** **quicksave circles** saves the ROI Manager as `<image>_correction.zip`. It asks
 for the folder on the first save of an image, then saves without asking and keeps the previous file as
-`<image>_correction.bak.zip`. ROI Manager > More > Save writes the same kind of zip through a dialog. To go on
-later, open the zip with ROI Manager > More > Open. agglpy does not read the zip: import the CSV from save circles.
+`<image>_correction.bak.zip`; with Alt held it asks again. ROI Manager > More > Save writes the same kind of
+zip through a dialog. To go on later, open the zip with ROI Manager > More > Open. agglpy does not read the zip:
+import the CSV from save circles.
 
 The file is read (format recognised from the header; `format=` chooses one), rewritten as
 `agglpy/D7-017/particles_corrected.csv` and used from then on; the source file is only read. Ovals whose width
