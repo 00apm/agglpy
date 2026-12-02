@@ -63,7 +63,7 @@ sheet's user columns, then `note`.
 | `pixel_size_source` | text | `images.xlsx` / `images.csv` (the sheet's `pixel_size_nm`) or `image file` (its tags) | label |
 | `fov_area` | m² | field of view: area of the analysed region | exact |
 | `width`, `height` | px | size of the whole image file | exact |
-| `particle_set` | text | `hct` (detection) or `corrected` (imported correction) | label |
+| `particle_set` | text | `hct` (detection) or `corrected` (imported correction); chosen by `analyze(particle_set=)` | label |
 | `particles_outside_region` | count | circles of the particle file lying entirely outside the region, left out | exact |
 | user columns, `note` | as in the sheet | copied from the sheet; group by them with `by=` | label |
 
@@ -361,7 +361,7 @@ res.subset(agglomerates=~res.agglomerates.touches_edge, label="no edge")
   `subset` first, then `with_structure()`, numbers the segments from 0.
 
 Options and errors: `help(res.subset)`. A subset is a view of one run; which images `analyze()` uses at all is
-the sheet's `include` column ([Collection](collection.md)).
+the sheet's `include` column, and which particles `analyze(particle_set=)` ([Collection](collection.md)).
 
 ## Drawings
 
@@ -455,8 +455,9 @@ res.export("exports/2026-11 series a", tables={"summary": res.summary(by="series
 - **record.yml**: the agglpy version, export time, versions of the main dependencies and the tables written;
   when and on which collection and sheet `analyze()` ran; per image the file, size, pixel size and its source,
   region, circles left outside it, the particle set and file (count, sha256) and the detection or correction
-  record it comes from, with its warnings; the rows with `include` false; the subset steps; the
-  `with_structure()` settings. The `info` sheet holds the same as `key | value` rows.
+  record it comes from, with its warnings; the rows with `include` false (`excluded`, with their `note`); the
+  `particle_set` given to `analyze()` (`chosen`, `null` = each image's set in use) and the included images it
+  omitted (`omitted`, with the `reason`); the subset steps; the `with_structure()` settings. The `info` sheet holds the same as `key | value` rows.
 - A file open in another program stops the export before anything is changed; a write that fails part-way
   removes the files it wrote.
 

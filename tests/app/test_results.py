@@ -125,7 +125,14 @@ def test_subset_by_images_and_agglomerates_chained(res: Results) -> None:
         },
     )
     assert t._origin.excluded == res._origin.excluded
+    assert t._origin.particle_set == res._origin.particle_set
     assert repr(t).endswith("; 2 subset steps)")
+    with pytest.raises(
+        ParamsError,
+        match="'D7-019' is not in these results: left out by an earlier "
+        "subset",
+    ):
+        t.subset(images="D7-019")
     # repeated names once, in the order of the results
     named = res.subset(images=["D7-019", "D7-017", "D7-017"])
     assert named.images.image.tolist() == ["D7-017", "D7-019"]
@@ -159,8 +166,7 @@ def test_subset_both_is_one_step_images_first(res: Results) -> None:
         (
             {"images": "D7-020"},
             ParamsError,
-            r"'D7-020' is not in these results \(include false, or left "
-            r"out by an earlier subset\)",
+            "'D7-020' is not in these results: excluded on the sheet",
         ),
         ({"images": []}, ParamsError, "no image left"),
         ({"images": pd.Series([True])}, TableError, "res.images' index"),
@@ -295,6 +301,8 @@ def test_export_writes_tables_units_and_record(
     assert d18["particles"]["state"] == "matching"
     assert d18["particle_set"] == "corrected"
     assert rec["excluded"] == [{"image": "D7-020", "note": "out of focus"}]
+    assert rec["particle_set"] == {"chosen": None, "omitted": []}
+    assert list(rec)[-3:] == ["excluded", "particle_set", "subset"]
     assert [s["label"] for s in rec["subset"]] == ["two"]
     with pytest.raises(OutputExistsError, match="already holds an export"):
         res.export(out)
