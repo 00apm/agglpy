@@ -13,6 +13,7 @@ from typing import Literal
 import pandas as pd
 
 from agglpy._export import _check_replaceable
+from agglpy.app._analyze import ParticleSetChoice
 from agglpy.app._analyze import run as run_analyze
 from agglpy.app._config import ImageParams, template
 from agglpy.app._config_file import CONFIG_NAME, ConfigFile
@@ -883,17 +884,26 @@ class Collection:
         reemit(caught, stacklevel=3)
         return table
 
-    def analyze(self, *, progress: bool = True) -> Results:
+    def analyze(
+        self,
+        *,
+        particle_set: ParticleSetChoice = None,
+        progress: bool = True,
+    ) -> Results:
         """Group and measure the particles of every included image.
 
-        Reads the sheet, ``agglpy.yml``, each image's particle set in
-        use (``corrected`` if there is one, else ``hct``) and the image
-        metadata (no pixels). Each image is converted from px with its
-        own pixel size. Writes nothing; run `analyze` again after a
-        change.
+        Reads the sheet, ``agglpy.yml``, each image's particle set
+        and the image metadata (no pixels). Each image is converted
+        from px with its own pixel size. Writes nothing; run `analyze`
+        again after a change.
 
         Parameters
         ----------
+        particle_set : {None, "hct", "corrected"}, default None
+            The particles each image uses. None: its set in use
+            (``corrected`` if there is one, else ``hct``). ``"hct"``:
+            the detection, also under a correction. ``"corrected"``:
+            the correction; included images without one are omitted.
         progress : bool, default True
             Show a progress bar over the images.
 
@@ -906,12 +916,14 @@ class Collection:
         Raises
         ------
         ParamsError
-            If ``agglpy.yml`` has problems.
+            If ``agglpy.yml`` has problems, or ``particle_set`` is
+            another value.
         NotReadyError
-            If no image is included, or an included image has no
-            pixel size, no particles, or a file that is missing or
-            does not read; nothing is computed, the message lists
-            every such image.
+            If no image is included (or, with ``"corrected"``, none
+            has a correction), or an included image has no pixel
+            size, none of the particles asked for, or a file that is
+            missing or does not read; nothing is computed, the message
+            lists every such image.
 
         Warns
         -----
@@ -920,6 +932,12 @@ class Collection:
             another image file, or a correction's source file changed
             since it was imported: the results don't reflect the
             current inputs.
+        OmittedImagesWarning
+            With ``"corrected"``, if included images have no
+            correction; they are left out before anything is computed.
+        DetectionChangedWarning
+            With ``"hct"``, if a corrected image's detection is not the
+            one its correction started from.
         ParticlesOutsideRegionWarning
             If circles lying entirely outside the region were left out
             (counted in ``particles_outside_region``).
@@ -939,11 +957,20 @@ class Collection:
         images with their messages. One log line per image. See
         *Results* (``docs/results.md``), section *Units and keys*.
         """
+        if particle_set not in (None, "hct", "corrected"):
+            raise ParamsError(
+                "particle_set must be None, 'hct' or 'corrected', got "
+                f"{particle_set!r}"
+            )
         sheet, config = self._read(check=True)
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             results, summaries = run_analyze(
-                self._folder, sheet, config, progress=progress
+                self._folder,
+                sheet,
+                config,
+                particle_set=particle_set,
+                progress=progress,
             )
         for cls, message in summaries:
             warnings.warn(message, cls, stacklevel=2)

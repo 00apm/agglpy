@@ -15,8 +15,11 @@ from agglpy.app._analyze import summary_text
 from agglpy.app._sheet import IMAGES_TABLE_COLUMNS, RESERVED_COLUMNS
 from agglpy.core import to_physical
 from agglpy.errors import (
+    DetectionChangedWarning,
     NotReadyError,
+    OmittedImagesWarning,
     OutdatedParticlesWarning,
+    ParamsError,
     ParticlesOutsideRegionWarning,
     PixelSizeWarning,
 )
@@ -399,3 +402,154 @@ def test_summary_text_lists_ten_then_more() -> None:
     assert lines[1:3] == ["  I0: m", "  I1: m"]
     assert lines[-1] == "  and 2 more"
     assert "  I9: m" in lines and "  I10: m" not in lines
+
+
+# ---------------------------------------------------------------------
+# Choosing the particle set
+# ---------------------------------------------------------------------
+
+
+def test_particle_set_hct_uses_the_detection_under_a_correction(
+    analysis_col: Collection,
+) -> None:
+    res = analysis_col.analyze(progress=False)
+    assert res._origin.particle_set is None and res._origin.omitted == ()
+    # D7-018's detection found nothing, so its correction counts as
+    # not started from a detection
+    with pytest.warns(DetectionChangedWarning, match=r"D7-018 \(no detec"):
+        hct = analysis_col.analyze(particle_set="hct", progress=False)
+    assert hct.images["particle_set"].tolist() == ["hct", "hct", "hct"]
+    assert (hct.particles["image"] == "D7-018").sum() == 0
+    d18 = hct._origin.images["D7-018"]
+    assert d18["particles"]["file"] == "particles_hct.csv"
+    assert d18["made_by"]["kind"] == "detection"
+    assert d18["correction_state"] == "up to date"
+    assert hct._origin.particle_set == "hct" and hct._origin.omitted == ()
+
+
+def test_particle_set_other_value_is_refused(
+    analysis_col: Collection,
+) -> None:
+    with pytest.raises(
+        ParamsError,
+        match=r"particle_set must be None, 'hct' or 'corrected', "
+        "got 'auto'",
+    ):
+        analysis_col.analyze(
+            particle_set="auto",  # type: ignore[arg-type]
+            progress=False,
+        )
+
+
+def test_particle_set_hct_checks_the_detection(
+    analysis_col: Collection,
+) -> None:
+    analysis_col.set_params(
+        image="D7-018", hct={"ranges": [{"d_min": 10, "d_max": 40}]}
+    )
+    with pytest.warns(UserWarning) as ws:
+        analysis_col.analyze(particle_set="hct", progress=False)
+    assert ws[0].category is OutdatedParticlesWarning
+    assert str(ws[0].message).startswith(
+        "1 image was analysed with outdated particles:\n"
+        "  D7-018: params changed since detect(); run col.detect()\n"
+    )
+    (work(analysis_col, "D7-018") / "particles_hct.csv").unlink()
+    with pytest.raises(NotReadyError) as info:
+        analysis_col.analyze(particle_set="hct", progress=False)
+    lines = str(info.value).splitlines()
+    assert lines[:2] == [
+        "1 of 3 images are not ready for analyze():",
+        "  D7-018: no detection",
+    ]
+    assert lines[2].startswith("Run detect(); set include to false")
+    # the default still uses the correction
+    analysis_col.analyze(progress=False)
+
+
+def _correct(col: Collection, name: str, particles: pd.DataFrame) -> None:
+    source = col.folder.parent / "fiji" / f"{name}.csv"
+    write_particles(particles, source)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        col.import_particles(name, source)
+
+
+def test_particle_set_hct_warns_when_the_detection_changed(
+    analysis_col: Collection,
+) -> None:
+    d17 = work(analysis_col, "D7-017") / "particles_hct.csv"
+    # D7-017: corrected from its current detection, so not named
+    _correct(analysis_col, "D7-017", read_particles(d17))
+    with pytest.warns(DetectionChangedWarning) as ws:
+        analysis_col.analyze(particle_set="hct", progress=False)
+    assert "D7-017" not in str(ws[-1].message)
+    # D7-017: detection replaced after the correction
+    write_particles(
+        pd.DataFrame({"id": [1], "x": [50.0], "y": [50.0], "r": [9.0]}),
+        d17,
+        overwrite=True,
+    )
+    # D7-019: a correction whose record is gone, so its base is unknown
+    _correct(
+        analysis_col,
+        "D7-019",
+        pd.DataFrame({"id": [1], "x": [80.0], "y": [80.0], "r": [9.0]}),
+    )
+    (work(analysis_col, "D7-019") / "particles_corrected_record.yml").unlink()
+    # only the "hct" choice compares the detection with the correction
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DetectionChangedWarning)
+        analysis_col.analyze(progress=False)
+    with pytest.warns(DetectionChangedWarning) as ws:
+        res = analysis_col.analyze(particle_set="hct", progress=False)
+    (w,) = [w for w in ws if w.category is DetectionChangedWarning]
+    assert os.path.normcase(w.filename) == os.path.normcase(__file__)
+    assert str(w.message) == (
+        "particle_set='hct': 3 corrected images: particles_hct.csv is not "
+        "the detection their correction started from: D7-017 (older "
+        "detection), D7-018 (no detection), D7-019 (base unknown). "
+        "Comparing hct with corrected on them is not before vs after the "
+        "correction."
+    )
+    assert res.images["particle_set"].tolist() == ["hct", "hct", "hct"]
+
+
+def test_particle_set_corrected_omits_images_without_a_correction(
+    analysis_col: Collection,
+) -> None:
+    # omitted before the readiness check: a broken image doesn't stop it
+    image_file(analysis_col, "D7-017").unlink()
+    with pytest.warns(OmittedImagesWarning) as ws:
+        res = analysis_col.analyze(particle_set="corrected", progress=False)
+    (w,) = [w for w in ws if w.category is OmittedImagesWarning]
+    assert os.path.normcase(w.filename) == os.path.normcase(__file__)
+    assert str(w.message) == (
+        "particle_set='corrected': 2 included images omitted, no correction "
+        "available: D7-017, D7-019"
+    )
+    assert res.images["image"].tolist() == ["D7-018"]
+    assert set(res.particles["image"]) == {"D7-018"}
+    assert res._origin.particle_set == "corrected"
+    assert res._origin.omitted == (
+        {"image": "D7-017", "reason": "no correction available"},
+        {"image": "D7-019", "reason": "no correction available"},
+    )
+    with pytest.raises(
+        ParamsError,
+        match=r"'D7-017' is not in these results: omitted by "
+        r"particle_set='corrected' \(no correction available\)",
+    ):
+        res.subset(images="D7-017")
+
+
+def test_particle_set_corrected_without_any_correction(
+    analysis_col: Collection,
+) -> None:
+    (work(analysis_col, "D7-018") / "particles_corrected.csv").unlink()
+    with pytest.raises(
+        NotReadyError,
+        match=r"no image to analyse: no included image has a correction "
+        r"\(particle_set='corrected'\)",
+    ):
+        analysis_col.analyze(particle_set="corrected", progress=False)

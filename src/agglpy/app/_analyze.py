@@ -3,7 +3,7 @@
 import dataclasses
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pandas as pd
 from tqdm.auto import tqdm
@@ -24,10 +24,19 @@ from agglpy.app._sheet import Entry, Sheet, typed_user_columns
 from agglpy.app._status import ImageFacts, image_facts
 from agglpy.app._work import CORRECTED_CSV, HCT_CSV
 from agglpy.core._properties import to_physical
-from agglpy.errors import NotReadyError, OutdatedParticlesWarning
+from agglpy.errors import (
+    DetectionChangedWarning,
+    NotReadyError,
+    OmittedImagesWarning,
+    OutdatedParticlesWarning,
+    _listed,
+)
 from agglpy.logger import logger
 
-__all__ = ["run", "summary_text"]
+__all__ = ["ParticleSetChoice", "run", "summary_text"]
+
+# None = each image's set in use: the correction if there is one
+ParticleSetChoice = Literal["hct", "corrected"] | None
 
 # Images named in a summary warning; the export record has them all.
 _LISTED = 10
@@ -45,20 +54,26 @@ _DTYPES: dict[str, Any] = {
 
 
 def run(
-    folder: Path, sheet: Sheet, config: ConfigFile, *, progress: bool
+    folder: Path,
+    sheet: Sheet,
+    config: ConfigFile,
+    *,
+    particle_set: ParticleSetChoice,
+    progress: bool,
 ) -> tuple[Results, list[tuple[type[Warning], str]]]:
     """Analyse every included image of ``sheet``, in sheet order.
 
-    Every image is checked before any is analysed. Each image's
-    warnings are caught; returns the results and the summary warnings
-    (outdated particles first, then one per class) for the caller to
-    emit at the user's line.
+    ``particle_set="corrected"`` omits the images without a correction
+    first. Every image left is checked before any is analysed. Each
+    image's warnings are caught; returns the results and the summary
+    warnings (outdated particles first, then the particle set's, then
+    one per class) for the caller to emit at the user's line.
 
     Raises
     ------
     NotReadyError
-        If no image is included or an included image is not ready;
-        the message lists them all.
+        If no image is included or left, or an included image is not
+        ready; the message lists them all.
     """
     included = [e for e in sheet.entries if e.include]
     if not sheet.entries:
@@ -70,7 +85,31 @@ def run(
         )
     params = {e.image: config.params(e.image) for e in included}
     facts = [image_facts(folder, sheet, e, params[e.image]) for e in included]
-    _check_ready(sheet, facts)
+    omitted: list[dict[str, str]] = []
+    changed: list[tuple[str, str]] = []
+    if particle_set == "corrected":
+        omitted = [
+            {"image": f.entry.image, "reason": "no correction available"}
+            for f in facts
+            if f.corrected is None
+        ]
+        facts = [f for f in facts if f.corrected is not None]
+        if not facts:
+            raise NotReadyError(
+                "no image to analyse: no included image has a correction "
+                "(particle_set='corrected')"
+            )
+    elif particle_set == "hct":
+        changed = [
+            (f.entry.image, f.correction_base or "base unknown")
+            for f in facts
+            if f.corrected is not None
+            and f.correction_base != "current detection"
+        ]
+        # the correction hidden: every check and value below then
+        # follows the detection, as for an image without a correction
+        facts = [dataclasses.replace(f, corrected=None) for f in facts]
+    _check_ready(sheet, facts, particle_set)
 
     rows: list[dict[str, object]] = []
     particles: list[pd.DataFrame] = []
@@ -136,7 +175,7 @@ def run(
         bar.close()
     logger.info("analysed %d images", len(facts))
 
-    images = _images_table(sheet, included, rows)
+    images = _images_table(sheet, [f.entry for f in facts], rows)
     origin = Origin(
         analyzed=now(),
         collection=folder,
@@ -148,6 +187,8 @@ def run(
             for e in sheet.entries
             if not e.include
         ),
+        particle_set=particle_set,
+        omitted=tuple(omitted),
         steps=(),
         names=sheet.names,
     )
@@ -161,12 +202,15 @@ def run(
         ),
         origin,
     )
-    summaries = [(cls, summary_text(found)) for cls, found in seen.items()]
+    first: list[tuple[type[Warning], str]] = []
     if outdated:
-        summaries.insert(
-            0, (OutdatedParticlesWarning, _outdated_text(outdated))
-        )
-    return results, summaries
+        first.append((OutdatedParticlesWarning, _outdated_text(outdated)))
+    if omitted:
+        first.append((OmittedImagesWarning, _omitted_text(omitted)))
+    if changed:
+        first.append((DetectionChangedWarning, _changed_text(changed)))
+    summaries = [(cls, summary_text(found)) for cls, found in seen.items()]
+    return results, [*first, *summaries]
 
 
 def summary_text(messages: list[tuple[str, str]]) -> str:
@@ -226,7 +270,30 @@ def _outdated_text(outdated: list[tuple[str, str]]) -> str:
     )
 
 
-def _check_ready(sheet: Sheet, facts: list[ImageFacts]) -> None:
+def _omitted_text(omitted: list[dict[str, str]]) -> str:
+    count = len(omitted)
+    noun = "image" if count == 1 else "images"
+    return (
+        f"particle_set='corrected': {count} included {noun} omitted, no "
+        "correction available: " + _listed(o["image"] for o in omitted)
+    )
+
+
+def _changed_text(changed: list[tuple[str, str]]) -> str:
+    count = len(changed)
+    noun = "image" if count == 1 else "images"
+    return (
+        f"particle_set='hct': {count} corrected {noun}: particles_hct.csv "
+        "is not the detection their correction started from: "
+        + _listed(f"{name} ({label})" for name, label in changed)
+        + ". Comparing hct with corrected on them is not before vs after "
+        "the correction."
+    )
+
+
+def _check_ready(
+    sheet: Sheet, facts: list[ImageFacts], particle_set: ParticleSetChoice
+) -> None:
     """Raise one ``NotReadyError`` naming every image not ready."""
     lines: list[str] = []
     fixes: dict[str, None] = {}
@@ -237,7 +304,10 @@ def _check_ready(sheet: Sheet, facts: list[ImageFacts]) -> None:
             problems.append("no pixel size")
             fixes[f"fill pixel_size_nm in {where}"] = None
         used = f.used
-        if used is None:
+        if used is None and particle_set == "hct":
+            problems.append("no detection")
+            fixes["run detect()"] = None
+        elif used is None:
             problems.append("no particles")
             fixes["run detect() or import_particles()"] = None
         if f.image_file_state != "ok":
@@ -307,7 +377,7 @@ def _one(
 
 
 def _images_table(
-    sheet: Sheet, included: list[Entry], rows: list[dict[str, object]]
+    sheet: Sheet, analysed: list[Entry], rows: list[dict[str, object]]
 ) -> pd.DataFrame:
     """Return the images table.
 
@@ -315,12 +385,12 @@ def _images_table(
     """
     table = pd.DataFrame(rows, columns=list(_DTYPES)).astype(_DTYPES)
     # typed over the analysed rows only: an empty cell on an excluded
-    # row doesn't turn an int column into float
+    # or omitted row doesn't turn an int column into float
     user = typed_user_columns(
-        dataclasses.replace(sheet, entries=tuple(included))
+        dataclasses.replace(sheet, entries=tuple(analysed))
     ).drop(columns="image")
     table = pd.concat([table, user], axis=1)
-    table["note"] = pd.Series([e.note for e in included], dtype=object)
+    table["note"] = pd.Series([e.note for e in analysed], dtype=object)
     return table
 
 

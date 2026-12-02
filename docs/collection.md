@@ -152,6 +152,20 @@ Each image has up to two particle sets in its work folder, each a CSV with a rec
 correction. `analyze()` warns with `OutdatedParticlesWarning` about the set in use only: a detection made with
 other params or another image file, or a correction whose source file changed since the import.
 
+**Choosing the set for one run.** `col.analyze(particle_set=...)` takes the set in use by default (`None`).
+`"hct"` takes every image's detection, also under a correction, e.g. to compare detection and correction:
+`DetectionChangedWarning` names the corrected images whose `particles_hct.csv` is not the detection their
+correction started from (their `correction_base` is not `current detection`, see below). `"corrected"` takes the
+corrections and *omits* the included images without one, before anything is computed (`OmittedImagesWarning`).
+Omitting is not excluding: `include` stays as it is, and the export record lists these images apart from the
+excluded ones.
+
+```python
+hct = col.analyze(particle_set="hct")
+corrected = col.analyze(particle_set="corrected")
+hct = hct.subset(images=list(corrected.images.image))  # the same images
+```
+
 **Records** are what agglpy compares the CSV and the image with. Do not edit them. A CSV whose hash no longer
 matches its record is *edited outside agglpy*: agglpy keeps it and does not overwrite it without `force=True`. Read a
 record with `col[name].detection` / `col[name].correction` (plain dicts); `col[name].detection_params` gives the

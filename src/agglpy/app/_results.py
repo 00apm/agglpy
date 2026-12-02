@@ -81,6 +81,11 @@ class Origin:
     excluded : tuple of mapping
         The sheet rows with ``include`` false: ``image`` and
         ``note``.
+    particle_set : {None, "hct", "corrected"}
+        The particle set ``analyze()`` was given.
+    omitted : tuple of mapping
+        The included images it left out for lack of that set:
+        ``image`` and ``reason``.
     steps : tuple of mapping
         The subset steps taken, in order.
     names : tuple of str
@@ -95,6 +100,8 @@ class Origin:
     images: Mapping[str, Mapping[str, object]]
     files: Mapping[str, Path]
     excluded: tuple[Mapping[str, str], ...]
+    particle_set: str | None
+    omitted: tuple[Mapping[str, str], ...]
     steps: tuple[Mapping[str, object], ...]
     names: tuple[str, ...]
     structure: Mapping[str, object] | None = None
@@ -542,6 +549,10 @@ class Results:
             },
             "images": dict(origin.images),
             "excluded": list(origin.excluded),
+            "particle_set": {
+                "chosen": origin.particle_set,
+                "omitted": list(origin.omitted),
+            },
             "subset": list(origin.steps),
         }
         if origin.structure is not None:
@@ -923,11 +934,23 @@ class Results:
                 continue
             if name in self._origin.names:
                 raise ParamsError(
-                    f"{name!r} is not in these results (include false, or "
-                    "left out by an earlier subset)"
+                    f"{name!r} is not in these results: {self._why_not(name)}"
                 )
             raise ParamsError(f"no image {name!r} in the collection")
         return self.images.image.isin(names)
+
+    def _why_not(self, name: str) -> str:
+        """Say why a sheet image is not in these results."""
+        origin = self._origin
+        if any(e["image"] == name for e in origin.excluded):
+            return "excluded on the sheet"
+        for e in origin.omitted:
+            if e["image"] == name:
+                return (
+                    f"omitted by particle_set={origin.particle_set!r} "
+                    f"({e['reason']})"
+                )
+        return "left out by an earlier subset"
 
     def _check_structure(
         self, metrics: str | Iterable[str] | None

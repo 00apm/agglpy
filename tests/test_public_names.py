@@ -128,7 +128,7 @@ def test_errors_lists_every_class() -> None:
     }
     assert set(errors.__all__) == defined
     assert "AgglpyError" in defined
-    assert len(defined) == 24
+    assert len(defined) == 26
 
 
 def test_left_out_names_still_import() -> None:

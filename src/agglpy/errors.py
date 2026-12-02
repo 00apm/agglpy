@@ -11,6 +11,7 @@ from collections.abc import Iterable
 __all__ = [
     "AgglpyError",
     "CorrectionMismatchWarning",
+    "DetectionChangedWarning",
     "DuplicateParticlesWarning",
     "FileFormatError",
     "ImageError",
@@ -21,6 +22,7 @@ __all__ = [
     "NoParticlesWarning",
     "NonCircularParticlesWarning",
     "NotReadyError",
+    "OmittedImagesWarning",
     "OutdatedParticlesWarning",
     "OutputExistsError",
     "OutputLockedError",
@@ -204,6 +206,22 @@ class CorrectionMismatchWarning(UserWarning):
 
     It keeps fewer than half of the detected circles, or has circles
     lying entirely outside the image.
+    """
+
+
+class DetectionChangedWarning(UserWarning):
+    """A detection is not the one its image's correction started from.
+
+    Raised by ``analyze(particle_set="hct")``: comparing hct with
+    corrected on such an image is not before vs after the correction.
+    """
+
+
+class OmittedImagesWarning(UserWarning):
+    """Included images are omitted: they lack the chosen particle set.
+
+    Raised by ``analyze(particle_set="corrected")`` for the images
+    without a correction.
     """
 
 
