@@ -34,18 +34,8 @@ dependencies:
   # notebook kernel (Jupyter Lab itself lives in a separate env)
   - ipykernel
   - ipywidgets<9
-  - plotly>=6.1.1,<7
-  # kaleido 1.x needs plotly>=6.1.1 and no longer bundles Chromium - run
-  # `plotly_get_chrome` once in this env after install (fetches a private,
-  # headless Chromium for kaleido only; does not change the system default
-  # browser). conda-forge package is "python-kaleido"; on PyPI it's "kaleido".
-  - python-kaleido>=1,<2
-  # required for fig.show() in JupyterLab; not reliably pulled in transitively
-  - nbformat
-  # plotly's JupyterLab renderer is anywidget-based. The JupyterLab server's
-  # own env also needs jupyterlab_widgets + anywidget installed (the widget
-  # frontend JS is scanned from the env hosting the server, not this kernel
-  # env), otherwise fig.show() builds the figure but renders nothing.
+  # measures the cell's width, so a zoomable figure fits the notebook; the
+  # JupyterLab server's env needs anywidget too
   - anywidget<1
   # %matplotlib widget (zoomable figures). The JupyterLab server's env needs
   # the same ipympl version, else the canvas shows an error.
