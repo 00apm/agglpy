@@ -43,7 +43,8 @@ COUNTS = [
 
 
 PARTICLE_DTYPES = {
-    "segment_type": object,
+    # pandas' default string type: object on pandas 2, str on pandas 3
+    "segment_type": pd.Series(["core"]).dtype,
     "segment_id": np.int64,
     "branch_depth": np.int64,
     "branch_length": np.float64,

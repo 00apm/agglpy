@@ -192,7 +192,7 @@ def test_added_column_and_select_can_be_drawn(res: Results) -> None:
     d = res.draw(color_by="dense", select=single)
     assert _legend(d["D7-018"]) == ["False", "True"]
     # changing the table afterwards does not change the drawings
-    res.agglomerates.drop(columns="dense", inplace=True)
+    del res.agglomerates["dense"]
     assert isinstance(d["D7-018"], Figure)
 
 
