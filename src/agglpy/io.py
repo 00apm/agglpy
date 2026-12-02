@@ -314,6 +314,15 @@ def _check_square(x: float, y: float | None, path: Path) -> None:
 # Particle files
 # ---------------------------------------------------------------------
 
+# Floats read back exactly as written: pandas 2's default parser can
+# miss the last digit; pandas 3's default is exact and deprecates the
+# option.
+_EXACT_FLOATS: dict[str, Any] = (
+    {"float_precision": "round_trip"}
+    if int(pd.__version__.split(".")[0]) < 3
+    else {}
+)
+
 # Header columns that recognise each format (all present,
 # case-sensitive).
 _FORMATS: dict[str, tuple[str, ...]] = {
@@ -404,9 +413,7 @@ def read_particles(path: PathLike, *, format: str = "auto") -> pd.DataFrame:
             f"got {format!r}"
         )
     try:
-        raw = pd.read_csv(
-            path, encoding="utf-8-sig", float_precision="round_trip"
-        )
+        raw = pd.read_csv(path, encoding="utf-8-sig", **_EXACT_FLOATS)
     except (pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
         raise FileFormatError(f"{path}: not a CSV table: {exc}") from exc
     except UnicodeDecodeError as exc:
