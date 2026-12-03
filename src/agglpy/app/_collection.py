@@ -745,7 +745,7 @@ class Collection:
         An image that fails is left as it was; the other images go on.
         Warnings of each image go into its record and the ``warnings``
         column; after the batch, each warning class is raised once,
-        naming the images. See :doc:`/user-guide/how-to/correcting`.
+        naming the images. See :doc:`/user-guide/how-to/detecting`.
         """
         sheet, config = self._read(check=True)
         if images is None:
