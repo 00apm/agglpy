@@ -1,0 +1,72 @@
+"""Sphinx configuration of the agglpy docs.
+
+Build: ``python -m sphinx -W --keep-going -b html docs docs/_build/html``
+(needs ``pip install -e ".[docs]"``).
+"""
+
+from importlib.metadata import version as _version
+
+project = "agglpy"
+author = "Artur Marchewicz"
+copyright = "2026, Artur Marchewicz"
+release = _version("agglpy")
+version = ".".join(release.split(".")[:2])
+
+extensions = [
+    "myst_nb",  # Markdown pages; runs the code on the pages
+    "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
+    "numpydoc",
+    "sphinx.ext.intersphinx",
+    "sphinx_design",  # cards and grids
+    "sphinx_copybutton",
+]
+
+# Every build runs the code of every page: the pages store no output, so
+# what they show always comes from the installed agglpy.
+nb_execution_mode = "auto"
+nb_execution_timeout = 300
+nb_execution_raise_on_error = True
+nb_merge_streams = True
+myst_enable_extensions = ["colon_fence", "deflist", "dollarmath"]
+
+intersphinx_mapping = {
+    "python": ("https://docs.python.org/3", None),
+    "numpy": ("https://numpy.org/doc/stable/", None),
+    "pandas": ("https://pandas.pydata.org/docs/", None),
+    "matplotlib": ("https://matplotlib.org/stable/", None),
+}
+
+# Helper scripts in docs/ are named make_*.py, so they never become pages.
+exclude_patterns = [
+    "_build",
+    "**/__pycache__",
+    "conf.py",
+    "**/make_*.py",
+    # the pages before the 0.5 docs, removed in the next commit
+    "getting-started.md",
+    "collection.md",
+    "results.md",
+    "methodology.md",
+    "agglomerate-structure.md",
+    "contributing",
+]
+
+html_theme = "pydata_sphinx_theme"
+html_title = "agglpy"
+html_favicon = "logo/agglpy-mark-light.svg"
+html_theme_options = {
+    "logo": {
+        "image_light": "logo/agglpy-logo-light.svg",
+        "image_dark": "logo/agglpy-logo-dark.svg",
+    },
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": "https://github.com/00apm/agglpy",
+            "icon": "fa-brands fa-github",
+        },
+    ],
+    "navbar_align": "left",
+    "show_toc_level": 2,
+}

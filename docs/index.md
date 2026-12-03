@@ -1,22 +1,49 @@
-# agglpy documentation
+---
+html_theme.sidebar_secondary.remove: true
+---
 
-agglpy detects spherical primary particles on microscope (SEM/TEM) images with the Hough Circle Transform, groups
-touching particles into agglomerates and measures both: sizes, shapes, contacts, structure and population metrics.
-These pages describe agglpy 0.5 (development version); the parameters of every function are in its docstring
-(`help(col.detect)`).
+# agglpy
 
-- [Getting started](getting-started.md) — install, then one walk-through from images to exported results.
-- [Collection](collection.md) — the folder agglpy works in: the image sheet, `agglpy.yml`, particle sets, status
-  labels, correcting in Fiji, which calls write files.
-- [Results](results.md) — what `col.analyze()` returns: the tables, their columns and units, metrics, size
-  distributions, subsets, drawings, export.
-- [Methodology](methodology.md) — the method: preprocessing, detection, manual correction, connectivity, hidden
-  particles, sizes and population metrics.
-- [Structure of agglomerates](agglomerate-structure.md) — cores, links, loops, dangling ends, branches and the
-  longest chain of each agglomerate (`res.with_structure()`).
+**Primary particles and their agglomerates on microscope images.**
 
-Recipes (tested scripts in [`examples/`](../examples)): agglomerate types, distribution plots, structure averages.
+```
+pip install agglpy
+```
 
-For contributors:
+::::{grid} 1 2 2 4
+:gutter: 3
 
-- [Docstring standard](contributing/docstrings.md) — numpydoc and the rules agglpy adds.
+:::{grid-item-card} Getting started
+:link: getting-started/index
+:link-type: doc
+What agglpy is, installation, a first run.
+:::
+
+:::{grid-item-card} User guide
+:link: user-guide/index
+:link-type: doc
+How-to guides, explanations, glossary.
+:::
+
+:::{grid-item-card} Reference
+:link: reference/index
+:link-type: doc
+Every public class and function.
+:::
+
+:::{grid-item-card} Contributor's guide
+:link: dev/index
+:link-type: doc
+Development setup, checks, docstrings.
+:::
+::::
+
+```{toctree}
+:hidden:
+
+getting-started/index
+user-guide/index
+reference/index
+dev/index
+release-notes
+```
