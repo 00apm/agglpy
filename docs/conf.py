@@ -5,7 +5,6 @@ Build (needs ``pip install -e ".[docs]"``)::
     python -m sphinx -W --keep-going -b html docs docs/_build/html
 """
 
-import filecmp
 import os
 import shutil
 import tempfile
@@ -95,7 +94,7 @@ def _copy_recipes(examples: Path, target: Path) -> None:
     """
     for script in sorted(examples.glob("*.py")):
         copy = target / script.name
-        if not copy.is_file() or not filecmp.cmp(script, copy, shallow=False):
+        if not copy.is_file() or copy.read_bytes() != script.read_bytes():
             shutil.copyfile(script, copy)
 
 
