@@ -16,7 +16,8 @@ def _sources() -> list[Path]:
 
 
 def test_source_names_no_docs_file() -> None:
-    # the docstring standard too: its examples are copied into docstrings
+    # the docstring standard too: its examples are copied into
+    # docstrings
     standard = DOCS_DIR / "dev" / "docstrings.md"
     hits = [
         f"{path.name}:{number}"
