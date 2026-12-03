@@ -1,7 +1,8 @@
 """Sphinx configuration of the agglpy docs.
 
-Build: ``python -m sphinx -W --keep-going -b html docs docs/_build/html``
-(needs ``pip install -e ".[docs]"``).
+Build (needs ``pip install -e ".[docs]"``)::
+
+    python -m sphinx -W --keep-going -b html docs docs/_build/html
 """
 
 import filecmp
@@ -56,7 +57,7 @@ intersphinx_mapping = {
     "matplotlib": ("https://matplotlib.org/stable/", None),
 }
 
-# Helper scripts in docs/ are named make_*.py, so they never become pages.
+# Helper scripts in docs/ are named make_*.py: they never become pages.
 exclude_patterns = [
     "_build",
     "**/__pycache__",
@@ -103,12 +104,16 @@ def _inline_figures() -> None:
 
     A figure made without pyplot (``Figure()``) shows as a picture only
     after ``%matplotlib inline``, as in a Jupyter session; the kernels
-    read this setting from their IPython folder.
+    read this setting from their IPython folder. No tight bounding box:
+    an agglpy figure keeps its size in px, as in a notebook.
     """
     ipython_dir = Path(tempfile.gettempdir()) / "agglpy-docs-ipython"
     config = ipython_dir / "profile_default" / "ipython_kernel_config.py"
     config.parent.mkdir(parents=True, exist_ok=True)
-    config.write_text('c.InteractiveShellApp.matplotlib = "inline"\n')
+    config.write_text(
+        'c.InteractiveShellApp.matplotlib = "inline"\n'
+        'c.InlineBackend.print_figure_kwargs = {"bbox_inches": None}\n'
+    )
     os.environ["IPYTHONDIR"] = str(ipython_dir)
 
 

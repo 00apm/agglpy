@@ -2,6 +2,7 @@
 
 import os
 import runpy
+import types
 from pathlib import Path
 
 import pytest
@@ -33,3 +34,23 @@ def test_recipe_copy_rewritten_only_when_changed(
     (examples / "a.py").write_text("# %%\nx = 2\n")
     conf["_copy_recipes"](examples, target)
     assert copy.read_text() == "# %%\nx = 2\n"
+
+
+class _KernelConfig:
+    """Stands in for IPython's ``c``: ``c.Section.option = value``."""
+
+    def __getattr__(self, name: str) -> types.SimpleNamespace:
+        section = types.SimpleNamespace()
+        setattr(self, name, section)
+        return section
+
+
+def test_page_kernels_show_figures_at_their_size(conf: dict) -> None:
+    ipython_dir = Path(os.environ["IPYTHONDIR"])
+    config = ipython_dir / "profile_default" / "ipython_kernel_config.py"
+    c = _KernelConfig()
+    exec(config.read_text(), {"c": c})
+    assert c.InteractiveShellApp.matplotlib == "inline"
+    # the inline printer's default tight box would crop or pad an agglpy
+    # figure, so a page would not show it at its size in px
+    assert c.InlineBackend.print_figure_kwargs == {"bbox_inches": None}
