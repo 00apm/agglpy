@@ -86,8 +86,9 @@ the module are written in full.
 the method and caveats shared by several functions live in a docs page; never the same explanation in two places.
 
 **Docs pages**: a docstring stands alone for the call (what to pass, what comes back, what can fail). A page is
-named only in Notes, only where an explanation lives there, by title, path and section: "See *Results*
-(``docs/results.md``), section *Metrics*." The path stays valid when the pages become a docs site.
+linked only in Notes, only where an explanation lives there: ``See :doc:`/user-guide/glossary`.`` (the page's path
+in `docs/` without `.md`; the site shows the page title as the link; `tests/test_doc_links.py` checks the page
+exists).
 
 **References**: published sources a docstring relies on, as `.. [1] Author, Title, Journal (year).`
 
@@ -113,8 +114,6 @@ SEGMENT_TYPES = ("core", "small core", "link", "loop", "dangling end", "no core"
 
 - Single backticks for parameter names and agglpy objects (`particles`, `find_agglomerates`); double backticks for
   literal code, values, column and file names (``agglomerate_id``, ``"auto"``, ``agglpy.yml``).
-- A docs page is linked with `` :doc:`/user-guide/how-to/results` `` (its path in `docs/` without `.md`);
-  `tests/test_doc_links.py` checks the page exists.
 - Plain text formulas: ``N_aggl / N_primary``. ASCII, plus `² ³ · → √ ± ° ≤ ≥ ≠ ∞` and Greek letters.
 - Written for collaborators: state the reason itself, no internal planning ids or private notes.
 
@@ -150,7 +149,6 @@ def with_structure(self, *, min_core_members: int = 7) -> "Results":
     Notes
     -----
     `subset` keeps whole agglomerates, so the columns stay valid
-    after it. See *Structure of agglomerates*
-    (``docs/agglomerate-structure.md``).
+    after it. See :doc:`/user-guide/explanation/agglomerate-structure`.
     """
 ```

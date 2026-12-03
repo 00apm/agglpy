@@ -16,9 +16,11 @@ def _sources() -> list[Path]:
 
 
 def test_source_names_no_docs_file() -> None:
+    # the docstring standard too: its examples are copied into docstrings
+    standard = DOCS_DIR / "dev" / "docstrings.md"
     hits = [
-        f"{path.relative_to(SRC_DIR)}:{number}"
-        for path in _sources()
+        f"{path.name}:{number}"
+        for path in [*_sources(), standard]
         for number, line in enumerate(
             path.read_text(encoding="utf-8").splitlines(), 1
         )
