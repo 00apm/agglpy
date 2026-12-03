@@ -4,7 +4,11 @@ Build: ``python -m sphinx -W --keep-going -b html docs docs/_build/html``
 (needs ``pip install -e ".[docs]"``).
 """
 
+import os
+import shutil
+import tempfile
 from importlib.metadata import version as _version
+from pathlib import Path
 
 project = "agglpy"
 author = "Artur Marchewicz"
@@ -29,6 +33,8 @@ nb_execution_timeout = 300
 nb_execution_raise_on_error = True
 nb_merge_streams = True
 myst_enable_extensions = ["colon_fence", "deflist", "dollarmath"]
+# The recipes in examples/ are percent-format scripts (# %% cells).
+nb_custom_formats = {".py": ["jupytext.reads", {"fmt": "py:percent"}]}
 
 # API reference: _templates/autosummary/ makes one page per module and
 # per public name, read from each module's __all__.
@@ -82,3 +88,33 @@ html_theme_options = {
     "navbar_align": "left",
     "show_toc_level": 2,
 }
+
+
+def _copy_recipes() -> None:
+    """Copy the recipes from examples/ next to their docs page.
+
+    examples/ stays the one source: the tests import the recipes from
+    there; the copies are git-ignored.
+    """
+    docs = Path(__file__).parent
+    target = docs / "user-guide" / "how-to" / "recipes"
+    for script in sorted((docs.parent / "examples").glob("*.py")):
+        shutil.copyfile(script, target / script.name)
+
+
+def _inline_figures() -> None:
+    """Start the page kernels with matplotlib's inline figures on.
+
+    A figure made without pyplot (``Figure()``) shows as a picture only
+    after ``%matplotlib inline``, as in a Jupyter session; the kernels
+    read this setting from their IPython folder.
+    """
+    ipython_dir = Path(tempfile.gettempdir()) / "agglpy-docs-ipython"
+    config = ipython_dir / "profile_default" / "ipython_kernel_config.py"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text('c.InteractiveShellApp.matplotlib = "inline"\n')
+    os.environ["IPYTHONDIR"] = str(ipython_dir)
+
+
+_copy_recipes()
+_inline_figures()

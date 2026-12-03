@@ -9,6 +9,7 @@ how-to/detecting
 how-to/correcting
 how-to/results
 how-to/drawings
+how-to/recipes/index
 ```
 
 ```{toctree}
