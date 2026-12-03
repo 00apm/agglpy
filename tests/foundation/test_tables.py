@@ -109,7 +109,8 @@ def test_old_source_column_is_an_ordinary_extra_column() -> None:
     # included.
     out = validate_particles(_table(source=["hct", None]))
     assert list(out.columns) == [*PARTICLE_COLUMNS, "source"]
-    assert out["source"].tolist() == ["hct", None]
+    assert out["source"][0] == "hct"
+    assert pd.isna(out["source"][1])  # None on pandas 2, NaN on pandas 3
 
 
 def test_input_is_not_modified_and_index_is_fresh() -> None:

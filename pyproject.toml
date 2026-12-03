@@ -10,11 +10,11 @@ dependencies = [
     # NumPy 1.x and 2.x both work (full test suite, golden tests included).
     # The compiled packages below have floors at their first releases built
     # for NumPy 2; older wheels break when NumPy 2 is installed.
-    # pandas stays below 3.0: copy-on-write became mandatory and
-    # DataFrame.append was dropped - that needs its own migration.
+    # pandas 2 and 3, OpenCV 4 and 5 work the same (CI tests the floors
+    # and the newest releases).
     "numpy >= 1.24.4, < 3",
-    "pandas >= 2.2.2, < 3",
-    "opencv-python >= 4.10.0.84, < 5",
+    "pandas >= 2.2.2, < 4",
+    "opencv-python >= 4.10.0.84, < 6",
     "scipy >= 1.13, < 2",
     "scikit-image >= 0.24, < 1",
     "tifffile >= 2022.8.12",
@@ -30,30 +30,16 @@ dependencies = [
 notebook = [
     "ipykernel >= 6.29.5",
     "ipywidgets >= 8.1.5, < 9",
-    "plotly >= 6.1.1, < 7",
-    # PyPI project is "kaleido", not "python-kaleido" (that's only the
-    # conda-forge feedstock name) - the old pin was never pip-installable.
-    # kaleido 1.x needs plotly>=6.1.1 and no longer bundles Chromium - run
-    # `plotly_get_chrome` (or `python -c "import plotly.io as pio; pio.get_chrome()"`)
-    # once in this env after install. That fetches a private, headless
-    # Chromium for kaleido's own use; it does not touch the system default
-    # browser (Firefox stays default).
-    "kaleido >= 1.0, < 2",
-    # not pulled in reliably by ipykernel/ipywidgets alone; without it
-    # `fig.show()` in JupyterLab raises ValueError.
-    "nbformat >= 5.9",
-    # plotly's JupyterLab renderer is anywidget-based; without it fig.show()
-    # produces the figure but nothing renders. Also needs jupyterlab_widgets
-    # + anywidget installed in whatever env actually hosts the JupyterLab
-    # server, if that's not this env - see conda_env_dev.yaml.
+    # measures the cell's width, so a zoomable figure fits the notebook;
+    # a JupyterLab server in another env needs anywidget there too
     "anywidget >= 0.9, < 1",
     # %matplotlib widget: agglpy's figures on a canvas that zooms. The
     # JupyterLab server's env needs the same ipympl version (its
     # frontend), else the canvas shows an error instead of the figure.
-    "ipympl >= 0.9.8, < 0.10",
+    "ipympl >= 0.9.8, < 0.11",
 ]
 test = [
-    "pytest >= 8.3.3, < 9",
+    "pytest >= 8.3.3, < 10",
     "pytest-regressions >= 2.5, < 3",
     # tests check with PyYAML that other tools read and write agglpy's
     # YAML
@@ -61,7 +47,7 @@ test = [
 ]
 typing = [
     "mypy >= 1.11.2, < 2",
-    "pandas-stubs >= 2.1.1.230928, < 3",
+    "pandas-stubs >= 2.1.1.230928, < 4",
     "types-openpyxl >= 3.1.5",
     "types-tqdm >= 4.66.0.20240417",
 ]

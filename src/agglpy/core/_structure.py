@@ -158,6 +158,9 @@ def structure_properties(
     p = particles.copy()
     for column in PARTICLE_COLUMNS:
         p[column] = columns[column]
+    # pandas' default string type, also for an empty table (pandas 3
+    # infers str only from values)
+    p["segment_type"] = p["segment_type"].astype(str)
     a = agglomerates.copy()
     for column in AGGLOMERATE_COLUMNS:
         a[column] = found[column][rows]

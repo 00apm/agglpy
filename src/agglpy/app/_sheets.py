@@ -87,9 +87,9 @@ def image_rows(res: "Results", names: Iterable[str]) -> dict[str, ImageRows]:
     none = np.array([], dtype=np.intp)
     out = {}
     for name in dict.fromkeys(names):
-        row = images.loc[name]
-        width, height = int(row.width), int(row.height)
-        size = float(row.pixel_size)
+        width = int(images["width"].loc[name])
+        height = int(images["height"].loc[name])
+        size = float(images["pixel_size"].loc[name])
         mine = res.particles.iloc[at["particles"].get(name, none)]
         particles = mine[["x", "y", "r"]] / size
         particles["id"] = mine.id

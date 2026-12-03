@@ -397,7 +397,8 @@ def test_structure_dtypes_with_a_blank_image(res: Results) -> None:
         res.subset(images="D7-019").with_structure(),
     ):
         dtypes = s.particles.dtypes
-        assert dtypes["segment_type"] == np.dtype(object)
+        # pandas' default string type: object on pandas 2, str on 3
+        assert dtypes["segment_type"] == pd.Series(["core"]).dtype
         assert dtypes["segment_id"] == np.int64
         assert dtypes["branch_depth"] == np.int64
         assert dtypes["tip"] == np.dtype(bool)

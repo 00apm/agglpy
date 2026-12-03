@@ -314,6 +314,15 @@ def _check_square(x: float, y: float | None, path: Path) -> None:
 # Particle files
 # ---------------------------------------------------------------------
 
+# Floats read back exactly as written: pandas 2's default parser can
+# miss the last digit; pandas 3's default is exact and deprecates the
+# option.
+_EXACT_FLOATS: dict[str, Any] = (
+    {"float_precision": "round_trip"}
+    if int(pd.__version__.split(".")[0]) < 3
+    else {}
+)
+
 # Header columns that recognise each format (all present,
 # case-sensitive).
 _FORMATS: dict[str, tuple[str, ...]] = {
@@ -404,9 +413,7 @@ def read_particles(path: PathLike, *, format: str = "auto") -> pd.DataFrame:
             f"got {format!r}"
         )
     try:
-        raw = pd.read_csv(
-            path, encoding="utf-8-sig", float_precision="round_trip"
-        )
+        raw = pd.read_csv(path, encoding="utf-8-sig", **_EXACT_FLOATS)
     except (pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
         raise FileFormatError(f"{path}: not a CSV table: {exc}") from exc
     except UnicodeDecodeError as exc:
@@ -552,7 +559,7 @@ def _warn_shapes(
     path: Path,
 ) -> None:
     def size(i: Any) -> str:
-        return f"{raw.at[i, 'Width']:g} x {raw.at[i, 'Height']:g}"
+        return f"{raw['Width'].loc[i]:g} x {raw['Height'].loc[i]:g}"
 
     parts = [f"{path}: {len(raw)} ROIs"]
     if near.any():
@@ -563,7 +570,7 @@ def _warn_shapes(
         )
     if dropped.any():
         labels = [
-            f"{int(ids[i])}: {raw.at[i, 'Type']} {size(i)}"
+            f"{int(ids[i])}: {raw['Type'].loc[i]} {size(i)}"
             for i in raw.index[dropped]
         ]
         parts.append(
