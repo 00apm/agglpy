@@ -71,7 +71,7 @@ In the published study this was done in ImageJ; within agglpy this corresponds t
 
 **Coordinates.** Particle positions and radii are in pixels, with pixel centres at integers: pixel $i$ covers $[i - 0.5, i + 0.5)$, as in OpenCV, NumPy and scikit-image, so an image $w$ pixels wide spans $[-0.5, w - 0.5]$. The origin is the corner of the raw image, whatever part of it detection used. A circle reaching past the image edge, or with its centre outside the image, is a partly visible particle and stays in the data.
 
-**Reading a Fiji correction.** ImageJ and Fiji count from pixel edges (the centre of pixel $i$ at $i + 0.5$), so a circle read from a ROI Manager CSV is shifted by $-0.5$ px: the oval with $X = 2674$, $W = 54$ is the HCT circle centred at $x = 2700.5$. Its radius is $(W + H)/4$, and its id is the number Fiji shows (the ROI index + 1). ImageJ stores whole-pixel bounding boxes, so an oval whose width and height differ by at most 1 px is read as a circle; other shapes are left out. Both are reported in one warning per file.
+**Reading a Fiji correction.** ImageJ and Fiji count from pixel edges (the centre of pixel $i$ at $i + 0.5$), so a circle read from a ROI Manager CSV is shifted by $-0.5$ px: the oval with $X = 2674$, $W = 54$ is the HCT circle centred at $x = 2700.5$. Its radius is $(W + H)/4$, and its id is the number Fiji shows (the ROI index + 1). Ovals drawn by hand, or saved through ROI Manager > List, have whole-pixel bounding boxes, so an oval whose width and height differ by at most 1 px is read as a circle; other shapes are left out. Both are reported in one warning per file.
 
 Codebase: `agglpy.io.read_particles`, `agglpy.core.inside_region`.
 

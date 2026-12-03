@@ -200,17 +200,38 @@ does the conversion; the details are in [Methodology](methodology.md#4-manual-co
 ## Correcting in Fiji
 
 The manual correction itself (what to add, what to remove) is described in
-[Methodology](methodology.md#4-manual-correction). In the collection:
+[Methodology](methodology.md#4-manual-correction). Three Fiji macros in [`fiji/`](../fiji) carry the circles into
+Fiji's ROI Manager and back without rounding them.
 
-1. Open the image file itself (uncut, so the coordinates match) in Fiji and draw one oval ROI per particle in the
-   ROI Manager.
-2. List the ROIs in the ROI Manager and save the list as CSV. The columns agglpy reads are
-   `Index, Type, X, Y, Width, Height`; other columns are ignored.
-3. Import it:
+**Install once:** copy the `.ijm` files from [`fiji/`](../fiji) into a new folder `plugins/agglpy/` of the Fiji
+installation and restart Fiji. They appear as Plugins > agglpy > import circles, save circles and quicksave circles.
+To run one by a key, add it with Plugins > Shortcuts > Add Shortcut… (for example `0`, `F6` and `F5`; Fiji
+keeps `1`–`5` and `9` for its own commands).
+
+In the collection:
+
+1. Open the image file itself in Fiji (uncut, so the coordinates match) and run **import circles** on the
+   detection, `agglpy/<image>/particles_hct.csv`. Its circles go into the ROI Manager, largest first, so the
+   small ones stay on top and can be clicked.
+2. Correct: delete wrong circles, move or resize others, draw missed particles with the oval tool and add them to
+   the ROI Manager.
+3. Run **save circles**. It writes the ROI Manager as a CSV (`<image>_correction.csv` by default) with the
+   columns agglpy reads: `Index, Type, X, Y, Width, Height`.
+4. Import it:
 
 ```python
-col.import_particles("D7-017", "fiji/D7-017.csv")
+col.import_particles("D7-017", "raw/corrections/D7-017_correction.csv")
 ```
+
+Don't save through ROI Manager > List: it rounds every circle's bounding box to whole pixels. A detected circle's
+centre lies on a pixel corner in Fiji, so after rounding most circles left untouched get an even diameter: sizes
+move in 2 px steps, which shows as a comb in fine size classes. save circles keeps the exact values.
+
+**Backups while correcting:** **quicksave circles** saves the ROI Manager as `<image>_correction.zip`. It asks
+for the folder on the first save of an image, then saves without asking and keeps the previous file as
+`<image>_correction.bak.zip`; with Alt held it asks again. ROI Manager > More > Save writes the same kind of
+zip through a dialog. To go on later, open the zip with ROI Manager > More > Open. agglpy does not read the zip:
+import the CSV from save circles.
 
 The file is read (format recognised from the header; `format=` chooses one), rewritten as
 `agglpy/D7-017/particles_corrected.csv` and used from then on; the source file is only read. Ovals whose width

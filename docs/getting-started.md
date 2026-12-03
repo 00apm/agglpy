@@ -102,15 +102,16 @@ col.status()               # pixel size, particle set and detection state of eac
 
 ## 4. Correct (optional)
 
-Automatic detection misses or adds circles. Correct them in Fiji's ROI Manager, save the ROI list as CSV and
-import it; from then on the image uses the correction instead of the detection, and `detect()` never touches it.
+Automatic detection misses or adds circles. Correct them in Fiji's ROI Manager with agglpy's Fiji macros (load
+the detection, correct, save as CSV) and import the CSV; from then on the image uses the correction instead of
+the detection, and `detect()` never touches it.
 
 ```python
-col.import_particles("A-02", "fiji/A-02.csv")
+col.import_particles("A-02", "raw/corrections/A-02_correction.csv")
 col.status()[["image", "particle_set", "correction_state", "correction_base"]]
 ```
 
-How to draw the ROIs and what the import checks: [Collection](collection.md#correcting-in-fiji).
+Installing the macros, correcting and what the import checks: [Collection](collection.md#correcting-in-fiji).
 
 ## 5. Choose the images
 
