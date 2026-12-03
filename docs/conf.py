@@ -30,6 +30,18 @@ nb_execution_raise_on_error = True
 nb_merge_streams = True
 myst_enable_extensions = ["colon_fence", "deflist", "dollarmath"]
 
+# API reference: _templates/autosummary/ makes one page per module and
+# per public name, read from each module's __all__.
+templates_path = ["_templates"]
+autosummary_generate = True
+autosummary_ignore_module_all = False
+# `name` in a docstring links to the object when Sphinx finds it in the
+# current module or class; otherwise it shows as code.
+default_role = "py:obj"
+numpydoc_show_class_members = False
+numpydoc_class_members_toctree = False
+autodoc_typehints = "none"  # numpydoc writes the types from the docstring
+
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable/", None),

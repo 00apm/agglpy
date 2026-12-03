@@ -9,6 +9,7 @@ __pycache__
 
 # Docs build output (python -m sphinx ... docs docs/_build/html)
 docs/_build/
+docs/reference/api/generated/
 
 # Jupyter Notebook
 .ipynb_checkpoints

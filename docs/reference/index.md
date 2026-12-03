@@ -1,5 +1,7 @@
 # Reference
 
-:::{note}
-This page is being written.
-:::
+```{toctree}
+:maxdepth: 1
+
+api/index
+```
