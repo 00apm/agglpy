@@ -73,6 +73,18 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
         python: ["3.11", "3.12", "3.13", "3.14"]
+        # macOS machines (ARM) are scarce: a pull request runs one macOS
+        # job, the newest Python; develop and main pushes run all four.
+        # The ARM risk sits in the compiled packages, the same releases
+        # on every Python.
+        # On a push the os below is "none", which excludes nothing.
+        exclude:
+          - os: ${{ github.event_name == 'pull_request' && 'macos-latest' || 'none' }}
+            python: "3.11"
+          - os: ${{ github.event_name == 'pull_request' && 'macos-latest' || 'none' }}
+            python: "3.12"
+          - os: ${{ github.event_name == 'pull_request' && 'macos-latest' || 'none' }}
+            python: "3.13"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
