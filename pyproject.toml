@@ -56,8 +56,24 @@ lint = [
     "import-linter >= 2.15, < 3",
     "numpydoc >= 1.11, < 2",
 ]
+# the docs site (docs/conf.py); built in CI and on Read the Docs
+docs = [
+    "sphinx >= 9.0.4, < 10",
+    # 0.x minor releases of the theme have broken settings: stop at the
+    # next one
+    "pydata-sphinx-theme >= 0.24, < 0.25",
+    # runs the code on the pages and the recipes at every build
+    "myst-nb >= 1.4, < 2",
+    "jupytext >= 1.19.7, < 2",
+    "ipykernel >= 6.29.5",
+    "numpydoc >= 1.11, < 2",
+    "sphinx-design >= 0.8, < 1",
+    "sphinx-copybutton >= 0.5.2, < 1",
+    # rebuilds on save and reloads the browser, for editing pages
+    "sphinx-autobuild >= 2025.8.25",
+]
 dist = ["tox >= 4.21.0, < 5"]
-dev = ["agglpy[test,typing,lint,dist,notebook]"]
+dev = ["agglpy[test,typing,lint,dist,notebook,docs]"]
 
 [tool.ruff]
 line-length = 79            # PEP 8: max 79 for code
@@ -84,7 +100,7 @@ select = [
     "N",    # pep8-naming
     "RUF",  # ruff-specific rules
     "T20",  # no print() in library code
-    "D",    # docstrings: docs/contributing/docstrings.md
+    "D",    # docstrings: docs/dev/docstrings.md
     "D417", # every parameter documented (off in the numpy convention)
 ]
 

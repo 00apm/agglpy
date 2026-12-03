@@ -4,8 +4,7 @@ The steps run in a fixed order: median blur, rolling-ball background
 subtraction, CLAHE; each is optional. The input image is never
 modified; a new array is returned.
 
-See *Methodology* (``docs/methodology.md``), section *1. Input image
-preprocessing*.
+See :doc:`/user-guide/explanation/method`.
 """
 
 from collections.abc import Callable

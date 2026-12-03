@@ -6,8 +6,7 @@ pixel-centre coordinates for ``touches_edge`` and `inside_region`; its
 area is the field of view. All three come from one `Bounds`, so they
 can't disagree.
 
-See *Methodology* (``docs/methodology.md``), section *1. Input image
-preprocessing*.
+See :doc:`/user-guide/explanation/method`.
 """
 
 import math

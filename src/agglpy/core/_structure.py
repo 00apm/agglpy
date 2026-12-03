@@ -3,7 +3,7 @@
 The structure columns are computed on the contact graph of one image's
 particle and agglomerate tables.
 
-See *Structure of agglomerates* (``docs/agglomerate-structure.md``).
+See :doc:`/user-guide/explanation/agglomerate-structure`.
 """
 
 from typing import Literal
@@ -113,7 +113,7 @@ def structure_properties(
 
     Notes
     -----
-    See *Structure of agglomerates* (``docs/agglomerate-structure.md``).
+    See :doc:`/user-guide/explanation/agglomerate-structure`.
     """
     m = _min_core_members(min_core_members)
     _one_image(particles, agglomerates)
@@ -213,8 +213,8 @@ def chain_path(
 
     Notes
     -----
-    A large agglomerate may need one search per member. See *Structure
-    of agglomerates* (``docs/agglomerate-structure.md``).
+    A large agglomerate may need one search per member. See
+    :doc:`/user-guide/explanation/agglomerate-structure`.
     """
     if by not in ("hops", "length"):
         raise ParamsError(f"by must be 'hops' or 'length', got {by!r}")

@@ -9,7 +9,7 @@
 
 > **Status: under development.** `v0.4.0` is the last release of the original API (`Manager` + `settings.yml`).
 > Version 0.5 (branch `develop`) is a redesign and breaks that API; its documentation starts at
-> [Getting started](docs/getting-started.md).
+> [Getting started](https://agglpy.readthedocs.io/en/latest/getting-started/index.html).
 
 **agglpy** is a tool for primary particle and agglomerate detection on digital microscopic (SEM/TEM) images.
 It combines several digital image processing and particle classification algorithms (including image filtering, edge/shape detection, and Hough transform, DFS and Union-Find) to describe the structure of each individual agglomerate.
@@ -25,18 +25,17 @@ It combines several digital image processing and particle classification algorit
 5. Primary particle connectivity determination,
 6. Grouping of connected particles into agglomerates.
 
-See [docs/methodology.md](docs/methodology.md) for the full description of the method.
+See [Method](https://agglpy.readthedocs.io/en/latest/user-guide/explanation/method.html) for the full description of the method.
 
 ## Documentation
 
-[Getting started](docs/getting-started.md) walks from images to exported results; all pages are listed in
-[docs/index.md](docs/index.md).
+The documentation is at [agglpy.readthedocs.io](https://agglpy.readthedocs.io/en/latest/).
 
 
 ## Installation
 
 Not yet on PyPI or conda-forge (planned). Version 0.5 installs from `develop`: see
-[Getting started](docs/getting-started.md#install). To use the legacy version `v0.4.0`:
+[Installation](https://agglpy.readthedocs.io/en/latest/getting-started/installation.html). To use the legacy version `v0.4.0`:
 
 ```
 pip install git+https://github.com/00apm/agglpy@v0.4.0

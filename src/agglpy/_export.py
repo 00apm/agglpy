@@ -3,8 +3,7 @@
 The edge knows nothing about images or collections: the caller passes
 the tables, what to record (params, which particle set was used) and
 the unit of each column; the edge adds the versions of agglpy and its
-main dependencies. See *Results* (``docs/results.md``), section
-*Export*.
+main dependencies. See :doc:`/user-guide/how-to/results`.
 """
 
 import dataclasses
@@ -122,7 +121,7 @@ def write_results(
     A table longer than Excel's 1,048,575 rows is written as CSV only.
     A table whose index is not the default ``0 … n-1`` (e.g. a
     ``groupby`` result) is written with its index as columns. See
-    *Results* (``docs/results.md``), section *Export*.
+    :doc:`/user-guide/how-to/results`.
     """
     _check_names(tables)
     written = {name: _with_index(table) for name, table in tables.items()}

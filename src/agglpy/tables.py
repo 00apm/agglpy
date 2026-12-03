@@ -3,9 +3,8 @@
 One row per circle: ``id`` (int64, unique within one image), centre
 ``x``, ``y`` and radius ``r`` (float64, finite, ``r > 0``), in px of
 the raw image with pixel centres at integers. Analysis adds columns;
-an empty table is valid. See *Results* (``docs/results.md``), section
-*Particle table*, and *Collection* (``docs/collection.md``), section
-*Coordinates*.
+an empty table is valid. See :doc:`/user-guide/how-to/results` and,
+for the coordinates, :doc:`/user-guide/explanation/method`.
 """
 
 import warnings

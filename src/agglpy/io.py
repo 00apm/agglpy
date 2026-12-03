@@ -403,8 +403,8 @@ def read_particles(path: PathLike, *, format: str = "auto") -> pd.DataFrame:
     ``r = (Width + Height)/4`` and ``id = Index + 1`` (the number Fiji
     shows). Ovals with ``|Width - Height| <= 1`` px are read as
     circles, other shapes are dropped; differences up to 0.01 px
-    (ImageJ's float32 rounding) are not warned. See *Methodology*
-    (``docs/methodology.md``), section *4. Manual correction*.
+    (ImageJ's float32 rounding) are not warned. See
+    :doc:`/user-guide/how-to/correcting`.
     """
     path = Path(path)
     if format != "auto" and format not in _FORMATS:
