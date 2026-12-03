@@ -4,6 +4,7 @@ Build: ``python -m sphinx -W --keep-going -b html docs docs/_build/html``
 (needs ``pip install -e ".[docs]"``).
 """
 
+import filecmp
 import os
 import shutil
 import tempfile
@@ -83,16 +84,18 @@ html_theme_options = {
 }
 
 
-def _copy_recipes() -> None:
+def _copy_recipes(examples: Path, target: Path) -> None:
     """Copy the recipes from examples/ next to their docs page.
 
     examples/ stays the one source: the tests import the recipes from
-    there; the copies are git-ignored.
+    there; the copies are git-ignored. A copy is written only when its
+    recipe changed: sphinx-autobuild rebuilds on every file written
+    under docs/.
     """
-    docs = Path(__file__).parent
-    target = docs / "user-guide" / "how-to" / "recipes"
-    for script in sorted((docs.parent / "examples").glob("*.py")):
-        shutil.copyfile(script, target / script.name)
+    for script in sorted(examples.glob("*.py")):
+        copy = target / script.name
+        if not copy.is_file() or not filecmp.cmp(script, copy, shallow=False):
+            shutil.copyfile(script, copy)
 
 
 def _inline_figures() -> None:
@@ -109,5 +112,6 @@ def _inline_figures() -> None:
     os.environ["IPYTHONDIR"] = str(ipython_dir)
 
 
-_copy_recipes()
+_DOCS = Path(__file__).parent
+_copy_recipes(_DOCS.parent / "examples", _DOCS / "user-guide/how-to/recipes")
 _inline_figures()

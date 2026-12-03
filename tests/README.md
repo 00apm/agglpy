@@ -3,7 +3,7 @@
 | Folder | What it tests | Kind |
 |---|---|---|
 | `foundation/` | the foundation modules: `test_params.py` → `agglpy.params`, `test_tables.py` → `agglpy.tables`, `test_logger.py` → `agglpy.logger`, `test_errors.py` → `agglpy.errors`, `test_yaml.py` → `agglpy._yaml` (comment-keeping YAML) | unit tests |
-| (root) | `test_public_names.py` → the public names of `agglpy.core` and the root modules (their `__all__`) | unit tests |
+| (root) | `test_public_names.py` → the public names of `agglpy.core` and the root modules (their `__all__`), `test_doc_links.py` → the docs pages docstrings link to, `test_docs_conf.py` → the helpers in `docs/conf.py` | unit tests |
 | `core/` | one file per core module `agglpy.core._<name>` (public names imported from `agglpy.core`): `test_agglomerates.py`, `test_properties.py`, `test_structure.py`, `test_metrics.py`, `test_distributions.py`, `test_region.py`, `test_preprocess.py`, `test_detect.py` (`detect_hct` with a contract test on drawn discs, and `hct_edges`) | unit tests on hand-made data, answers worked out by hand |
 | `pipeline/` | the pipeline layer `agglpy._pipeline` (internal): `test_analyze.py` → `analyze`, `ImageResult`; `test_detect_particles.py` → `detect_particles` and the detection steps a preview reuses (`cut_region`, `preprocess_stages`, `hct_pass`, `particles_from_passes`) | unit tests on hand-made tables and drawn images |
 | `io/` | the io edge `agglpy.io`: `test_images.py` → `read_image`, `test_metadata.py` → `read_image_metadata` and the pixel-size readers, `test_particle_files.py` → `read_particles`, `write_particles` | unit tests on the real images and particle files in `data/` and on tiny synthetic files (`support/tiffs.py`, `tmp_path`) |
