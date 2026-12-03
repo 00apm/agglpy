@@ -113,6 +113,8 @@ SEGMENT_TYPES = ("core", "small core", "link", "loop", "dangling end", "no core"
 
 - Single backticks for parameter names and agglpy objects (`particles`, `find_agglomerates`); double backticks for
   literal code, values, column and file names (``agglomerate_id``, ``"auto"``, ``agglpy.yml``).
+- A docs page is linked with `` :doc:`/user-guide/how-to/results` `` (its path in `docs/` without `.md`);
+  `tests/test_doc_links.py` checks the page exists.
 - Plain text formulas: ``N_aggl / N_primary``. ASCII, plus `² ³ · → √ ± ° ≤ ≥ ≠ ∞` and Greek letters.
 - Written for collaborators: state the reason itself, no internal planning ids or private notes.
 

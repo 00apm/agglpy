@@ -1,7 +1,7 @@
 """``Collection.status``: where each image's particles come from.
 
 Read-only: every value is worked out from the files as they are now.
-See *Collection* (``docs/collection.md``), section *Status*.
+See :doc:`/user-guide/how-to/detecting`.
 """
 
 import unicodedata

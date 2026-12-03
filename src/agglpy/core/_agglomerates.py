@@ -7,8 +7,7 @@ exactly one, so the whole grouping is one column of the particle table,
 ``agglomerate_id``. ``enclosed`` marks a particle lying completely
 inside a larger particle (old name ``idj``).
 
-See *Methodology* (``docs/methodology.md``), section *6. Connectivity
-criterion and agglomerate classification*.
+See :doc:`/user-guide/explanation/method`.
 """
 
 import itertools
@@ -336,9 +335,8 @@ def find_agglomerates(
     Possible contacts are every pair of overlapping circles except an
     outer X and an inner C with some B such that C lies inside B and B
     inside X. They are an upper bound: ``coordination`` may count a
-    particle that only overlaps in the projection. See *Methodology*
-    (``docs/methodology.md``), section *6. Connectivity criterion and
-    agglomerate classification*.
+    particle that only overlaps in the projection. See
+    :doc:`/user-guide/explanation/method`.
     """
     # The caller saw the general duplicate warning when the table was
     # made; only the one about enclosed duplicates comes from here.

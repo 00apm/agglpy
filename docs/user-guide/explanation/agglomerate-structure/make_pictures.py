@@ -1,4 +1,4 @@
-"""Draw the pictures of docs/agglomerate-structure.md into this folder.
+"""Draw the pictures of the Agglomerate structure page into this folder.
 
 Usage: python make_pictures.py
 
@@ -19,7 +19,7 @@ from agglpy import draw
 from agglpy.core import structure_properties
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "tests"))
+sys.path.insert(0, str(HERE.parents[3] / "tests"))
 
 from support.structure_cases import (  # noqa: E402 (needs the path above)
     CASES,

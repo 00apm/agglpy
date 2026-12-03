@@ -5,8 +5,7 @@ whose projection is its detected circle. Enclosed particles are members
 everywhere: they count in every sum, count and statistic; only the
 ``*_with_hidden`` values count them a second time.
 
-See *Methodology* (``docs/methodology.md``), section *8. Agglomerate
-size and shape*.
+See :doc:`/user-guide/explanation/method`.
 """
 
 from types import MappingProxyType
@@ -192,8 +191,8 @@ def agglomerate_properties(
     Notes
     -----
     ``area`` and the Feret diameters describe the circle model, not the
-    agglomerate's outline on the image. See *Results*
-    (``docs/results.md``), section *Agglomerate table*.
+    agglomerate's outline on the image. See
+    :doc:`/user-guide/how-to/results`.
     """
     _require(table, _AGGLOMERATE_INPUT)
     # A table fresh from find_agglomerates is clean, but one read back

@@ -158,9 +158,7 @@ class Results:
 
     Notes
     -----
-    See *Results* (``docs/results.md``), sections *Units and keys*,
-    *Images table*, *Particle table*, *Agglomerate table* and
-    *Contacts table*.
+    See :doc:`/user-guide/how-to/results`.
     """
 
     def __init__(
@@ -429,7 +427,7 @@ class Results:
         after it; ``segment_id`` then keeps its numbers, while `subset`
         first numbers them from 0. Draw the segments with
         ``draw(what="particles", color_by="segment_type")``. See
-        *Structure of agglomerates* (``docs/agglomerate-structure.md``).
+        :doc:`/user-guide/explanation/agglomerate-structure`.
         """
         particles: list[pd.DataFrame] = []
         aggls: list[pd.DataFrame] = []
@@ -523,7 +521,7 @@ class Results:
 
         Notes
         -----
-        See *Results* (``docs/results.md``), section *Export*.
+        See :doc:`/user-guide/how-to/results`.
         """
         folder = export_folder(self._origin.collection, folder, "results")
         extra = dict(tables or {})
@@ -700,8 +698,7 @@ class Results:
         -----
         The figures are made when looked at (``d[name]``) or
         exported, not held: a figure changed by hand is saved with
-        ``fig.savefig``. See *Results* (``docs/results.md``), section
-        *Drawings*.
+        ``fig.savefig``. See :doc:`/user-guide/how-to/drawings`.
         """
         names = (
             list(self.images.image)

@@ -100,7 +100,7 @@ select = [
     "N",    # pep8-naming
     "RUF",  # ruff-specific rules
     "T20",  # no print() in library code
-    "D",    # docstrings: docs/contributing/docstrings.md
+    "D",    # docstrings: docs/dev/docstrings.md
     "D417", # every parameter documented (off in the numpy convention)
 ]
 

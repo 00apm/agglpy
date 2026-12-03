@@ -61,13 +61,6 @@ exclude_patterns = [
     "**/__pycache__",
     "conf.py",
     "**/make_*.py",
-    # the pages before the 0.5 docs, removed in the next commit
-    "getting-started.md",
-    "collection.md",
-    "results.md",
-    "methodology.md",
-    "agglomerate-structure.md",
-    "contributing",
 ]
 
 html_theme = "pydata_sphinx_theme"

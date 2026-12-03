@@ -42,7 +42,7 @@ jobs:
           "numpydoc==1.11.0"
       - run: ruff check src tests examples
       - run: ruff format --check src tests examples
-      # the docstrings of the public API (docs/contributing/docstrings.md)
+      # the docstrings of the public API (docs/dev/docstrings.md)
       - run: numpydoc lint $(git ls-files 'src/agglpy/*.py')
       # import-linter reads the package from the source tree; no
       # dependencies needed

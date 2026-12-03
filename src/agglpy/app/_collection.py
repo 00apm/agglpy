@@ -84,7 +84,7 @@ class Collection:
     edits by hand and calls from a notebook never conflict. The column
     ``pixel_size_nm`` is in nm. Charts and pictures embedded in
     ``images.xlsx`` are not kept when agglpy writes the sheet. See
-    *Collection* (``docs/collection.md``), section *The folder*.
+    :doc:`/user-guide/explanation/collection-folder`.
     """
 
     def __init__(self, folder: PathLike) -> None:
@@ -745,8 +745,7 @@ class Collection:
         An image that fails is left as it was; the other images go on.
         Warnings of each image go into its record and the ``warnings``
         column; after the batch, each warning class is raised once,
-        naming the images. See *Collection* (``docs/collection.md``),
-        section *Particle sets: detection and correction*.
+        naming the images. See :doc:`/user-guide/how-to/correcting`.
         """
         sheet, config = self._read(check=True)
         if images is None:
@@ -824,8 +823,7 @@ class Collection:
         Works without the image file and without a detection. The
         record names the source and the detection the correction
         started from, with how many detected circles it kept. See
-        *Collection* (``docs/collection.md``), section *Particle sets:
-        detection and correction*.
+        :doc:`/user-guide/how-to/correcting`.
         """
         sheet, _ = self._read()
         _known(sheet, name)
@@ -874,8 +872,7 @@ class Collection:
         -----
         The values of ``image_file_state``, ``pixel_size_source``,
         ``particle_set`` and the ``*_state`` / ``correction_base``
-        labels: see *Collection* (``docs/collection.md``), section
-        *Status*.
+        labels: see :doc:`/user-guide/how-to/detecting`.
         """
         sheet, config = self._read(check=True)
         with warnings.catch_warnings(record=True) as caught:
@@ -955,7 +952,7 @@ class Collection:
         Each image's warnings are caught and kept for the export
         record; after the loop each class is raised once, naming the
         images with their messages. One log line per image. See
-        *Results* (``docs/results.md``), section *Units and keys*.
+        :doc:`/user-guide/how-to/results`.
         """
         if particle_set not in (None, "hct", "corrected"):
             raise ParamsError(
