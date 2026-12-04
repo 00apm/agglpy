@@ -5,9 +5,12 @@ Build (needs ``pip install -e ".[docs]"``)::
     python -m sphinx -W --keep-going -b html docs docs/_build/html
 """
 
+import io
 import os
+import re
 import shutil
 import tempfile
+import zipfile
 from importlib.metadata import version as _version
 from pathlib import Path
 
@@ -98,8 +101,108 @@ def _copy_recipes(examples: Path, target: Path) -> None:
             shutil.copyfile(script, copy)
 
 
-def _inline_figures() -> None:
-    """Start the page kernels with matplotlib's inline figures on.
+# {doc}`Title </path>`, {term}`word` and the like in a Markdown cell
+_ROLE = re.compile(r"\{([\w:]+)\}`([^`<]*?)\s*(?:<([^>]*)>)?`")
+
+
+def _plain_markdown(source: str, site: str | None) -> str:
+    """Write a page's Markdown as Jupyter shows it.
+
+    A {doc} link points at the page on `site` (when known); any other
+    role becomes its text. A paragraph offering a {download} goes: the
+    notebook is the download.
+    """
+
+    def role(match: re.Match[str]) -> str:
+        name, text, target = match.groups()
+        if name == "doc" and site and target:
+            return f"[{text}]({site}{target.lstrip('/')}.html)"
+        return text or target or ""
+
+    paragraphs = source.split("\n\n")
+    kept = [p for p in paragraphs if "{download}" not in p]
+    return _ROLE.sub(role, _quoted_callouts("\n\n".join(kept))).strip()
+
+
+def _quoted_callouts(source: str) -> str:
+    """Write each :::{name} block (a note, a dropdown) as a quote.
+
+    Its title, or else its name, goes first in bold; option lines
+    (``:open:``) go.
+    """
+    lines, inside = [], False
+    for line in source.splitlines():
+        start = re.fullmatch(r":::\{([\w-]+)\}\s*(.*)", line)
+        if start:
+            name, title = start.groups()
+            title = title or name.replace("seealso", "see also").capitalize()
+            lines.append(f"> **{title}**")
+            inside = True
+        elif inside and line == ":::":
+            inside = False
+        elif inside and not re.fullmatch(r":[\w-]+:.*", line):
+            lines.append(f"> {line}".rstrip())
+        elif not inside:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def _quickstart_zip(
+    page: Path, data: Path, target: Path, site: str | None = None
+) -> None:
+    """Pack the Quickstart page as a notebook with its data files.
+
+    The page stays the one source: the notebook is made from it at each
+    build, without the cells the page hides. The zip is written only
+    when its content changed (sphinx-autobuild rebuilds on every file
+    written under docs/).
+    """
+    import jupytext
+    import nbformat
+
+    notebook = jupytext.read(page, fmt="md:myst")
+    cells = []
+    for cell in notebook.cells:
+        if "remove-cell" in cell.metadata.get("tags", []):
+            continue
+        if cell.cell_type == "markdown":
+            cell.source = _plain_markdown(cell.source, site)
+            if not cell.source:
+                continue
+        cell.id = f"cell-{len(cells)}"  # not random: same page, same bytes
+        cells.append(cell)
+    notebook.cells = cells
+    notebook.metadata.pop("jupytext", None)
+    notebook.metadata.pop("file_format", None)
+    files = {"quickstart.ipynb": nbformat.writes(notebook).encode()}
+    files |= {p.name: p.read_bytes() for p in sorted(data.iterdir())}
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, content in files.items():
+            # a fixed date: the same files give the same bytes
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, content)
+    if not target.is_file() or target.read_bytes() != buffer.getvalue():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(buffer.getvalue())
+
+
+# Run first in every page kernel: progress bars stay off, so a page
+# shows what the code gives, not a bar (a widget where ipywidgets is
+# installed, stderr text elsewhere); readers running it still see them.
+_QUIET_BARS = """\
+import tqdm.auto, tqdm.std
+class _QuietBar(tqdm.std.tqdm):
+    def __init__(self, *args, **kwargs):
+        kwargs["disable"] = True
+        super().__init__(*args, **kwargs)
+tqdm.auto.tqdm = _QuietBar
+"""
+
+
+def _page_kernels() -> None:
+    """Set up the page kernels: inline figures, no progress bars.
 
     A figure made without pyplot (``Figure()``) shows as a picture only
     after ``%matplotlib inline``, as in a Jupyter session; the kernels
@@ -112,10 +215,23 @@ def _inline_figures() -> None:
     config.write_text(
         'c.InteractiveShellApp.matplotlib = "inline"\n'
         'c.InlineBackend.print_figure_kwargs = {"bbox_inches": None}\n'
+        f"c.InteractiveShellApp.exec_lines = [{_QUIET_BARS!r}]\n"
     )
     os.environ["IPYTHONDIR"] = str(ipython_dir)
 
 
 _DOCS = Path(__file__).parent
 _copy_recipes(_DOCS.parent / "examples", _DOCS / "user-guide/how-to/recipes")
-_inline_figures()
+_page_kernels()
+
+
+def setup(app: object) -> None:
+    """Make the Quickstart download before Sphinx reads the pages."""
+    _quickstart_zip(
+        _DOCS / "getting-started/quickstart.md",
+        _DOCS / "_data/quickstart",
+        _DOCS / "_generated/agglpy-quickstart.zip",
+        # Read the Docs: this version's address, so the notebook's
+        # links open the pages of the docs it came from
+        os.environ.get("READTHEDOCS_CANONICAL_URL"),
+    )

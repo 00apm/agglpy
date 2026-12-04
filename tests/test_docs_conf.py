@@ -1,11 +1,14 @@
 """The helpers in docs/conf.py."""
 
+import json
 import os
 import runpy
 import types
+import zipfile
 from pathlib import Path
 
 import pytest
+import tqdm.auto
 
 from support.paths import DOCS_DIR
 
@@ -41,6 +44,82 @@ def test_recipe_copy_rewritten_only_when_changed(
     assert copy.read_text() == "# %%\nx = 2\n"
 
 
+def test_notebook_markdown_has_no_myst_markup(conf: dict) -> None:
+    source = (
+        "Intro, {term}`agglomerate`.\n"
+        "\n"
+        "To run it,\n{download}`get it <a.zip>`, unzip it.\n"
+        "\n"
+        "See {doc}`Detecting </how-to/detecting>`."
+    )
+    site = "https://agglpy.readthedocs.io/en/latest/"
+    assert conf["_plain_markdown"](source, site) == (
+        "Intro, agglomerate.\n"
+        "\n"
+        "See [Detecting](https://agglpy.readthedocs.io/en/latest/"
+        "how-to/detecting.html)."
+    )
+    # no address known (a local build): the link's text
+    assert conf["_plain_markdown"](source, None).endswith("See Detecting.")
+    # Jupyter shows a callout's ::: fence as text: it becomes a quote
+    callouts = (
+        ":::{dropdown} Why\n:open:\nBecause.\n\nAlso.\n:::\n"
+        "\n"
+        ":::{seealso}\nThe glossary.\n:::"
+    )
+    assert conf["_plain_markdown"](callouts, None) == (
+        "> **Why**\n> Because.\n>\n> Also.\n\n> **See also**\n> The glossary."
+    )
+
+
+PAGE = """\
+---
+file_format: mystnb
+kernelspec:
+  name: python3
+  display_name: Python 3
+---
+
+# Page
+
+{download}`get it <a.zip>`
+
+```{code-cell} python
+:tags: [remove-cell]
+
+hidden = 1
+```
+
+```{code-cell} python
+shown = 2
+```
+"""
+
+
+def test_quickstart_zip_holds_the_page_as_notebook_and_data(
+    conf: dict, tmp_path: Path
+) -> None:
+    pytest.importorskip("jupytext")
+    page, data = tmp_path / "page.md", tmp_path / "data"
+    page.write_text(PAGE)
+    data.mkdir()
+    (data / "image.tif").write_bytes(b"tif")
+    target = tmp_path / "out" / "page.zip"
+    conf["_quickstart_zip"](page, data, target)
+    with zipfile.ZipFile(target) as archive:
+        assert archive.namelist() == ["quickstart.ipynb", "image.tif"]
+        notebook = json.loads(archive.read("quickstart.ipynb"))
+    sources = ["".join(c["source"]) for c in notebook["cells"]]
+    # the hidden cell and the download paragraph are page-only
+    assert sources == ["# Page", "shown = 2"]
+    assert notebook["metadata"]["kernelspec"]["name"] == "python3"
+    assert "jupytext" not in notebook["metadata"]
+    # same content, same bytes: sphinx-autobuild sees no change
+    os.utime(target, (1, 1))
+    conf["_quickstart_zip"](page, data, target)
+    assert target.stat().st_mtime == 1
+
+
 class _KernelConfig:
     """Stands in for IPython's ``c``: ``c.Section.option = value``."""
 
@@ -50,7 +129,9 @@ class _KernelConfig:
         return section
 
 
-def test_page_kernels_show_figures_at_their_size(conf: dict) -> None:
+def test_page_kernels_show_figures_at_their_size_and_no_bars(
+    conf: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
     ipython_dir = Path(os.environ["IPYTHONDIR"])
     config = ipython_dir / "profile_default" / "ipython_kernel_config.py"
     c = _KernelConfig()
@@ -59,3 +140,8 @@ def test_page_kernels_show_figures_at_their_size(conf: dict) -> None:
     # the inline printer's default tight box would crop or pad an agglpy
     # figure, so a page would not show it at its size in px
     assert c.InlineBackend.print_figure_kwargs == {"bbox_inches": None}
+    # agglpy asks for a bar (disable=False); a page shows none
+    monkeypatch.setattr(tqdm.auto, "tqdm", tqdm.auto.tqdm)  # put back after
+    (startup,) = c.InteractiveShellApp.exec_lines
+    exec(startup, {})
+    assert tqdm.auto.tqdm(total=1, disable=False).disable

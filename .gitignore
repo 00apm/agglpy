@@ -12,6 +12,8 @@ docs/_build/
 docs/reference/api/generated/
 # copies of examples/*.py, made by docs/conf.py at every build
 docs/user-guide/how-to/recipes/*.py
+# the Quickstart download, made by docs/conf.py at every build
+docs/_generated/
 
 # Jupyter Notebook
 .ipynb_checkpoints
