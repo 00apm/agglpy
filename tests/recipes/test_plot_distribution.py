@@ -1,17 +1,32 @@
 """The distribution plot recipe (``examples/plot_distribution.py``)."""
 
 import runpy
+from collections.abc import Iterator
+from typing import Any
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import pytest
 from matplotlib.figure import Figure
 
 from agglpy.core import distribution, size_classes
 
-from examples.plot_distribution import plot_distribution
 from support.paths import EXAMPLES_DIR
 
 EDGES = size_classes(1, 100, count=4, scale="log")
+
+
+@pytest.fixture
+def recipe(monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str, Any]]:
+    # Run as a script, not imported: an import would run the recipe's
+    # plt.show() before any patch, and a window waits to be closed.
+    monkeypatch.setattr(plt, "show", lambda: None)
+    names = runpy.run_path(
+        str(EXAMPLES_DIR / "plot_distribution.py"), run_name="__main__"
+    )
+    yield names
+    plt.close(names["fig"])
 
 
 def _table() -> pd.DataFrame:
@@ -22,10 +37,10 @@ def _table() -> pd.DataFrame:
     return distribution(images, values, "D", EDGES, by="series")
 
 
-def test_bars_have_true_widths_and_groups() -> None:
+def test_bars_have_true_widths_and_groups(recipe: dict[str, Any]) -> None:
     table = _table()
     ax = Figure().add_subplot()
-    plot_distribution(table, ax=ax, by="series")
+    recipe["plot_distribution"](table, ax=ax, by="series")
     widths = [bar.get_width() for bar in ax.patches]
     assert len(widths) == 2 * (len(EDGES) - 1)  # two groups
     np.testing.assert_allclose(widths, table["width"])
@@ -42,9 +57,7 @@ def test_bars_have_true_widths_and_groups() -> None:
     assert [t.get_text() for t in ax.get_legend().get_texts()] == ["x", "y"]
 
 
-def test_recipe_example_runs_top_to_bottom() -> None:
-    names = runpy.run_path(
-        str(EXAMPLES_DIR / "plot_distribution.py"), run_name="__main__"
-    )
-    assert isinstance(names["fig"], Figure)
-    assert set(names["dist"]["series"]) == {"low flow", "high flow"}
+def test_recipe_example_runs_top_to_bottom(recipe: dict[str, Any]) -> None:
+    # made by pyplot, so a notebook cell shows the plot, not its repr
+    assert plt.fignum_exists(recipe["fig"].number)
+    assert set(recipe["dist"]["series"]) == {"low flow", "high flow"}

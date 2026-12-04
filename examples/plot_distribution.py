@@ -17,10 +17,10 @@
 # VS Code or Jupyter (with jupytext), or the whole file with Python.
 
 # %%
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
-from matplotlib.figure import Figure
 
 from agglpy.core import (
     agglomerate_properties,
@@ -120,7 +120,7 @@ agglomerates = pd.concat(
 # %%
 edges = size_classes(1, 1000, step=10**0.25, scale="log")
 dist = distribution(images, agglomerates, "D", edges, by="series")
-fig = Figure(figsize=(6, 4), layout="constrained")
-plot_distribution(dist, ax=fig.add_subplot(), by="series")
-fig.axes[0].set_xlabel("agglomerate diameter D [px]")
-fig
+fig, ax = plt.subplots(figsize=(6, 4), layout="constrained")
+plot_distribution(dist, ax=ax, by="series")
+ax.set_xlabel("agglomerate diameter D [px]")
+plt.show()
