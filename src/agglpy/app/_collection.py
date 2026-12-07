@@ -106,8 +106,8 @@ class Collection:
     ) -> "Collection":
         """Create a collection in `folder` from image folders or files.
 
-        Writes the sheet (one row per image), ``agglpy.yml`` (the
-        template) and the empty folder ``agglpy/``.
+        Writes the sheet (one row per image, ``include`` true),
+        ``agglpy.yml`` (the template) and the empty folder ``agglpy/``.
 
         Parameters
         ----------
@@ -408,9 +408,9 @@ class Collection:
     ) -> list[str]:
         """Append rows for image files not yet in the sheet.
 
-        Files already in the sheet are skipped; nothing typed into the
-        sheet changes. The collection's own ``agglpy/`` and
-        ``exports/`` folders are left out.
+        New rows get ``include`` true. Files already in the sheet are
+        skipped; nothing typed into the sheet changes. The collection's
+        own ``agglpy/`` and ``exports/`` folders are left out.
 
         Parameters
         ----------
@@ -587,7 +587,13 @@ class Collection:
         )
         rows: list[list[object]] = []
         for name, file, row_values in zip(names, files, typed):
-            cells: dict[str, object] = {"image": name, "file": file}
+            # a new image is analysed: say so in the sheet, not by an
+            # empty cell (dropped if the sheet has no include column)
+            cells: dict[str, object] = {
+                "image": name,
+                "file": file,
+                "include": True,
+            }
             cells.update(row_values)
             rows.append([cells.get(c) for c in header])
         return header, rows

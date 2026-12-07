@@ -63,7 +63,8 @@ def test_create_writes_sheet_yml_and_work_folder(
     assert list(t.columns) == H
     assert t["image"].tolist() == ["D7-017", "D7-019", "D7-021"]
     assert t["file"].tolist()[0] == "../raw/D7-017.tif"
-    assert t["include"].isna().all() and t["pixel_size_nm"].isna().all()
+    assert t["include"].tolist() == [True, True, True]
+    assert t["pixel_size_nm"].isna().all()
     assert yml(col).read_text(encoding="utf-8") == template()
 
 
@@ -78,7 +79,9 @@ def test_create_csv(tmp_path: Path, raw: Path) -> None:
     assert (col.folder / "images.csv").exists()
     assert not (col.folder / "images.xlsx").exists()
     assert col.sheet_path.name == "images.csv"
-    assert col.read_sheet()["image"].tolist() == ["D7-017", "D7-019", "D7-021"]
+    t = col.read_sheet()
+    assert t["image"].tolist() == ["D7-017", "D7-019", "D7-021"]
+    assert t["include"].tolist() == ["true", "true", "true"]
 
 
 def test_create_bad_sheet_format(tmp_path: Path, raw: Path) -> None:
@@ -245,6 +248,7 @@ def test_add_images_skips_known_and_appends(
     t = col.read_sheet()
     assert t["image"].tolist() == ["D7-017", "D7-019", "D7-021", "D7-030"]
     assert t["file"].tolist()[3] == "../new/D7-030.tif"
+    assert t["include"].tolist()[3] is True
     assert col.add_images(raw) == []
 
 
@@ -387,7 +391,7 @@ def test_write_sheet_dropping_image_with_params(col: Collection) -> None:
 def test_exclude_and_include(col: Collection) -> None:
     col.exclude(["D7-017", "D7-021"], note="blurry")
     t = col.read_sheet().set_index("image")
-    assert t["include"].tolist() == [False, None, False]
+    assert t["include"].tolist() == [False, True, False]
     assert t["note"].tolist() == ["blurry", None, "blurry"]
     col.include("D7-021")
     t = col.read_sheet().set_index("image")
