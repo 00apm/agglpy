@@ -104,10 +104,35 @@ def test_create_refuses_existing_files(
 
 
 def test_create_empty_collection(tmp_path: Path) -> None:
-    col = Collection.create(tmp_path / "a" / "col")
+    col = Collection.create(tmp_path / "a" / "col", images=[])
     assert list(col.read_sheet().columns) == H
     assert len(col.read_sheet()) == 0
     assert Collection.open(tmp_path / "a" / "col").params() == NEUTRAL
+
+
+def test_create_and_add_images_list_the_folder_by_default(
+    tmp_path: Path,
+) -> None:
+    folder = tmp_path / "analysis"
+    (folder / "S2").mkdir(parents=True)
+    for name in ("S1_01.tif", "S1_02.png", "S2/S2_01.tif"):
+        (folder / name).touch()
+    col = Collection.create(folder)
+    t = col.read_sheet()
+    assert t["image"].tolist() == ["S1_01", "S1_02"]
+    assert t["file"].tolist() == ["S1_01.tif", "S1_02.png"]
+    (folder / "S1_03.tif").touch()
+    assert col.add_images() == ["S1_03"]
+    assert col.add_images(
+        pattern="**/*.tif", columns_from_path=r"(?P<series>S\d)"
+    ) == ["S2_01"]
+    assert col.read_sheet()["series"].tolist() == [None, None, None, "S2"]
+
+
+def test_create_without_images_needs_the_folder(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match=r"images=\[\]"):
+        Collection.create(tmp_path / "missing")
+    assert not (tmp_path / "missing").exists()
 
 
 def test_create_with_rule(tmp_path: Path, raw: Path) -> None:

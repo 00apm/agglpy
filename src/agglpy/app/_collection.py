@@ -112,10 +112,11 @@ class Collection:
         Parameters
         ----------
         folder : str or Path
-            The collection folder; created when missing.
+            The collection folder; created when missing and `images`
+            is given.
         images : str or Path, or a list of them, optional
-            Image folders and files, as in `add_images`; None gives a
-            sheet without rows.
+            Image folders and files, as in `add_images`; None lists
+            the images in `folder`, ``[]`` gives a sheet without rows.
         pattern : str or list of str, optional
             As in `add_images`.
         columns_from_path : str, optional
@@ -141,7 +142,8 @@ class Collection:
             `columns_from_path` is not a valid regular expression or
             names a reserved column; nothing is written.
         FileNotFoundError
-            If a path in `images` does not exist; nothing is written.
+            If a path in `images` does not exist, or `folder` does not
+            exist and `images` is None; nothing is written.
 
         Warns
         -----
@@ -169,6 +171,13 @@ class Collection:
                 f"{col.folder} already holds {', '.join(existing)}; open it "
                 "with Collection.open"
             )
+        if images is None:
+            if not col.folder.is_dir():
+                raise FileNotFoundError(
+                    f"{col.folder} does not exist: give the images, or "
+                    "images=[] for a collection without images"
+                )
+            images = col.folder
         sheet_path = col.folder / f"images.{sheet_format}"
         header, rows = col._new_rows(
             sheet_path,
@@ -401,7 +410,7 @@ class Collection:
 
     def add_images(
         self,
-        images: PathLike | Sequence[PathLike],
+        images: PathLike | Sequence[PathLike] | None = None,
         *,
         pattern: str | Sequence[str] | None = None,
         columns_from_path: str | None = None,
@@ -414,9 +423,10 @@ class Collection:
 
         Parameters
         ----------
-        images : str or Path, or a list of them
+        images : str or Path, or a list of them, optional
             A folder (its image files, directly inside it), a file
-            (taken as is) or a list of them.
+            (taken as is) or a list of them; None takes the collection
+            folder.
         pattern : str or list of str, optional
             Glob(s) replacing the folders' default, e.g.
             ``"**/*.tif"`` for subfolders; None takes the files with
@@ -450,6 +460,8 @@ class Collection:
             columns stay empty.
         """
         sheet, _ = self._read()
+        if images is None:
+            images = self._folder
         grid = read_grid(sheet.path)
         named = [i for i, name in enumerate(grid.header) if name]
         header = [grid.header[i] for i in named]
@@ -556,7 +568,7 @@ class Collection:
         sheet_path: Path,
         entries: Sequence[Entry],
         header: list[str],
-        images: PathLike | Sequence[PathLike] | None,
+        images: PathLike | Sequence[PathLike],
         pattern: str | Sequence[str] | None,
         rule: str | None,
     ) -> tuple[list[str], list[list[object]]]:
@@ -570,9 +582,7 @@ class Collection:
         }
         # the collection's own folders hold no new images
         skip = (self._folder / WORK_FOLDER, self._folder / EXPORTS_FOLDER)
-        found = (
-            [] if images is None else find_images(images, pattern, skip=skip)
-        )
+        found = find_images(images, pattern, skip=skip)
         found = [f for f in found if _same_file(f.path) not in known]
         names, columns, values = apply_rule(found, rule)
         files = [stored_path(f.path, self._folder) for f in found]
