@@ -445,7 +445,7 @@ def test_broken_yml_raises(particles_col: Collection) -> None:
 
 
 def test_empty_sheet(tmp_path: Path) -> None:
-    table = Collection.create(tmp_path / "col").status()
+    table = Collection.create(tmp_path / "col", images=[]).status()
     assert table.columns.tolist() == COLUMNS
     assert len(table) == 0
 

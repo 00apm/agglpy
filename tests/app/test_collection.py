@@ -63,7 +63,8 @@ def test_create_writes_sheet_yml_and_work_folder(
     assert list(t.columns) == H
     assert t["image"].tolist() == ["D7-017", "D7-019", "D7-021"]
     assert t["file"].tolist()[0] == "../raw/D7-017.tif"
-    assert t["include"].isna().all() and t["pixel_size_nm"].isna().all()
+    assert t["include"].tolist() == [True, True, True]
+    assert t["pixel_size_nm"].isna().all()
     assert yml(col).read_text(encoding="utf-8") == template()
 
 
@@ -78,7 +79,9 @@ def test_create_csv(tmp_path: Path, raw: Path) -> None:
     assert (col.folder / "images.csv").exists()
     assert not (col.folder / "images.xlsx").exists()
     assert col.sheet_path.name == "images.csv"
-    assert col.read_sheet()["image"].tolist() == ["D7-017", "D7-019", "D7-021"]
+    t = col.read_sheet()
+    assert t["image"].tolist() == ["D7-017", "D7-019", "D7-021"]
+    assert t["include"].tolist() == ["true", "true", "true"]
 
 
 def test_create_bad_sheet_format(tmp_path: Path, raw: Path) -> None:
@@ -101,10 +104,35 @@ def test_create_refuses_existing_files(
 
 
 def test_create_empty_collection(tmp_path: Path) -> None:
-    col = Collection.create(tmp_path / "a" / "col")
+    col = Collection.create(tmp_path / "a" / "col", images=[])
     assert list(col.read_sheet().columns) == H
     assert len(col.read_sheet()) == 0
     assert Collection.open(tmp_path / "a" / "col").params() == NEUTRAL
+
+
+def test_create_and_add_images_list_the_folder_by_default(
+    tmp_path: Path,
+) -> None:
+    folder = tmp_path / "analysis"
+    (folder / "S2").mkdir(parents=True)
+    for name in ("S1_01.tif", "S1_02.png", "S2/S2_01.tif"):
+        (folder / name).touch()
+    col = Collection.create(folder)
+    t = col.read_sheet()
+    assert t["image"].tolist() == ["S1_01", "S1_02"]
+    assert t["file"].tolist() == ["S1_01.tif", "S1_02.png"]
+    (folder / "S1_03.tif").touch()
+    assert col.add_images() == ["S1_03"]
+    assert col.add_images(
+        pattern="**/*.tif", columns_from_path=r"(?P<series>S\d)"
+    ) == ["S2_01"]
+    assert col.read_sheet()["series"].tolist() == [None, None, None, "S2"]
+
+
+def test_create_without_images_needs_the_folder(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match=r"images=\[\]"):
+        Collection.create(tmp_path / "missing")
+    assert not (tmp_path / "missing").exists()
 
 
 def test_create_with_rule(tmp_path: Path, raw: Path) -> None:
@@ -245,6 +273,7 @@ def test_add_images_skips_known_and_appends(
     t = col.read_sheet()
     assert t["image"].tolist() == ["D7-017", "D7-019", "D7-021", "D7-030"]
     assert t["file"].tolist()[3] == "../new/D7-030.tif"
+    assert t["include"].tolist()[3] is True
     assert col.add_images(raw) == []
 
 
@@ -387,7 +416,7 @@ def test_write_sheet_dropping_image_with_params(col: Collection) -> None:
 def test_exclude_and_include(col: Collection) -> None:
     col.exclude(["D7-017", "D7-021"], note="blurry")
     t = col.read_sheet().set_index("image")
-    assert t["include"].tolist() == [False, None, False]
+    assert t["include"].tolist() == [False, True, False]
     assert t["note"].tolist() == ["blurry", None, "blurry"]
     col.include("D7-021")
     t = col.read_sheet().set_index("image")
