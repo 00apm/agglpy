@@ -34,8 +34,13 @@ The documentation is at [agglpy.readthedocs.io](https://agglpy.readthedocs.io/en
 
 ## Installation
 
-Not yet on PyPI or conda-forge (planned). Version 0.5 installs from `develop`: see
-[Installation](https://agglpy.readthedocs.io/en/latest/getting-started/installation.html). To use the legacy version `v0.4.0`:
+Not yet on PyPI or conda-forge (planned). Version 0.5 installs from `develop`:
+
+```
+pip install https://github.com/00apm/agglpy/archive/refs/heads/develop.zip
+```
+
+To use the legacy version `v0.4.0`:
 
 ```
 pip install git+https://github.com/00apm/agglpy@v0.4.0
