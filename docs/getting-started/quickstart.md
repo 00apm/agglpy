@@ -184,7 +184,7 @@ sorted(p.name for p in folder.iterdir())
 
 ## With your own images
 
-- {doc}`/user-guide/how-to/adding-images`:
+- {doc}`/user-guide/how-to/creating-a-collection`:
   the sheet, your own columns, the pixel size.
 - {doc}`Detecting particles </user-guide/how-to/detecting>`: settings for
   your images.
