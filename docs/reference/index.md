@@ -5,4 +5,5 @@
 
 api/index
 agglpy-yml
+collection-status
 ```
