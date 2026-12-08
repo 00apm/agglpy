@@ -297,6 +297,16 @@ assert status["detection_state"].drop("sample-A_02").eq("up to date").all()
 assert col.detect()["outcome"].eq("skipped").all()
 # Their own ranges find more of the particles of sample B.
 assert all(found(n, col[n].particles) > two_ranges[n] for n in one_range)
+
+# The next page starts from this collection, rebuilt by the helper.
+names = col.status()["image"]
+here = col.status(), [col[name].params for name in names]
+page_folder = Path.cwd()
+os.chdir(tempfile.mkdtemp())
+rebuilt = example.after_detecting()
+assert rebuilt.status().equals(here[0]), (rebuilt.status(), here[0])
+assert [rebuilt[name].params for name in names] == here[1]
+os.chdir(page_folder)
 ```
 
 {doc}`Collection status </reference/collection-status>` lists every state

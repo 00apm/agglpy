@@ -4,9 +4,10 @@ Four real SEM images from ``tests/data/images`` under reader-world
 names. The docs never say what they are: each copy gets a made-up info
 bar (same place and size, made-up values) and keeps only its pixel size,
 as an ImageJ calibration; one is a PNG without calibration. The docs
-build writes the copies and a zip of them (``write``); the pages' hidden
-cells build the collection ``my-analysis`` from them (``start``,
-``after_creating``), so every page uses the same images.
+build writes the copies, a zip of them and the hand correction of
+``sample-B_01`` (``write``); the pages' hidden cells build the
+collection ``my-analysis`` from them (``start``, ``after_creating``,
+``after_detecting``), so every page uses the same images.
 """
 
 import io
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pandas as pd
 import tifffile
 from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
@@ -40,6 +42,23 @@ _CORRECTED = {
     "sample-B_01": "D7-017_fitting.csv",
     "sample-B_02": "D7-019_fitting.csv",
 }
+# the download of "Correcting the particles"
+CORRECTION = _REPO / "docs/_generated/sample-B_01_correction.csv"
+# the HCT ranges of "Detecting particles": every image, sample B's own
+RANGES = {
+    "A": [
+        dict(d_min=3, d_max=40, canny_threshold=220, accumulator_threshold=13),
+        dict(
+            d_min=40, d_max=340, canny_threshold=250, accumulator_threshold=24
+        ),
+    ],
+    "B": [
+        dict(d_min=3, d_max=60, canny_threshold=220, accumulator_threshold=13),
+        dict(
+            d_min=60, d_max=510, canny_threshold=250, accumulator_threshold=24
+        ),
+    ],
+}
 # the files of "Creating a collection" before images are added later
 FIRST = ["sample-A_01.tif", "sample-A_02.tif", "sample-B_01.png"]
 LATER = ["sample-B_02.tif"]
@@ -62,6 +81,7 @@ def write() -> None:
             info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info, content)
     _write_if_changed(ZIP, buffer.getvalue())
+    _write_if_changed(CORRECTION, _correction_csv("sample-B_01"))
 
 
 def start(folder: str = "my-analysis") -> None:
@@ -97,9 +117,36 @@ def after_creating(folder: str = "my-analysis") -> Collection:
     return col
 
 
+def after_detecting(folder: str = "my-analysis") -> Collection:
+    """Build the collection as "Detecting particles" leaves it.
+
+    The same calls as that page; its hidden check compares the two.
+    """
+    col = after_creating(folder)
+    col.set_params(
+        region={"bottom_fraction": 0.1}, hct={"ranges": RANGES["A"]}
+    )
+    for name in ["sample-B_01", "sample-B_02"]:
+        col.set_params(image=name, hct={"ranges": RANGES["B"]})
+    col.detect()
+    return col
+
+
 def corrected(image: str):
     """Return the circles of `image` corrected by hand (px)."""
     return read_particles(_REPO / "tests/data/particles" / _CORRECTED[image])
+
+
+def _correction_csv(image: str) -> bytes:
+    """Write the hand correction of `image` like Fiji's save circles."""
+    table = pd.read_csv(_REPO / "tests/data/particles" / _CORRECTED[image])
+    lines = ["Index,Type,X,Y,Width,Height"]
+    for i, row in enumerate(table.itertuples()):
+        bounds = ",".join(
+            f"{v:.4f}" for v in (row.X, row.Y, row.Width, row.Height)
+        )
+        lines.append(f"{i},{row.Type},{bounds}")
+    return ("\n".join(lines) + "\n").encode()
 
 
 def _example(name: str, source: str, wd: str, photo: str, date: str) -> bytes:

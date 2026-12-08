@@ -154,9 +154,7 @@ def _quickstart_zip(
     """Pack the Quickstart page as a notebook with its data files.
 
     The page stays the one source: the notebook is made from it at each
-    build, without the cells the page hides. The zip is written only
-    when its content changed (sphinx-autobuild rebuilds on every file
-    written under docs/).
+    build, without the cells the page hides.
     """
     import jupytext
     import nbformat
@@ -177,6 +175,23 @@ def _quickstart_zip(
     notebook.metadata.pop("file_format", None)
     files = {"quickstart.ipynb": nbformat.writes(notebook).encode()}
     files |= {p.name: p.read_bytes() for p in sorted(data.iterdir())}
+    _write_zip(files, target)
+
+
+def _fiji_zip(macros: Path, target: Path) -> None:
+    """Pack the Fiji macros in a folder ``agglpy/`` (for plugins/)."""
+    files = {
+        f"agglpy/{p.name}": p.read_bytes()
+        for p in sorted(macros.glob("*.ijm"))
+    }
+    _write_zip(files, target)
+
+
+def _write_zip(files: dict[str, bytes], target: Path) -> None:
+    """Write `files` as a zip, only when its content changed.
+
+    sphinx-autobuild rebuilds on every file written under docs/.
+    """
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, content in files.items():
@@ -235,6 +250,9 @@ def setup(app: object) -> None:
         # Read the Docs: this version's address, so the notebook's
         # links open the pages of the docs it came from
         os.environ.get("READTHEDOCS_CANONICAL_URL"),
+    )
+    _fiji_zip(
+        _DOCS.parent / "fiji", _DOCS / "_generated/agglpy-fiji-macros.zip"
     )
     # The example images of the how-to pages, made from the test images
     sys.path.insert(0, str(_DOCS / "_data"))
