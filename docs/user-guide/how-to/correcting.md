@@ -38,8 +38,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path("../../_data").resolve()))
 import make_my_analysis as example
 
-from agglpy.errors import CorrectionMismatchWarning
-
 os.chdir(tempfile.mkdtemp())
 example.after_detecting()
 ```
@@ -55,8 +53,9 @@ carry the circles into Fiji and back without rounding or shifting them.
 **Add the macros** (once):
 {download}`download agglpy-fiji-macros.zip <../../_generated/agglpy-fiji-macros.zip>`
 and unzip it into the `plugins` folder inside Fiji's installation folder.
-The zip holds a folder `agglpy` with the three macros. After a restart, Fiji lists them under
-Plugins > agglpy: *import circles*, *save circles* and *quicksave circles*.
+The zip holds a folder `agglpy` with the three macros. After a restart,
+Fiji lists them under Plugins > agglpy: *import circles*, *save circles*
+and *quicksave circles*.
 To run a macro by one key, add a shortcut: Plugins > Shortcuts >
 Add Shortcut…, then choose the macro and a key, for example F5.
 
@@ -65,7 +64,7 @@ Add Shortcut…, then choose the macro and a key, for example F5.
 1. Open the image file in Fiji: `my-analysis/sample-B_01.png`, the
    original, not a cut or resized copy, so that the circles fall on their
    particles.
-2. Run *import circles* and choose the detected circles,
+2. Run *import circles* and choose the .csv file of detected circles,
    `my-analysis/agglpy/sample-B_01/particles_hct.csv`. The circles are
    drawn on the image and listed in the ROI Manager, Fiji's list of
    selections.
@@ -73,41 +72,47 @@ Add Shortcut…, then choose the macro and a key, for example F5.
    - a false circle: click it, then *Delete* in the ROI Manager;
    - a circle of the wrong size or place: click it, drag it or its handles
      until it fits, then *Update* in the ROI Manager;
-   - a missed particle: draw it with the oval tool, holding Shift for a
-     circle, then press `t` to add it to the ROI Manager.
+   - a missed particle: with the point tool, click three points on its
+     edge, holding Shift from the second point on, then choose
+     Edit > Selection > Fit Circle and press `t` to add the circle to the
+     ROI Manager.
 4. Run *save circles*. It saves the circles of the ROI Manager as a CSV
-   file, named `sample-B_01_correction.csv`; save it in a new folder
+   file named `sample-B_01_correction.csv`. Save it in a new folder,
    `my-analysis/corrections/`, as {ref}`Import the correction
    <import-the-correction>` explains.
-5. Close the image without saving it: *import circles* removed its scale
+5. Close the image without saving it. *import circles* removed its scale
    (the pixel size), so that Fiji measures in pixels.
 
 :::{warning}
 Save the circles with *save circles*, not with ROI Manager > More >> >
-List: List rounds every circle to whole pixels, which moves the circles by
-up to half a pixel and changes their sizes in steps of two pixels.
+List. List rounds every circle to whole pixels, which lowers the accuracy
+of your correction.
 :::
 
-To keep a backup while you correct, run *quicksave circles*: it saves the
+To keep a backup while you correct, run *quicksave circles*. It saves the
 ROI Manager as `sample-B_01_correction.zip`, in a folder it asks for the
-first time. To go on later, open the zip
-with ROI Manager > More >> > Open…. agglpy reads only the CSV file.
+first time. To go on later, open the zip with ROI Manager > More >> >
+Open…. agglpy reads only the CSV file.
 
 ## Correct in another program
 
-Any program that can draw circles over an image works. Load the circles of
-`particles_hct.csv` into it, correct them and save them as a CSV file with
-the same columns: `id` (a unique whole number per circle), `x`, `y` and
-`r`, in pixels of the image file. agglpy places the centre of the top-left
-pixel at `x` = 0, `y` = 0. Some programs, ImageJ among them, place the
-corner of that pixel there, and its centre at 0.5: subtract 0.5 from their
-`x` and `y`. The Fiji macros make this shift themselves.
+Any program that gives the centres and radii of circles drawn over an
+image works. Load the circles of `particles_hct.csv` into it, correct them
+and save them as a CSV file with the same columns: `id` (a unique whole
+number per circle), `x`, `y` and `r`, in pixels of the image file.
+
+:::{note}
+agglpy places the centre of the top-left pixel at `x` = 0, `y` = 0. Some
+programs, ImageJ among them, place the corner of that pixel there, and its
+centre at 0.5. Subtract 0.5 from their `x` and `y`. The Fiji macros make
+this shift themselves.
+:::
 
 (import-the-correction)=
 ## Import the correction
 
-The corrected file can lie anywhere, but keep it in a folder of your own
-inside the collection, here `corrections/`:
+Place the correction files inside the collection folder, ideally in a
+folder of their own, here `corrections/`:
 
 ```
 my-analysis/
@@ -121,10 +126,12 @@ my-analysis/
 ```
 
 agglpy notes where the file is, so that it can tell when you change it.
-Inside the collection, that note stays valid when you move or copy the
-collection folder.
+Inside the collection, the note stays valid when you move or copy the
+collection folder. You can also keep the files anywhere else and give
+`import_particles()` their path. Keeping the two folders linked is then up
+to you, and the link breaks when you move either of them.
 
-To follow this guide without Fiji,
+To follow this guide without correcting the particles yourself,
 {download}`download sample-B_01_correction.csv <../../_generated/sample-B_01_correction.csv>`,
 a correction of `sample-B_01` made in Fiji, and save it in
 `my-analysis/corrections/`.
@@ -137,8 +144,8 @@ shutil.copy(example.CORRECTION, "my-analysis/corrections")
 ```
 
 `import_particles()` reads the corrected circles of one image, from the
-file *save circles* writes or from one with agglpy's columns `id`, `x`,
-`y`, `r` (it tells them apart by their columns), and reports what it did:
+file *save circles* writes or from one with the columns `id`, `x`, `y`,
+`r`, and reports what it did:
 
 ```{code-cell} python
 from agglpy import Collection
@@ -163,9 +170,9 @@ my-analysis/
 ```
 
 The record, `particles_corrected_record.yml`, notes the file the circles
-came from. From now on, agglpy uses the corrected circles of the image:
-`analyze()`, which groups the circles into agglomerates and measures them,
-takes them, and `detect()` leaves the image as it is.
+came from. From now on, `analyze()` uses the corrected circles of
+`sample-B_01` when it groups the circles into agglomerates and measures
+them.
 
 `status()` shows which circles each image uses:
 
@@ -188,51 +195,48 @@ assert detected.loc["sample-B_01", "outcome"] == "skipped"
 
 `sample-B_01` uses the corrected circles (`corrected`), the other
 detected images the detected ones (`hct`). `correction_state` is
-`up to date`: the correction matches its file in `corrections/`. The
-detected circles stay: {py:meth}`analyze(particle_set="hct")
-<agglpy.Collection.analyze>` uses them instead of the corrected ones.
+`up to date`, so the correction matches its file in `corrections/`.
 
-agglpy checks that the corrected circles belong to the image: when they
-match fewer than half of the detected circles, or some lie outside the
-image, `import_particles()` warns with `CorrectionMismatchWarning`.
+Each image keeps its detected circles too, and
+{py:meth}`analyze() <agglpy.Collection.analyze>` can choose between the
+two. `col.analyze(particle_set="corrected")` analyzes only the corrected
+images, and `col.analyze(particle_set="hct")` the detected circles of every
+image, the corrected images included.
 
 ## Change a correction
 
-To change a correction in Fiji, open the image and run *import circles*
-on `agglpy/sample-B_01/particles_corrected.csv` (it reads agglpy's
-format, not the file *save circles* writes), or open your backup zip.
-Correct, then run *save circles* into the same file,
-`corrections/sample-B_01_correction.csv`. The `correction_state` of the
-image in `status()` is now `source changed`: the file differs from the
-circles imported. Import it
-again with the same call:
+To change a correction, start from the corrected file and save the changes
+as a new version:
+
+1. In Fiji, open the image and run *import circles* on
+   `my-analysis/corrections/sample-B_01_correction.csv`.
+2. Correct the circles.
+3. Run *save circles* and save them as
+   `my-analysis/corrections/sample-B_01_correction_v2.csv`.
+
+Then import the new version:
 
 ```python
 col.import_particles(
-    "sample-B_01", "my-analysis/corrections/sample-B_01_correction.csv"
+    "sample-B_01", "my-analysis/corrections/sample-B_01_correction_v2.csv"
 )
 ```
 
-It replaces the correction. Save your changes into the file in
-`corrections/`, never into `particles_corrected.csv`: agglpy keeps a
-`particles_corrected.csv` changed by hand and replaces it only with
-`force=True`.
+It replaces the correction agglpy uses. The first version stays in
+`corrections/` as it was.
 
 ```{code-cell} python
 :tags: [remove-cell]
 
-# A change saved from Fiji: one circle fewer.
-source = Path("my-analysis/corrections/sample-B_01_correction.csv")
-source.write_text("".join(source.read_text().splitlines(True)[:-1]))
-assert col.status().set_index("image").loc["sample-B_01", "correction_state"] == "source changed"
-again = col.import_particles("sample-B_01", source)
+# Version 2 saved from Fiji: one circle fewer.
+v1 = Path("my-analysis/corrections/sample-B_01_correction.csv")
+v2 = v1.with_name("sample-B_01_correction_v2.csv")
+v2.write_text("".join(v1.read_text().splitlines(True)[:-1]))
+again = col.import_particles("sample-B_01", v2)
 assert again.loc[0, "outcome"] == "replaced", again
-assert col.status().set_index("image").loc["sample-B_01", "correction_state"] == "up to date"
-# The correction of another image warns.
-with warnings.catch_warnings(record=True) as caught:
-    warnings.simplefilter("always")
-    col.import_particles("sample-B_02", example.CORRECTION)
-assert [type(w.message) for w in caught] == [CorrectionMismatchWarning], caught
+status = col.status().set_index("image")
+assert status.loc["sample-B_01", "correction_state"] == "up to date"
+assert status.loc["sample-B_01", "particle_count"] == len(example.corrected("sample-B_01")) - 1
 ```
 
 {doc}`Collection status </reference/collection-status>` lists every state
