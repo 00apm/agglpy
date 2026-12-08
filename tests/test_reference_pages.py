@@ -1,0 +1,44 @@
+"""Reference pages list what the code has."""
+
+import dataclasses
+import re
+
+from agglpy import _yaml
+from agglpy.app._config import merge, to_params
+from agglpy.params import (
+    ClaheParams,
+    HCTRange,
+    PreprocessParams,
+    RegionParams,
+    RollingBallParams,
+)
+
+from support.paths import DOCS_DIR
+
+AGGLPY_YML = DOCS_DIR / "reference" / "agglpy-yml.md"
+# a key in the first column of a table: | `d_min` |
+TABLE_KEY = re.compile(r"^\| `(\w+)` \|", re.MULTILINE)
+YAML_BLOCK = re.compile(r"```yaml\n(.*?)```", re.DOTALL)
+
+
+def test_agglpy_yml_lists_every_setting() -> None:
+    text = AGGLPY_YML.read_text(encoding="utf-8")
+    classes = [
+        RegionParams,
+        PreprocessParams,
+        RollingBallParams,
+        ClaheParams,
+        HCTRange,
+    ]
+    fields = sorted(f.name for c in classes for f in dataclasses.fields(c))
+    assert sorted(TABLE_KEY.findall(text)) == fields
+
+
+def test_agglpy_yml_example_reads() -> None:
+    (block,) = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
+    data = _yaml.loads(block, "agglpy-yml.md", comments=False)
+    for name, entry in data["images"].items():
+        assert isinstance(name, str)
+        params, problems = to_params(merge(data["defaults"], entry))
+        assert problems == []
+        assert params is not None
