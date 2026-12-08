@@ -1,5 +1,8 @@
-// Draws the circles of an agglpy particle CSV (columns id, x, y, r in px)
-// on the active image and moves them into the ROI Manager for correction.
+// Draws the circles of a CSV on the active image and moves them into the
+// ROI Manager for correction. Reads an agglpy particle CSV (columns id, x,
+// y, r in px) or the CSV of save_circles.ijm (Index, Type, X, Y, Width,
+// Height: bounding boxes in ImageJ's coordinates), so a saved correction
+// can be corrected again.
 //
 // Coordinates: agglpy puts pixel centres at whole numbers, ImageJ puts
 // pixel corners there, so every centre moves by +0.5 px (agglpy's ImageJ
@@ -17,18 +20,46 @@ if (nImages == 0)
 if (roiManager("count") > 0)
     exit("The ROI Manager is not empty: save or reset it first.");
 image = getImageID();
-path = File.openDialog("particles_hct.csv of " + getTitle());
+path = File.openDialog("Circles for " + getTitle());
 
 // a table of its own (named after the file): the Results table stays as it is
 Table.open(path);
 table = Table.title;
 columns = "," + replace(Table.headings(table), "\t", ",") + ",";
-if (indexOf(columns, ",x,") < 0 || indexOf(columns, ",y,") < 0 || indexOf(columns, ",r,") < 0)
-    exit("No columns x, y, r in " + path);
-xs = Table.getColumn("x", table);
-ys = Table.getColumn("y", table);
-rs = Table.getColumn("r", table);
 n = Table.size(table);
+if (indexOf(columns, ",x,") >= 0 && indexOf(columns, ",y,") >= 0
+        && indexOf(columns, ",r,") >= 0) {
+    xs = Table.getColumn("x", table);
+    ys = Table.getColumn("y", table);
+    rs = Table.getColumn("r", table);
+} else if (indexOf(columns, ",X,") >= 0 && indexOf(columns, ",Y,") >= 0
+        && indexOf(columns, ",Width,") >= 0 && indexOf(columns, ",Height,") >= 0) {
+    // bounding boxes: centres moved to agglpy's coordinates (the drawing
+    // below moves them back); ovals only, each as a circle of its mean
+    // diameter, other shapes left out
+    typed = indexOf(columns, ",Type,") >= 0;
+    xs = newArray(n);
+    ys = newArray(n);
+    rs = newArray(n);
+    m = 0;
+    for (i = 0; i < n; i++) {
+        if (!typed || Table.getString("Type", i, table) == "Oval") {
+            w = Table.get("Width", i, table);
+            h = Table.get("Height", i, table);
+            xs[m] = Table.get("X", i, table) + w / 2 - 0.5;
+            ys[m] = Table.get("Y", i, table) + h / 2 - 0.5;
+            rs[m] = (w + h) / 4;
+            m++;
+        }
+    }
+    if (m < n)
+        print((n - m) + " shapes other than ovals left out");
+    xs = Array.trim(xs, m);
+    ys = Array.trim(ys, m);
+    rs = Array.trim(rs, m);
+    n = m;
+} else
+    exit("No columns x, y, r or X, Y, Width, Height in " + path);
 close(table);
 
 // optional undo keys keep deleted circles in this temp folder: they
