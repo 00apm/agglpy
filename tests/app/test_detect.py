@@ -143,14 +143,16 @@ def test_unreadable_image_is_an_error_row(particles_col: Collection) -> None:
     assert not work(particles_col, "D7-018").exists()
 
 
-@NOT_DONE
 def test_correction_skips_and_force_keeps_it(
     particles_col: Collection,
 ) -> None:
     particles_col.detect(progress=False)
     corrected = work(particles_col, "D7-017") / "particles_corrected.csv"
     corrected.write_bytes(b"id,x,y,r\n1,10,10,5\n")
-    rep = particles_col.detect(progress=False)
+    # a correction is meant to stay: its skip is no work left undone
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        rep = particles_col.detect(progress=False)
     assert rep["outcome"].tolist() == ["skipped"] * 3
     assert rep["message"][0] == (
         "has a correction; force=True re-detects (the correction is kept)"

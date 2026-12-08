@@ -41,6 +41,12 @@ from agglpy.logger import logger
 
 __all__ = ["run", "warn_if_lossy"]
 
+_HAS_CORRECTION = (
+    "has a correction; force=True re-detects (the correction is kept)"
+)
+# Skips the batch summary leaves out of its count of images not done
+_INTENDED_SKIPS = {"up to date", _HAS_CORRECTION}
+
 # How a person's particles_hct.csv is named in the report: now / after
 _KEPT = {
     "edited outside agglpy": (
@@ -126,8 +132,8 @@ def _summaries(
     counts = {"skipped": 0, "kept": 0, "error": 0}
     for row in rows:
         outcome = row["outcome"]
-        # up-to-date skips are a normal resume, not work left undone
-        if outcome in counts and row["message"] != "up to date":
+        # an up-to-date image or a correction is no work left undone
+        if outcome in counts and row["message"] not in _INTENDED_SKIPS:
             counts[str(outcome)] += 1
     if any(counts.values()):
         listed = ", ".join(f"{n} {o}" for o, n in counts.items() if n)
@@ -162,12 +168,7 @@ def _one(
         # first match decides: a correction, a person's file, up to date
         if (work / CORRECTED_CSV).is_file():
             if not force:
-                return _row(
-                    name,
-                    "skipped",
-                    "has a correction; force=True re-detects (the "
-                    "correction is kept)",
-                )
+                return _row(name, "skipped", _HAS_CORRECTION)
             message = "the correction is kept and stays in use"
         else:
             hct = inspect(work / HCT_CSV, work / HCT_RECORD, DetectionRecord)

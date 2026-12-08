@@ -752,7 +752,7 @@ class Collection:
         -----
         IncompleteRunWarning
             If an image ended ``kept``, ``error`` or ``skipped`` for
-            any reason but ``up to date``.
+            any reason but ``up to date`` or ``has a correction``.
         LossyImageWarning
             If an image file is JPEG-compressed.
 
