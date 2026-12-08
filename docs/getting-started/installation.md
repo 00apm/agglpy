@@ -56,7 +56,9 @@ conda install -c conda-forge jupyterlab
 :::::
 
 Then start it with `jupyter lab`; it opens in your web browser. VS Code
-with its Jupyter extension works too.
+with its Jupyter extension works too. Jupyter's
+[installation guide](https://jupyter.org/install) covers the other ways to
+install it.
 ::::::
 
 Next, the {doc}`Quickstart </getting-started/quickstart>` shows how to
