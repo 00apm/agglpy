@@ -2,9 +2,10 @@
 
 `agglpy.yml`, in the collection folder, holds the detection settings of the
 collection's images. `Collection.create()` writes it with every setting at
-its default; `set_params()`, `reset_params()` and `Preview.keep()` change
-it, and you can edit it in a text editor. agglpy keeps your comments when it
-writes to the file. Lengths are in pixels.
+its default and no diameter ranges yet; `set_params()`, `reset_params()`
+and `Preview.keep()` change it, and you can edit it in a text editor.
+agglpy keeps your comments when it writes to the file. Lengths are in
+pixels.
 {doc}`Detecting particles </user-guide/how-to/detecting>` shows how the
 settings are used.
 
@@ -18,7 +19,7 @@ defaults:
     bottom_fraction: 0.07
   preprocess:
     median_blur: 5
-    rolling_ball: {radius: 50, light_background: false, presmooth: true}
+    rolling_ball: {radius: 200, light_background: false, presmooth: true}
     clahe: {clip_limit: 2.0, tile_grid: [8, 8]}
   hct:
     ranges:
@@ -96,4 +97,4 @@ At least one range is needed.
 | `d_max` | required | Largest diameter searched, in pixels, above `d_min` |
 | `min_dist_ratio` | `0.4` | Minimum distance between the centres of two circles, as a fraction of the largest radius, `d_max` / 2 |
 | `canny_threshold` | `200` | How sharp an edge must be to count (the upper threshold of the Canny edge detector) |
-| `accumulator_threshold` | `15` | How much of a circle's outline must be found before the circle is accepted |
+| `accumulator_threshold` | `15` | Votes a circle's centre needs before the circle is accepted; lower values find more circles, and more false ones |

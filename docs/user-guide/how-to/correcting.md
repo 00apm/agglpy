@@ -49,13 +49,13 @@ example.after_detecting()
 [Fiji](https://imagej.net/software/fiji/) is a free program for
 scientific images, built on ImageJ. Install it as its
 [download page](https://imagej.net/software/fiji/downloads) describes.
-agglpy comes with three Fiji macros, small scripts that Fiji runs, which
-carry the circles into Fiji and back without changing them.
+agglpy provides three Fiji macros, small scripts that Fiji runs, which
+carry the circles into Fiji and back without rounding or shifting them.
 
 **Add the macros** (once):
 {download}`download agglpy-fiji-macros.zip <../../_generated/agglpy-fiji-macros.zip>`
-and unzip it into the `plugins` folder of Fiji, so that `plugins/agglpy/`
-holds the three macros. After a restart, Fiji lists them under
+and unzip it into the `plugins` folder inside Fiji's installation folder.
+The zip holds a folder `agglpy` with the three macros. After a restart, Fiji lists them under
 Plugins > agglpy: *import circles*, *save circles* and *quicksave circles*.
 To run a macro by one key, add a shortcut: Plugins > Shortcuts >
 Add Shortcut…, then choose the macro and a key, for example F5.
@@ -76,7 +76,7 @@ Add Shortcut…, then choose the macro and a key, for example F5.
    - a missed particle: draw it with the oval tool, holding Shift for a
      circle, then press `t` to add it to the ROI Manager.
 4. Run *save circles*. It saves the circles of the ROI Manager as a CSV
-   file, named `sample-B_01_correction.csv`; save it in
+   file, named `sample-B_01_correction.csv`; save it in a new folder
    `my-analysis/corrections/`, as {ref}`Import the correction
    <import-the-correction>` explains.
 5. Close the image without saving it: *import circles* removed its scale
@@ -89,7 +89,8 @@ up to half a pixel and changes their sizes in steps of two pixels.
 :::
 
 To keep a backup while you correct, run *quicksave circles*: it saves the
-ROI Manager as `sample-B_01_correction.zip`. To go on later, open the zip
+ROI Manager as `sample-B_01_correction.zip`, in a folder it asks for the
+first time. To go on later, open the zip
 with ROI Manager > More >> > Open…. agglpy reads only the CSV file.
 
 ## Correct in another program
@@ -100,13 +101,13 @@ the same columns: `id` (a unique whole number per circle), `x`, `y` and
 `r`, in pixels of the image file. agglpy places the centre of the top-left
 pixel at `x` = 0, `y` = 0. Some programs, ImageJ among them, place the
 corner of that pixel there, and its centre at 0.5: subtract 0.5 from their
-`x` and `y`.
+`x` and `y`. The Fiji macros make this shift themselves.
 
 (import-the-correction)=
 ## Import the correction
 
-Keep the corrected files in a folder of your own inside the collection,
-here `corrections/`:
+The corrected file can lie anywhere, but keep it in a folder of your own
+inside the collection, here `corrections/`:
 
 ```
 my-analysis/
@@ -135,8 +136,9 @@ Path("my-analysis/corrections").mkdir()
 shutil.copy(example.CORRECTION, "my-analysis/corrections")
 ```
 
-`import_particles()` reads the corrected circles of one image and reports
-what it did:
+`import_particles()` reads the corrected circles of one image, from the
+file *save circles* writes or from one with agglpy's columns `id`, `x`,
+`y`, `r` (it tells them apart by their columns), and reports what it did:
 
 ```{code-cell} python
 from agglpy import Collection
@@ -190,17 +192,19 @@ detected images the detected ones (`hct`). `correction_state` is
 detected circles stay: {py:meth}`analyze(particle_set="hct")
 <agglpy.Collection.analyze>` uses them instead of the corrected ones.
 
-agglpy checks that the corrected circles belong to the image: when fewer
-than half of the detected circles are among them, or some lie outside the
+agglpy checks that the corrected circles belong to the image: when they
+match fewer than half of the detected circles, or some lie outside the
 image, `import_particles()` warns with `CorrectionMismatchWarning`.
 
 ## Change a correction
 
 To change a correction in Fiji, open the image and run *import circles*
-on `agglpy/sample-B_01/particles_corrected.csv`, or open your backup zip.
+on `agglpy/sample-B_01/particles_corrected.csv` (it reads agglpy's
+format, not the file *save circles* writes), or open your backup zip.
 Correct, then run *save circles* into the same file,
-`corrections/sample-B_01_correction.csv`. `status()` now reports
-`source changed`: the file differs from the circles imported. Import it
+`corrections/sample-B_01_correction.csv`. The `correction_state` of the
+image in `status()` is now `source changed`: the file differs from the
+circles imported. Import it
 again with the same call:
 
 ```python

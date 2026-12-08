@@ -72,8 +72,9 @@ col = Collection("my-analysis")
 col.set_params(hct={"ranges": [{"d_min": 3, "d_max": 340}]})
 ```
 
-`set_params()` writes the settings into `agglpy.yml`, the settings file in
-the collection folder. Settings written this way apply to every image. You
+`Collection("my-analysis")` opens the collection created on the previous
+page. `set_params()` writes the settings into `agglpy.yml`, the settings
+file in the collection folder. Settings written this way apply to every image. You
 can also edit the file in a text editor: agglpy keeps your comments when it
 writes to it. {doc}`agglpy.yml </reference/agglpy-yml>` lists every
 setting with its default.
@@ -175,7 +176,9 @@ ranges should meet at their limits, so that every size is searched.
 search, in this order: `median_blur` smooths the noise (the size of the
 filter in pixels, an odd number), `rolling_ball` evens out an uneven
 background, and `clahe` raises the local contrast. All three are off by
-default.
+default; `set_params(preprocess={"median_blur": 5})`, for example, turns
+the first one on, and {doc}`agglpy.yml </reference/agglpy-yml>` lists the
+values of each.
 
 In the images of the collection `my-analysis`, two ranges with thresholds
 of their own find more of the primary particles than the one range of the
@@ -219,7 +222,7 @@ What agglpy adds: the sizes are diameters, the minimum distance between
 centres follows the size of the range, and the circles of all ranges go
 into one table. A particle larger than a range is found by that range at
 its largest radius; when another range found the particle too, agglpy drops
-that circle. The region and the preprocessing are applied to the image
+the circle at the largest radius. The region and the preprocessing are applied to the image
 before the HCT detection.
 
 ### Finding good values
