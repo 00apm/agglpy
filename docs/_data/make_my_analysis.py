@@ -55,7 +55,7 @@ RANGES = {
     "B": [
         dict(d_min=3, d_max=60, canny_threshold=220, accumulator_threshold=13),
         dict(
-            d_min=60, d_max=510, canny_threshold=250, accumulator_threshold=24
+            d_min=60, d_max=250, canny_threshold=250, accumulator_threshold=24
         ),
     ],
 }

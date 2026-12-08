@@ -246,7 +246,7 @@ of one image; here the images of sample B get larger ranges:
 ```{code-cell} python
 ranges_b = [
     dict(d_min=3, d_max=60, canny_threshold=220, accumulator_threshold=13),
-    dict(d_min=60, d_max=510, canny_threshold=250, accumulator_threshold=24),
+    dict(d_min=60, d_max=250, canny_threshold=250, accumulator_threshold=24),
 ]
 for name in ["sample-B_01", "sample-B_02"]:
     col.set_params(image=name, hct={"ranges": ranges_b})
