@@ -75,7 +75,8 @@ Add Shortcut…, then choose the macro and a key, for example F5.
    - a missed particle: with the point tool, click three points on its
      edge, holding Shift from the second point on, then choose
      Edit > Selection > Fit Circle and press `t` to add the circle to the
-     ROI Manager.
+     ROI Manager. Give Fit Circle a shortcut too, as for the macros: you
+     will use it for every missed particle.
 4. Run *save circles*. It saves the circles of the ROI Manager as a CSV
    file named `sample-B_01_correction.csv`. Save it in a new folder,
    `my-analysis/corrections/`, as {ref}`Import the correction
@@ -189,7 +190,7 @@ assert status.loc["sample-B_01", "particle_set"] == "corrected"
 assert status.loc["sample-B_01", "correction_state"] == "up to date"
 assert status.drop(["sample-A_02", "sample-B_01"])["particle_set"].eq("hct").all()
 with warnings.catch_warnings():
-    warnings.simplefilter("ignore")  # IncompleteRunWarning: 1 skipped
+    warnings.simplefilter("error")  # a corrected image skips quietly
     detected = col.detect().set_index("image")
 assert detected.loc["sample-B_01", "outcome"] == "skipped"
 ```
