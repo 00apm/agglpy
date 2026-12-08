@@ -9,6 +9,7 @@ import io
 import os
 import re
 import shutil
+import sys
 import tempfile
 import zipfile
 from importlib.metadata import version as _version
@@ -226,7 +227,7 @@ _page_kernels()
 
 
 def setup(app: object) -> None:
-    """Make the Quickstart download before Sphinx reads the pages."""
+    """Make the downloads before Sphinx reads the pages."""
     _quickstart_zip(
         _DOCS / "getting-started/quickstart.md",
         _DOCS / "_data/quickstart",
@@ -235,3 +236,8 @@ def setup(app: object) -> None:
         # links open the pages of the docs it came from
         os.environ.get("READTHEDOCS_CANONICAL_URL"),
     )
+    # The example images of the how-to pages, made from the test images
+    sys.path.insert(0, str(_DOCS / "_data"))
+    import make_my_analysis
+
+    make_my_analysis.write()

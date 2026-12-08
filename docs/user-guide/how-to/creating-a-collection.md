@@ -13,43 +13,44 @@ analysis:
 
 1. create the collection from the folder;
 2. describe the images in the sheet, with your own columns;
-3. check the pixel size of each image;
+3. set the pixel size of each image;
 4. choose the images to analyse;
 5. add more images later.
+
+To follow the steps yourself,
+{download}`download the example images <../../_generated/agglpy-example-images.zip>`
+and unzip them into a folder `my-analysis`; keep `sample-B_02.tif` aside
+for the last step.
 
 ```{code-cell} python
 :tags: [remove-cell]
 
-# A folder of images as the reader has it: copies of the Quickstart image
-# under the names of a measurement, one exported as PNG without its
-# calibration.
+# The folder as the reader has it: the example images of the docs, one
+# exported as PNG without its calibration (docs/_data/make_my_analysis.py).
 import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
-import cv2
+sys.path.insert(0, str(Path("../../_data").resolve()))
+import make_my_analysis as example
 
-source = Path("../../_data/quickstart/sem-image.tif").resolve()
 os.chdir(tempfile.mkdtemp())
-Path("my-analysis").mkdir()
-for name in ["sample-A_01", "sample-A_02", "sample-B_01"]:
-    shutil.copy(source, f"my-analysis/{name}.tif")
-cv2.imwrite("my-analysis/sample-B_02.png", cv2.imread(str(source), 0))
+example.start()
 ```
 
 ## Create the collection from a folder of images
 
 Here the images chosen for the analysis were copied into a folder of
-their own, `my-analysis`: two images of each of two samples, one of them
+their own, `my-analysis`: two images of sample A and one of sample B,
 exported as PNG:
 
 ```
 my-analysis/
     sample-A_01.tif
     sample-A_02.tif
-    sample-B_01.tif
-    sample-B_02.png
+    sample-B_01.png
 ```
 
 `create()` makes this folder a collection and lists every image in it:
@@ -87,18 +88,18 @@ Each image gets its name from the file name.
 
 ## Describe your images: your own columns
 
-You can add information about your images to the sheet: the sample,
-experimental conditions such as a temperature, the date of the measurement,
-your own groups of images. Any column you add is yours: agglpy reads it and
-carries it into the results, where it selects images and groups the
+You can add information about your images to the sheet: the sample name,
+experimental conditions (temperature, velocity), the date of the
+measurement. Any column you add is yours: agglpy reads it and carries it
+into the results, where your columns select images and group the
 statistics.
 
 Type the columns into `images.xlsx` in Excel, or set them from Python:
 
 ```{code-cell} python
 sheet = col.read_sheet()
-sheet["sample"] = ["sample-A", "sample-A", "sample-B", "sample-B"]
-sheet["temperature_C"] = [800, 800, 900, 900]
+sheet["sample"] = ["sample-A", "sample-A", "sample-B"]
+sheet["temperature_C"] = [800, 800, 900]
 col.write_sheet(sheet)
 ```
 
@@ -111,15 +112,15 @@ in Excel before running code that changes it.
 :tags: [remove-cell]
 
 sheet = col.read_sheet()
-assert sheet["include"].tolist() == [True] * 4
-assert list(sheet["sample"]) == ["sample-A", "sample-A", "sample-B", "sample-B"]
-assert list(sheet["temperature_C"].astype(int)) == [800, 800, 900, 900]
+assert sheet["include"].tolist() == [True] * 3
+assert list(sheet["sample"]) == ["sample-A", "sample-A", "sample-B"]
+assert list(sheet["temperature_C"].astype(int)) == [800, 800, 900]
 ```
 
-## Check the pixel size
+## Set the pixel size
 
-The results come out in physical units, so agglpy needs the size of a pixel
-of each image. By default agglpy tries to read it from the image file: the
+The results are given in physical units, so agglpy needs the size of a
+pixel of each image. By default agglpy tries to read it from the image file: the
 tags written by Zeiss and Thermo Fisher (FEI) microscopes, or an ImageJ
 calibration.
 
@@ -129,13 +130,13 @@ calibration.
 col.status()[["image", "pixel_size_nm", "pixel_size_source"]]
 ```
 
-`sample-B_02.png` has none: the export to PNG dropped it. Enter it in the
-sheet's `pixel_size_nm` column, in nanometres, as the microscope reports it
-for that image (a value in the sheet also replaces one read from the file):
+`sample-B_01.png` has no pixel size: the export to PNG dropped it. Enter
+it in the sheet's `pixel_size_nm` column, in nanometres, as the microscope
+reports it for that image (a value in the sheet also replaces one read from the file):
 
 ```{code-cell} python
 sheet = col.read_sheet()
-sheet.loc[sheet["image"] == "sample-B_02", "pixel_size_nm"] = 39.09
+sheet.loc[sheet["image"] == "sample-B_01", "pixel_size_nm"] = 39.06
 col.write_sheet(sheet)
 
 col.status()[["image", "pixel_size_nm", "pixel_size_source"]]
@@ -146,8 +147,8 @@ col.status()[["image", "pixel_size_nm", "pixel_size_source"]]
 
 # The text above says the PNG has no pixel size until the sheet gives it.
 status = col.status().set_index("image")
-assert status.loc["sample-B_02", "pixel_size_source"] == "images.xlsx"
-assert (status.loc["sample-A_01":"sample-B_01", "pixel_size_source"]
+assert status.loc["sample-B_01", "pixel_size_source"] == "images.xlsx"
+assert (status.loc[["sample-A_01", "sample-A_02"], "pixel_size_source"]
         == "image file").all()
 ```
 
@@ -158,7 +159,7 @@ A new image has `include` true: it is analysed. To leave one out, set its
 why:
 
 ```{code-cell} python
-col.exclude("sample-A_02", note="charging")
+col.exclude("sample-A_02", note="poor quality")
 ```
 
 `include()` takes it back. The image stays in the collection either way.
@@ -166,15 +167,17 @@ col.exclude("sample-A_02", note="charging")
 ## Add more images later
 
 When new images arrive in the collection folder, `add_images()` adds the
-files that are not yet in the sheet. When the file names hold information about the
-images, agglpy can fill a column from them as it lists the images:
+files that are not yet in the sheet.
+
+When the file names hold information about the images, agglpy can fill a
+column from them as it lists the images:
 `columns_from_path` takes a regular expression, and its named group
 (`sample` here) fills the column of that name:
 
 ```{code-cell} python
 :tags: [remove-cell]
 
-shutil.copy(source, "my-analysis/sample-C_01.tif")
+example.add_later()
 ```
 
 ```{code-cell} python
@@ -186,8 +189,15 @@ col.read_sheet()
 :tags: [remove-cell]
 
 sheet = col.read_sheet().set_index("image")
-assert sheet.loc["sample-C_01", "sample"] == "sample-C"
-assert sheet.loc["sample-A_02", "note"] == "charging"
+assert sheet.loc["sample-B_02", "sample"] == "sample-B"
+assert sheet.loc["sample-A_02", "note"] == "poor quality"
+
+# The next pages start from this collection, rebuilt by the helper.
+here, page_folder = col.read_sheet(), Path.cwd()
+os.chdir(tempfile.mkdtemp())
+rebuilt = example.after_creating().read_sheet()
+assert rebuilt.equals(here), (rebuilt, here)
+os.chdir(page_folder)
 ```
 
 ## Other folder layouts
@@ -244,7 +254,7 @@ for path in ["sem-images/sample-A_01.tif",
              "nested/sample-A/sample-A_01.tif",
              "nested/sample-B/sample-B_01.tif"]:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(source, path)
+    shutil.copy(example.IMAGES / "sample-A_01.tif", path)
 other = Collection.create("my-collection", "sem-images")
 assert list(other.read_sheet()["file"]) == ["../sem-images/sample-A_01.tif"]
 nested = Collection.create(
