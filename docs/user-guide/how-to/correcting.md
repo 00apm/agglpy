@@ -143,9 +143,10 @@ Path("my-analysis/corrections").mkdir()
 shutil.copy(example.CORRECTION, "my-analysis/corrections")
 ```
 
-`import_particles()` reads the corrected circles of one image, from the
-file *save circles* writes or from one with the columns `id`, `x`, `y`,
-`r`, and reports what it did:
+`import_particles()` reads the corrected circles of one image from a CSV
+file with one row per circle, either with the columns `id`, `x`, `y`, `r`
+or with Fiji's columns `X`, `Y`, `Width`, `Height` (the circle's bounding
+box), and reports what it did:
 
 ```{code-cell} python
 from agglpy import Collection
