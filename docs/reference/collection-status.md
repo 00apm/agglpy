@@ -50,15 +50,17 @@ A pixel size in the sheet comes before one read from the image file
 (status-particle-set)=
 ## `particle_set`
 
-A correction comes before the detection. `analyze(particle_set=…)` can
-choose the other set
+Which circles `analyze()` uses for the image by default. These are the
+corrected circles where the image has a correction, otherwise the detected
+ones.
+`analyze(particle_set=…)` can choose the other set
 ({doc}`Correcting the particles </user-guide/how-to/correcting>`).
 
 | Label | Meaning | What to do |
 |---|---|---|
 | `corrected` | The circles imported by `import_particles()`, `particles_corrected.csv` | Nothing |
 | `hct` | The circles found by `detect()`, `particles_hct.csv` | Nothing |
-| `none` | Neither file | Run `detect()`, or import a correction |
+| `none` | The image has neither file, so it has no circles yet | Run `detect()`, or import a correction |
 
 (status-detection-state)=
 ## `detection_state`
