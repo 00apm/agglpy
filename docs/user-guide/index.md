@@ -4,12 +4,12 @@
 :caption: How-to guides
 :maxdepth: 1
 
-how-to/adding-images
+how-to/creating-a-collection
 how-to/detecting
 how-to/correcting
 how-to/results
 how-to/drawings
-how-to/recipes/index
+how-to/examples/index
 ```
 
 ```{toctree}

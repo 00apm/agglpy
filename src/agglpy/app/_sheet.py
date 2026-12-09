@@ -4,7 +4,7 @@
 ``validate`` checks them and lists every problem by row and column in
 one ``SheetError``. User columns (any column that is not a fixed one)
 are kept as stored; ``typed_user_columns`` gives their typed view.
-See :doc:`/user-guide/how-to/adding-images`.
+See :doc:`/user-guide/how-to/creating-a-collection`.
 """
 
 import csv

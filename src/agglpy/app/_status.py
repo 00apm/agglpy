@@ -1,7 +1,7 @@
 """``Collection.status``: where each image's particles come from.
 
 Read-only: every value is worked out from the files as they are now.
-See :doc:`/user-guide/how-to/detecting`.
+See :doc:`/reference/collection-status`.
 """
 
 import unicodedata
@@ -49,6 +49,7 @@ __all__ = [
     "DetectionState",
     "ImageFacts",
     "ImageFileState",
+    "ParticleSet",
     "image_facts",
     "pixel_size",
     "table",
@@ -78,6 +79,8 @@ _DTYPES = {
 # The labels of the status columns, listed once so that mypy checks
 # every comparison with them
 ImageFileState = Literal["ok", "missing", "unreadable"]
+# "none" in the table = no particles
+ParticleSet = Literal["corrected", "hct"]
 DetectionState = Literal[
     "params not set",
     "not detected",
@@ -168,7 +171,7 @@ class ImageFacts:
         return self.corrected if self.corrected is not None else self.hct
 
     @property
-    def particle_set(self) -> Literal["corrected", "hct"] | None:
+    def particle_set(self) -> ParticleSet | None:
         """The set in use; None without particles."""
         if self.corrected is not None:
             return "corrected"
