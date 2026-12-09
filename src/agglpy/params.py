@@ -222,11 +222,8 @@ class RollingBallParams:
     Attributes
     ----------
     radius : float
-        Ball radius in px, > 0. Larger than the largest particle for a
-        pure background estimate; a smaller ball also goes inside
-        large particles and raises the contrast within them. The time
-        grows with radius² (about 50 s at 50 px on a 3072 x 2074
-        image).
+        Ball radius in px, > 0. The time grows with radius² (about
+        50 s at 50 px on a 3072 x 2074 image).
     light_background : bool, default False
         True if the particles are darker than the background: the
         image is inverted, its background subtracted and the result
