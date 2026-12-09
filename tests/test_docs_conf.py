@@ -3,6 +3,7 @@
 import json
 import os
 import runpy
+import tempfile
 import types
 import zipfile
 from pathlib import Path
@@ -15,8 +16,11 @@ from support.paths import DOCS_DIR
 
 @pytest.fixture
 def conf(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
-    # conf.py sets IPYTHONDIR; monkeypatch puts the old value back
+    # conf.py sets IPYTHONDIR and TMPDIR: monkeypatch puts the old
+    # values back, and the folders conf.py makes go to tmp_path
     monkeypatch.setenv("IPYTHONDIR", str(tmp_path / "ipython"))
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     return runpy.run_path(str(DOCS_DIR / "conf.py"))
 
 
@@ -145,3 +149,14 @@ def test_page_kernels_show_figures_at_their_size_and_no_bars(
     (startup,) = c.InteractiveShellApp.exec_lines
     exec(startup, {})
     assert tqdm.auto.tqdm(total=1, disable=False).disable
+
+
+def test_page_kernels_work_in_one_emptied_folder(
+    conf: dict, tmp_path: Path
+) -> None:
+    # the fixture ran conf.py once; a second build empties the folder
+    pages = Path(os.environ["TMPDIR"])
+    assert pages == tmp_path / "agglpy-docs-pages"
+    (pages / "tmp_left_by_a_page").mkdir()
+    runpy.run_path(str(DOCS_DIR / "conf.py"))
+    assert list(pages.iterdir()) == []

@@ -224,8 +224,17 @@ def _page_kernels() -> None:
     after ``%matplotlib inline``, as in a Jupyter session; the kernels
     read this setting from their IPython folder. No tight bounding box:
     an agglpy figure keeps its size in px, as in a notebook.
+
+    The pages work in temporary folders (``tempfile.mkdtemp()``); the
+    kernels make them in one folder, emptied at every build.
     """
-    ipython_dir = Path(tempfile.gettempdir()) / "agglpy-docs-ipython"
+    temp = Path(tempfile.gettempdir())
+    pages = temp / "agglpy-docs-pages"
+    shutil.rmtree(pages, ignore_errors=True)
+    pages.mkdir()
+    # tempfile reads TMPDIR first on every OS; the kernels inherit it
+    os.environ["TMPDIR"] = str(pages)
+    ipython_dir = temp / "agglpy-docs-ipython"
     config = ipython_dir / "profile_default" / "ipython_kernel_config.py"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text(
