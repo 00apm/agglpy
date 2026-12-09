@@ -47,12 +47,16 @@ defaults:
   hct:
     ranges:
     - {d_min: 3, d_max: 68, min_dist_ratio: 0.4, canny_threshold: 120, accumulator_threshold: 15}
-    - {d_min: 68, d_max: 300, canny_threshold: 180, accumulator_threshold: 23}
+    - {d_min: 68, d_max: 300, min_dist_ratio: 0.4, canny_threshold: 180, accumulator_threshold: 23}
 images:
   sample-B_02:
     preprocess:
       median_blur: 3
       rolling_ball: null
+    hct:
+      ranges:
+      - {d_min: 3, d_max: 60, min_dist_ratio: 0.4, canny_threshold: 220, accumulator_threshold: 13}
+      - {d_min: 60, d_max: 250, min_dist_ratio: 0.4, canny_threshold: 250, accumulator_threshold: 24}
   sample-A_02:
     region:
       bottom_fraction: 0.1
@@ -68,10 +72,34 @@ takes its value from the layer below:
 3. `images`: under an image's name, only what differs for that image.
 
 A mapping is merged key by key; a list (`ranges`, `tile_grid`) replaces
-the list below it as a whole; `null` switches a step off. A range list
-under `images` therefore takes nothing from the ranges under `defaults`: a
-range written there without `canny_threshold` gets agglpy's default value,
-200. `ranges: []` for one image leaves its detection not set.
+the list below it as a whole; `null` switches a step off. `ranges: []` for
+one image leaves its detection not set.
+
+A range list under `images` therefore takes nothing from the ranges under
+`defaults`; a key it leaves out gets agglpy's default value. In this file:
+
+```yaml
+defaults:
+  hct:
+    ranges:
+    - {d_min: 3, d_max: 68, canny_threshold: 120, accumulator_threshold: 18}
+images:
+  sample-B_01:
+    hct:
+      ranges:
+      - {d_min: 3, d_max: 60}
+```
+
+`sample-B_01` is detected with:
+
+| Key | Value | From |
+|---|---|---|
+| `d_min`, `d_max` | 3, 60 | `images` |
+| `min_dist_ratio` | 0.4 | agglpy's default value |
+| `canny_threshold` | 200, not 120 | agglpy's default value |
+| `accumulator_threshold` | 15, not 18 | agglpy's default value |
+
+Write every key of a range under `images`, as in the example above.
 
 agglpy checks the whole file before it detects or writes anything; a
 problem raises `ParamsError` with the path of the key, for example

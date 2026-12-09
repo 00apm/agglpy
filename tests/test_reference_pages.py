@@ -31,19 +31,39 @@ def test_agglpy_yml_lists_every_setting() -> None:
         HCTRange,
     ]
     fields = sorted(f.name for c in classes for f in dataclasses.fields(c))
-    assert sorted(TABLE_KEY.findall(text)) == fields
+    # set: the layers table of "Defaults and images" repeats some keys
+    assert sorted(set(TABLE_KEY.findall(text))) == fields
 
 
 def test_agglpy_yml_new_file_is_the_template() -> None:
-    new_file, _ = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
+    new_file, _, _ = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
     assert new_file == template()
 
 
 def test_agglpy_yml_example_reads() -> None:
-    _, block = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
+    _, block, _ = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
     data = _yaml.loads(block, "agglpy-yml.md", comments=False)
     for name, entry in data["images"].items():
         assert isinstance(name, str)
         params, problems = to_params(merge(data["defaults"], entry))
         assert problems == []
         assert params is not None
+
+
+def test_agglpy_yml_image_range_takes_agglpy_defaults() -> None:
+    # the values the page's layers table gives for sample-B_01
+    *_, block = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
+    data = _yaml.loads(block, "agglpy-yml.md", comments=False)
+    entry = data["images"]["sample-B_01"]
+    params, _ = to_params(merge(data["defaults"], entry))
+    assert params is not None
+    assert params.hct is not None
+    assert params.hct.ranges == (
+        HCTRange(
+            d_min=3,
+            d_max=60,
+            min_dist_ratio=0.4,
+            canny_threshold=200,
+            accumulator_threshold=15,
+        ),
+    )
