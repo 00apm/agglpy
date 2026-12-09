@@ -2,9 +2,16 @@
 
 import dataclasses
 import re
+import typing
 
 from agglpy import _yaml
 from agglpy.app._config import merge, template, to_params
+from agglpy.app._status import (
+    CorrectionBase,
+    CorrectionState,
+    DetectionState,
+    ImageFileState,
+)
 from agglpy.params import (
     ClaheParams,
     HCTRange,
@@ -16,8 +23,11 @@ from agglpy.params import (
 from support.paths import DOCS_DIR
 
 AGGLPY_YML = DOCS_DIR / "reference" / "agglpy-yml.md"
+COLLECTION_STATUS = DOCS_DIR / "reference" / "collection-status.md"
 # a key in the first column of a table: | `d_min` |
 TABLE_KEY = re.compile(r"^\| `(\w+)` \|", re.MULTILINE)
+# a label with spaces in the first column: | `params not set` |
+STATUS_LABEL = re.compile(r"^\| `([\w ]+)` \|", re.MULTILINE)
 YAML_BLOCK = re.compile(r"```yaml\n(.*?)```", re.DOTALL)
 
 
@@ -67,3 +77,20 @@ def test_agglpy_yml_image_range_takes_agglpy_defaults() -> None:
             accumulator_threshold=15,
         ),
     )
+
+
+def test_collection_status_lists_every_label() -> None:
+    text = COLLECTION_STATUS.read_text(encoding="utf-8")
+    columns = {
+        "image_file_state": ImageFileState,
+        "detection_state": DetectionState,
+        "correction_state": CorrectionState,
+        "correction_base": CorrectionBase,
+    }
+    for column, labels in columns.items():
+        # the column's section: from its heading to the next one
+        section = text.split(f"## `{column}`\n")[1].split("\n## ")[0]
+        rows = set(STATUS_LABEL.findall(section))
+        # the empty label is written "(empty)"
+        rows |= {""} if "| (empty) |" in section else set()
+        assert rows == set(typing.get_args(labels)), column

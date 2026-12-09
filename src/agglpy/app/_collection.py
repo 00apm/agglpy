@@ -886,9 +886,10 @@ class Collection:
 
         Notes
         -----
-        The values of ``image_file_state``, ``pixel_size_source``,
-        ``particle_set`` and the ``*_state`` / ``correction_base``
-        labels: see :doc:`/user-guide/how-to/detecting`.
+        What each label of ``image_file_state``,
+        ``pixel_size_source``, ``particle_set``, the ``*_state``
+        columns and ``correction_base`` means and what to do about it:
+        :doc:`/reference/collection-status`.
         """
         sheet, config = self._read(check=True)
         with warnings.catch_warnings(record=True) as caught:
