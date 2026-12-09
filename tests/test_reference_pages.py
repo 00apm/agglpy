@@ -7,10 +7,12 @@ import typing
 from agglpy import _yaml
 from agglpy.app._config import merge, template, to_params
 from agglpy.app._status import (
+    STATUS_COLUMNS,
     CorrectionBase,
     CorrectionState,
     DetectionState,
     ImageFileState,
+    ParticleSet,
 )
 from agglpy.params import (
     ClaheParams,
@@ -41,8 +43,9 @@ def test_agglpy_yml_lists_every_setting() -> None:
         HCTRange,
     ]
     fields = sorted(f.name for c in classes for f in dataclasses.fields(c))
-    # set: the layers table of "Defaults and images" repeats some keys
-    assert sorted(set(TABLE_KEY.findall(text))) == fields
+    # from "## region" on: the layers table before it repeats some keys
+    settings = text.split("\n## region\n")[1]
+    assert sorted(TABLE_KEY.findall(settings)) == fields
 
 
 def test_agglpy_yml_new_file_is_the_template() -> None:
@@ -82,10 +85,12 @@ def test_agglpy_yml_image_range_takes_agglpy_defaults() -> None:
 def test_collection_status_lists_every_label() -> None:
     text = COLLECTION_STATUS.read_text(encoding="utf-8")
     columns = {
-        "image_file_state": ImageFileState,
-        "detection_state": DetectionState,
-        "correction_state": CorrectionState,
-        "correction_base": CorrectionBase,
+        "image_file_state": set(typing.get_args(ImageFileState)),
+        # pixel_size_source: the sheet's file name, "image file", "none"
+        "particle_set": {*typing.get_args(ParticleSet), "none"},
+        "detection_state": set(typing.get_args(DetectionState)),
+        "correction_state": set(typing.get_args(CorrectionState)),
+        "correction_base": set(typing.get_args(CorrectionBase)),
     }
     for column, labels in columns.items():
         # the column's section: from its heading to the next one
@@ -93,4 +98,10 @@ def test_collection_status_lists_every_label() -> None:
         rows = set(STATUS_LABEL.findall(section))
         # the empty label is written "(empty)"
         rows |= {""} if "| (empty) |" in section else set()
-        assert rows == set(typing.get_args(labels)), column
+        assert rows == labels, column
+
+
+def test_collection_status_lists_every_column() -> None:
+    text = COLLECTION_STATUS.read_text(encoding="utf-8")
+    table = text.split("## The columns\n")[1].split("\n## ")[0]
+    assert tuple(TABLE_KEY.findall(table)) == STATUS_COLUMNS
