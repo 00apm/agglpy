@@ -230,7 +230,8 @@ before the HCT detection.
 Fine-tuning the settings takes trial and error: change a value, look at
 the circles, change it again. agglpy provides a tool for it:
 {py:meth}`preview() <agglpy.Image.preview>` runs the detection on one
-image in memory, without writing files, and draws the circles over the
+image in memory, without writing files, and the preview's
+{py:meth}`circles() <agglpy.Preview.circles>` draws its circles over the
 image.
 
 What the settings cannot fix, you correct by hand at the end:
@@ -241,7 +242,7 @@ What the settings cannot fix, you correct by hand at the end:
 Some images need settings of their own, for example images taken at
 another magnification or saved at another resolution, where the same
 particles span a different number of pixels. `image=` writes the settings
-of one image; here the images of sample B get larger ranges:
+of one image; here the images of sample B get ranges of their own:
 
 ```{code-cell} python
 ranges_b = [

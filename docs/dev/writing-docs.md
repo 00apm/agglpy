@@ -11,7 +11,8 @@ Every page is one of four kinds, and its place on the site says which:
 - **How-to guide** (User guide): one task of the work, start to end, on a real case, with the options a reader
   needs for that task.
 - **Explanation** (User guide): why agglpy works as it does; background and reasons live here.
-- **Reference**: the API (generated from the docstrings) and the glossary.
+- **Reference**: the API (generated from the docstrings) and the pages of agglpy's files and labels (`agglpy.yml`,
+  collection status).
 
 Before writing, name the page's purpose, and test every sentence, code line and picture against it. What does not
 serve it goes, however true; if it serves another page, link to that page instead. A page that starts mixing kinds

@@ -69,8 +69,10 @@ The state of `particles_hct.csv` against its record,
 `particles_hct_record.yml`, which notes the settings and the image file the
 circles came from
 ({doc}`Detecting particles </user-guide/how-to/detecting>`). `detect()`
-skips the images that are `up to date`. It also leaves a file in one of the
-last three states alone, and `detect(force=True)` replaces it.
+skips the images that are `up to date`, and the images that have a
+correction. It also leaves a file in one of the last three states alone.
+`detect(force=True)` detects all of these images again; a correction stays
+in use.
 
 | Label | Meaning | What to do |
 |---|---|---|

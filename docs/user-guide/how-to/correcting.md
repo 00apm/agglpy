@@ -78,9 +78,9 @@ Add Shortcut…, then choose the macro and a key, for example F5.
      ROI Manager. Give Fit Circle a shortcut too, as for the macros: you
      will use it for every missed particle.
 4. Run *save circles*. It saves the circles of the ROI Manager as a CSV
-   file named `sample-B_01_correction.csv`. Save it in a new folder,
-   `my-analysis/corrections/`, as {ref}`Import the correction
-   <import-the-correction>` explains.
+   file named `sample-B_01_correction.csv`. Create a new folder,
+   `my-analysis/corrections/`, and save it there, as {ref}`Import the
+   correction <import-the-correction>` explains.
 5. Close the image without saving it. *import circles* removed its scale
    (the pixel size), so that Fiji measures in pixels.
 
@@ -130,7 +130,7 @@ agglpy notes where the file is, so that it can tell when you change it.
 Inside the collection, the note stays valid when you move or copy the
 collection folder. You can also keep the files anywhere else and give
 `import_particles()` their path. Keeping the two folders linked is then up
-to you, and the link breaks when you move either of them.
+to you, and the link breaks when you move the files.
 
 To follow this guide without correcting the particles yourself,
 {download}`download sample-B_01_correction.csv <../../_generated/sample-B_01_correction.csv>`,
@@ -146,8 +146,8 @@ shutil.copy(example.CORRECTION, "my-analysis/corrections")
 
 `import_particles()` reads the corrected circles of one image from a CSV
 file with one row per circle, either with the columns `id`, `x`, `y`, `r`
-or with Fiji's columns `X`, `Y`, `Width`, `Height` (the circle's bounding
-box), and reports what it did:
+or with Fiji's columns `Index`, `Type`, `X`, `Y`, `Width`, `Height` (each
+circle an `Oval` and its bounding box), and reports what it did:
 
 ```{code-cell} python
 from agglpy import Collection
