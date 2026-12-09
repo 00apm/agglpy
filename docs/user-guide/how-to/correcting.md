@@ -71,7 +71,8 @@ Add Shortcut…, then choose the macro and a key, for example F5.
 3. Correct the circles:
    - a false circle: click it, then *Delete* in the ROI Manager;
    - a circle of the wrong size or place: click it, drag it or its handles
-     until it fits, then *Update* in the ROI Manager;
+     until it fits (hold Shift while dragging a handle, so it stays a
+     circle), then *Update* in the ROI Manager;
    - a missed particle: with the point tool, click three points on its
      edge, holding Shift from the second point on, then choose
      Edit > Selection > Fit Circle and press `t` to add the circle to the
