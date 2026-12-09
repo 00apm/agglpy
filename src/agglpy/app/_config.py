@@ -350,7 +350,9 @@ COMMENTS: dict[str, str] = {
         "fraction of the height cut off at the bottom (info bar)"
     ),
     "preprocess.median_blur": "odd kernel size in px, e.g. 3; null = off",
-    "preprocess.rolling_ball": "e.g. {radius: 50}; null = off",
+    "preprocess.rolling_ball": (
+        "{radius: <px>, light_background: false, presmooth: true}; null = off"
+    ),
     "preprocess.clahe": (
         "e.g. {clip_limit: 2.0, tile_grid: [8, 8]}; null = off"
     ),

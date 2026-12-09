@@ -287,7 +287,7 @@ defaults:
     bottom_fraction: 0.0        # fraction of the height cut off at the bottom (info bar)
   preprocess:
     median_blur: null           # odd kernel size in px, e.g. 3; null = off
-    rolling_ball: null          # e.g. {radius: 50}; null = off
+    rolling_ball: null          # {radius: <px>, light_background: false, presmooth: true}; null = off
     clahe: null                 # e.g. {clip_limit: 2.0, tile_grid: [8, 8]}; null = off
   hct:
     ranges: []                  # required before detection, e.g.
