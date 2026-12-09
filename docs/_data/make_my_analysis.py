@@ -132,7 +132,7 @@ def after_detecting(folder: str = "my-analysis") -> Collection:
     return col
 
 
-def corrected(image: str):
+def corrected(image: str) -> pd.DataFrame:
     """Return the circles of `image` corrected by hand (px)."""
     return read_particles(_REPO / "tests/data/particles" / _CORRECTED[image])
 
