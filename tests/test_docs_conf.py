@@ -54,17 +54,25 @@ def test_notebook_markdown_has_no_myst_markup(conf: dict) -> None:
         "\n"
         "To run it,\n{download}`get it <a.zip>`, unzip it.\n"
         "\n"
-        "See {doc}`Detecting </how-to/detecting>`."
+        "See {doc}`Detecting </how-to/detecting>`.\n"
+        "\n"
+        "Or {doc}`/user-guide/how-to/correcting`."
     )
     site = "https://agglpy.readthedocs.io/en/latest/"
     assert conf["_plain_markdown"](source, site) == (
         "Intro, agglomerate.\n"
         "\n"
         "See [Detecting](https://agglpy.readthedocs.io/en/latest/"
-        "how-to/detecting.html)."
+        "how-to/detecting.html).\n"
+        "\n"
+        # a link without a title: the page's own title, as in the HTML
+        "Or [Correcting the particles](https://agglpy.readthedocs.io/en/"
+        "latest/user-guide/how-to/correcting.html)."
     )
     # no address known (a local build): the link's text
-    assert conf["_plain_markdown"](source, None).endswith("See Detecting.")
+    assert conf["_plain_markdown"](source, None).endswith(
+        "See Detecting.\n\nOr Correcting the particles."
+    )
     # Jupyter shows a callout's ::: fence as text: it becomes a quote
     callouts = (
         ":::{dropdown} Why\n:open:\nBecause.\n\nAlso.\n:::\n"

@@ -106,6 +106,16 @@ def _copy_recipes(examples: Path, target: Path) -> None:
 _ROLE = re.compile(r"\{([\w:]+)\}`([^`<]*?)\s*(?:<([^>]*)>)?`")
 
 
+def _page_title(path: str) -> str:
+    """Return the title of the page at `path` in docs/, else `path`."""
+    page = _DOCS / f"{path.lstrip('/')}.md"
+    if page.is_file():
+        for line in page.read_text(encoding="utf-8").splitlines():
+            if line.startswith("# "):
+                return line[2:].strip()
+    return path
+
+
 def _plain_markdown(source: str, site: str | None) -> str:
     """Write a page's Markdown as Jupyter shows it.
 
@@ -116,6 +126,9 @@ def _plain_markdown(source: str, site: str | None) -> str:
 
     def role(match: re.Match[str]) -> str:
         name, text, target = match.groups()
+        if name == "doc" and not target:
+            # {doc}`/path`: the page's own title, as Sphinx shows it
+            target, text = text, _page_title(text)
         if name == "doc" and site and target:
             return f"[{text}]({site}{target.lstrip('/')}.html)"
         return text or target or ""
