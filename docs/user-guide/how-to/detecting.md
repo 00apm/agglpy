@@ -232,7 +232,20 @@ the circles, change it again. agglpy provides a tool for it:
 {py:meth}`preview() <agglpy.Image.preview>` runs the detection on one
 image in memory, without writing files, and the preview's
 {py:meth}`circles() <agglpy.Preview.circles>` draws its circles over the
-image.
+image:
+
+```python
+p = col["sample-B_01"].preview()
+p.circles()
+```
+
+```{code-cell} python
+:tags: [remove-cell]
+
+# The two lines above run as shown.
+p = col["sample-B_01"].preview()
+assert p.circles().axes
+```
 
 What the settings cannot fix, you correct by hand at the end:
 {doc}`Correcting the particles </user-guide/how-to/correcting>` shows how.
