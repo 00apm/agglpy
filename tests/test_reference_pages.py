@@ -4,7 +4,7 @@ import dataclasses
 import re
 
 from agglpy import _yaml
-from agglpy.app._config import merge, to_params
+from agglpy.app._config import merge, template, to_params
 from agglpy.params import (
     ClaheParams,
     HCTRange,
@@ -34,8 +34,13 @@ def test_agglpy_yml_lists_every_setting() -> None:
     assert sorted(TABLE_KEY.findall(text)) == fields
 
 
+def test_agglpy_yml_new_file_is_the_template() -> None:
+    new_file, _ = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
+    assert new_file == template()
+
+
 def test_agglpy_yml_example_reads() -> None:
-    (block,) = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
+    _, block = YAML_BLOCK.findall(AGGLPY_YML.read_text(encoding="utf-8"))
     data = _yaml.loads(block, "agglpy-yml.md", comments=False)
     for name, entry in data["images"].items():
         assert isinstance(name, str)

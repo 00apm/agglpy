@@ -1,13 +1,36 @@
 # agglpy.yml
 
 `agglpy.yml`, in the collection folder, holds the detection settings of the
-collection's images. `Collection.create()` writes it with every setting at
-its default and no diameter ranges yet; `set_params()`, `reset_params()`
-and `Preview.keep()` change it, and you can edit it in a text editor.
-agglpy keeps your comments when it writes to the file. Lengths are in
-pixels.
+collection's images. `Collection.create()` writes it; `set_params()`,
+`reset_params()` and `Preview.keep()` change it, and you can edit it in a
+text editor. agglpy keeps your comments when it writes to the file.
+Lengths are in pixels.
 {doc}`Detecting particles </user-guide/how-to/detecting>` shows how the
 settings are used.
+
+## A new file
+
+`Collection.create()` writes:
+
+```yaml
+# agglpy parameters. Lengths in px.
+# "defaults" apply to every image; "images" lists per-image differences only.
+# A list given for one image replaces the default list.
+defaults:
+  region:
+    bottom_fraction: 0.0        # fraction of the height cut off at the bottom (info bar)
+  preprocess:
+    median_blur: null           # odd kernel size in px, e.g. 3; null = off
+    rolling_ball: null          # {radius: <px>, light_background: false, presmooth: true}; null = off
+    clahe: null                 # e.g. {clip_limit: 2.0, tile_grid: [8, 8]}; null = off
+  hct:
+    ranges: []                  # required before detection, e.g.
+                                # - {d_min: 8, d_max: 30}
+images: {}
+```
+
+The diameter ranges are empty: `detect()` skips every image, and
+`status()` reports `params not set`, until at least one range is set.
 
 ## Example
 
@@ -30,22 +53,25 @@ images:
     preprocess:
       median_blur: 3
       rolling_ball: null
-  '007':
+  sample-A_02:
     region:
       bottom_fraction: 0.1
 ```
 
 ## Defaults and images
 
-- `defaults` apply to every image.
-- `images` holds, under each image's name, only what differs from the
-  defaults. A mapping is merged into the defaults key by key; a list
-  (`ranges`, `tile_grid`) replaces the default list as a whole; `null`
-  switches a step off for that image.
-- An image name that YAML would read as a number or as true / false is
-  quoted (`'007'`).
-- `ranges: []` means the detection is not set: `detect()` skips the image,
-  and `status()` reports `params not set`.
+An image's settings come in three layers. A key that a layer does not set
+takes its value from the layer below:
+
+1. agglpy's default values, in the tables below;
+2. `defaults`: your settings for every image;
+3. `images`: under an image's name, only what differs for that image.
+
+A mapping is merged key by key; a list (`ranges`, `tile_grid`) replaces
+the list below it as a whole; `null` switches a step off. A range list
+under `images` therefore takes nothing from the ranges under `defaults`: a
+range written there without `canny_threshold` gets agglpy's default value,
+200. `ranges: []` for one image leaves its detection not set.
 
 agglpy checks the whole file before it detects or writes anything; a
 problem raises `ParamsError` with the path of the key, for example
@@ -55,16 +81,16 @@ problem raises `ParamsError` with the path of the key, for example
 
 The part of the image that is analysed ({py:class}`~agglpy.params.RegionParams`).
 
-| Key | Default | Meaning |
+| Key | Default value | Meaning |
 |---|---|---|
 | `bottom_fraction` | `0.0` | Fraction of the image height cut off at the bottom (the info bar), from 0 up to, not including, 1 |
 
 ## preprocess
 
-Steps that prepare the image before the search, in this order; `null` = off
-({py:class}`~agglpy.params.PreprocessParams`).
+Steps that prepare the image before the HCT detection, in this order;
+`null` = off ({py:class}`~agglpy.params.PreprocessParams`).
 
-| Key | Default | Meaning |
+| Key | Default value | Meaning |
 |---|---|---|
 | `median_blur` | `null` | Median filter against noise: its size in pixels, an odd number of 3 or more |
 | `rolling_ball` | `null` | Subtracts an uneven background ({py:class}`~agglpy.params.RollingBallParams`), the keys below |
@@ -72,29 +98,30 @@ Steps that prepare the image before the search, in this order; `null` = off
 
 `rolling_ball`:
 
-| Key | Default | Meaning |
+| Key | Default value | Meaning |
 |---|---|---|
-| `radius` | required | Radius of the ball in pixels, larger than the largest particle |
+| `radius` | required | Radius of the ball in pixels |
 | `light_background` | `false` | `true` when the particles are darker than the background |
-| `presmooth` | `true` | Estimate the background on a slightly blurred copy, less sensitive to noise |
+| `presmooth` | `true` | Estimate the background on a copy smoothed by a 3 × 3 mean filter, so noise affects it less; the image itself is not smoothed |
 
 `clahe`:
 
-| Key | Default | Meaning |
+| Key | Default value | Meaning |
 |---|---|---|
-| `clip_limit` | required | Contrast limit, above 0 |
+| `clip_limit` | required | Contrast limit, above 0; higher values raise the contrast more, and the noise with it |
 | `tile_grid` | required | Number of tiles, `[columns, rows]` |
 
 ## hct
 
-The search for circles: a list of `ranges`, each one search over a span of
-diameters with its own sensitivity ({py:class}`~agglpy.params.HCTRange`).
-At least one range is needed.
+The Hough Circle Transform (HCT) detection settings: a list of `ranges`,
+each one detecting particles over a span of diameters with its own
+sensitivity settings ({py:class}`~agglpy.params.HCTRange`). At least one
+range is needed.
 
-| Key | Default | Meaning |
+| Key | Default value | Meaning |
 |---|---|---|
 | `d_min` | required | Smallest diameter searched, in pixels, 1 or more |
 | `d_max` | required | Largest diameter searched, in pixels, above `d_min` |
 | `min_dist_ratio` | `0.4` | Minimum distance between the centres of two circles, as a fraction of the largest radius, `d_max` / 2 |
-| `canny_threshold` | `200` | How sharp an edge must be to count (the upper threshold of the Canny edge detector) |
-| `accumulator_threshold` | `15` | Votes a circle's centre needs before the circle is accepted; lower values find more circles, and more false ones |
+| `canny_threshold` | `200` | How sensitive the edge detection is: the higher, the fewer edges the algorithm sees (the upper threshold of the Canny edge detector) |
+| `accumulator_threshold` | `15` | How readily a proposed circle is accepted: the votes its centre needs. Lower values find more circles, and more false ones |
