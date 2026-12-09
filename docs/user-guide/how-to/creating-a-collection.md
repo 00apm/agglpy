@@ -130,6 +130,13 @@ calibration.
 col.status()[["image", "pixel_size_nm", "pixel_size_source"]]
 ```
 
+```{code-cell} python
+:tags: [remove-cell]
+
+status = col.status().set_index("image")
+assert status.loc["sample-B_01", "pixel_size_source"] == "none"
+```
+
 `sample-B_01.png` has no pixel size: the export to PNG dropped it. Enter
 it in the sheet's `pixel_size_nm` column, in nanometres, as the microscope
 reports it for that image (a value in the sheet also replaces one read from the file):

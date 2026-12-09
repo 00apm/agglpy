@@ -233,8 +233,10 @@ It replaces the correction agglpy uses. The first version stays in
 # Version 2 saved from Fiji: one circle fewer.
 v1 = Path("my-analysis/corrections/sample-B_01_correction.csv")
 v2 = v1.with_name("sample-B_01_correction_v2.csv")
+first = v1.read_bytes()
 v2.write_text("".join(v1.read_text().splitlines(True)[:-1]))
 again = col.import_particles("sample-B_01", v2)
+assert v1.read_bytes() == first  # "The first version stays ... as it was"
 assert again.loc[0, "outcome"] == "replaced", again
 status = col.status().set_index("image")
 assert status.loc["sample-B_01", "correction_state"] == "up to date"

@@ -279,10 +279,24 @@ image, and the images of sample B have settings of their own:
 col.status()[["image", "particle_count", "detection_state"]]
 ```
 
+```{code-cell} python
+:tags: [remove-cell]
+
+status = col.status().set_index("image")
+assert status["detection_state"].drop("sample-A_02").eq("params changed").all()
+```
+
 `detect()` detects these images again:
 
 ```{code-cell} python
 col.detect()
+```
+
+```{code-cell} python
+:tags: [remove-cell]
+
+# _ = the table the cell above shows: the included images, all detected
+assert len(_) == 3 and _["outcome"].eq("detected").all(), _
 ```
 
 It skips images that are `up to date`, so it can run after any change: it
