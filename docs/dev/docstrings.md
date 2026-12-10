@@ -86,7 +86,7 @@ the module are written in full.
 the method and caveats shared by several functions live in a docs page; never the same explanation in two places.
 
 **Docs pages**: a docstring stands alone for the call (what to pass, what comes back, what can fail). A page is
-linked only in Notes, only where an explanation lives there: ``See :doc:`/user-guide/glossary`.`` (the page's path
+linked only in Notes, only where an explanation lives there: ``See :doc:`/reference/metrics`.`` (the page's path
 in `docs/` without `.md`; the site shows the page title as the link; `tests/test_doc_links.py` checks the page
 exists).
 

@@ -22,7 +22,7 @@ What agglpy is, installation, a first run.
 :::{grid-item-card} User guide
 :link: user-guide/index
 :link-type: doc
-How-to guides, explanations, glossary.
+How-to guides and explanations.
 :::
 
 :::{grid-item-card} Reference

@@ -20,10 +20,3 @@ explanation/collection-folder
 explanation/method
 explanation/agglomerate-structure
 ```
-
-```{toctree}
-:caption: Glossary
-:maxdepth: 1
-
-glossary
-```

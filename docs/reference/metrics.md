@@ -5,17 +5,11 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Glossary
+# Metrics
 
-## Terms
-
-:::{note}
-This section is being written.
-:::
-
-## Metrics
-
-Every column of `Results.summary()`.
+Every value `Results.summary()` gives, with its family, unit and meaning.
+The units are SI, as in the tables of `Results`. In Python,
+`agglpy.metric_names()` returns the same table.
 
 ```{code-cell} python
 :tags: [remove-input]

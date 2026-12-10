@@ -159,7 +159,7 @@ s.round(2)
 
 :::{seealso}
 Every value `summary()` can give, with its meaning:
-{doc}`Glossary </user-guide/glossary>`. Choosing values and grouping
+{doc}`Metrics </reference/metrics>`. Choosing values and grouping
 images: {doc}`Analysing and exporting results </user-guide/how-to/results>`.
 :::
 

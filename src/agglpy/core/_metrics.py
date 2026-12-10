@@ -6,7 +6,7 @@ wrong sizes; convert each image with
 `to_physical` first. All metrics use the visible
 values only, never the ``*_with_hidden`` properties.
 
-See :doc:`/user-guide/glossary`.
+See :doc:`/reference/metrics`.
 """
 
 from collections.abc import Iterable
@@ -276,7 +276,7 @@ def summary(
     -----
     No particles give zero counts and NaN ratios and sizes; particles
     without agglomerates give ``n_ppA`` NaN and ``Ra`` 0. Divisions
-    follow numpy (0 / 0 is NaN). See :doc:`/user-guide/glossary`.
+    follow numpy (0 / 0 is NaN). See :doc:`/reference/metrics`.
     """
     wanted = _columns(metrics, particles, agglomerates)
     families = {_METRICS[c].family for c in wanted}

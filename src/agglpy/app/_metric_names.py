@@ -11,7 +11,7 @@ _UNITS = {0: "", 1: "m", -2: "m⁻²"}
 def metric_names() -> pd.DataFrame:
     """List the summary columns with family, unit and a short meaning.
 
-    A quick reference, also shown in :doc:`/user-guide/glossary`.
+    A quick reference, also shown in :doc:`/reference/metrics`.
 
     Returns
     -------
