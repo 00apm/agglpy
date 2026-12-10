@@ -7,7 +7,7 @@ from support.paths import DOCS_DIR, SRC_DIR
 
 # a docs file named by its path, the form used before the docs site
 OLD_PAGE = re.compile(r"docs/[\w/.-]+\.md")
-# a link to a docs page: :doc:`/user-guide/how-to/results`
+# a link to a docs page: :doc:`/user-guide/how-to/results/index`
 DOC_LINK = re.compile(r":doc:`(/[^`<>]+)`")
 
 

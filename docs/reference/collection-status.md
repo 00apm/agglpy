@@ -119,6 +119,7 @@ detection of the image, `particles_hct.csv`.
 | `older detection` | The correction started from a detection that was replaced or deleted since | Check that the correction still fits the image |
 | `no detection` | There was no detection at the import, or the correction kept fewer than half of the detected circles | Check that it is the correction of this image |
 
+(status-before-analyze)=
 ## Before `analyze()`
 
 `analyze()` checks every image with `include` true before it measures

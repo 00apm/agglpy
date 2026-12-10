@@ -7,7 +7,8 @@ as an ImageJ calibration; one is a PNG without calibration. The docs
 build writes the copies, a zip of them and the hand correction of
 ``sample-B_01`` (``write``); the pages' hidden cells build the
 collection ``my-analysis`` from them (``start``, ``after_creating``,
-``after_detecting``), so every page uses the same images.
+``after_detecting``, ``after_correcting``), so every page uses the same
+images.
 """
 
 import io
@@ -129,6 +130,20 @@ def after_detecting(folder: str = "my-analysis") -> Collection:
     for name in ["sample-B_01", "sample-B_02"]:
         col.set_params(image=name, hct={"ranges": RANGES["B"]})
     col.detect()
+    return col
+
+
+def after_correcting(folder: str = "my-analysis") -> Collection:
+    """Build the collection as "Correcting the particles" leaves it.
+
+    The first import of that page: the correction of ``sample-B_01``,
+    saved in ``corrections/``.
+    """
+    col = after_detecting(folder)
+    corrections = Path(folder) / "corrections"
+    corrections.mkdir()
+    shutil.copy(CORRECTION, corrections)
+    col.import_particles("sample-B_01", corrections / CORRECTION.name)
     return col
 
 

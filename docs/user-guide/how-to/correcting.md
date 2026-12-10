@@ -246,5 +246,5 @@ assert status.loc["sample-B_01", "particle_count"] == len(example.corrected("sam
 
 {doc}`Collection status </reference/collection-status>` lists every state
 `status()` reports and what to do about it. Next,
-{doc}`Analysing and exporting results </user-guide/how-to/results>` shows
-how to measure the agglomerates and save the results.
+{doc}`Analysing results </user-guide/how-to/results/index>` shows how to
+measure the agglomerates and save the results.

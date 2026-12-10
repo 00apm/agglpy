@@ -158,7 +158,7 @@ class Results:
 
     Notes
     -----
-    See :doc:`/user-guide/how-to/results`.
+    See :doc:`/user-guide/how-to/results/index`.
     """
 
     def __init__(
@@ -521,7 +521,7 @@ class Results:
 
         Notes
         -----
-        See :doc:`/user-guide/how-to/results`.
+        See :doc:`/user-guide/how-to/results/exporting`.
         """
         folder = export_folder(self._origin.collection, folder, "results")
         extra = dict(tables or {})
@@ -698,7 +698,7 @@ class Results:
         -----
         The figures are made when looked at (``d[name]``) or
         exported, not held: a figure changed by hand is saved with
-        ``fig.savefig``. See :doc:`/user-guide/how-to/drawings`.
+        ``fig.savefig``. See :doc:`/user-guide/how-to/results/drawing`.
         """
         names = (
             list(self.images.image)

@@ -1,4 +1,4 @@
-# Drawings and the gallery
+# Statistics per group
 
 :::{note}
 This page is being written.

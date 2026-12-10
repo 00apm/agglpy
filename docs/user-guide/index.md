@@ -7,8 +7,7 @@
 how-to/creating-a-collection
 how-to/detecting
 how-to/correcting
-how-to/results
-how-to/drawings
+how-to/results/index
 how-to/examples/index
 ```
 

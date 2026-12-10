@@ -192,7 +192,7 @@ def agglomerate_properties(
     -----
     ``area`` and the Feret diameters describe the circle model, not the
     agglomerate's outline on the image. See
-    :doc:`/user-guide/how-to/results`.
+    :doc:`/user-guide/explanation/method`.
     """
     _require(table, _AGGLOMERATE_INPUT)
     # A table fresh from find_agglomerates is clean, but one read back

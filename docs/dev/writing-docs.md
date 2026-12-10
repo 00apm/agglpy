@@ -92,7 +92,7 @@ is split.
 ## Links
 
 - Another page: ``{doc}`Detecting particles </user-guide/how-to/detecting>` ``.
-- From a docstring: ``:doc:`/user-guide/how-to/results` `` (`tests/test_doc_links.py` checks that the page
+- From a docstring: ``:doc:`/user-guide/how-to/results/index` `` (`tests/test_doc_links.py` checks that the page
   exists).
 
 ## Build

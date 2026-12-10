@@ -1,4 +1,4 @@
-# Analysing and exporting results
+# Drawing the agglomerates
 
 :::{note}
 This page is being written.
