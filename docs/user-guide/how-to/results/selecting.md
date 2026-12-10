@@ -7,17 +7,18 @@ kernelspec:
 
 # Selecting results
 
-You often study only part of what the images show: one sample, the
-agglomerates of some size, or those that meet a rule of your own.
-`res.subset()` returns results with only that part. `res` stays whole, and
-the selected results work like `res`: `summary()`, the drawings and the
+A study often concerns only part of what the images show: one sample, the
+agglomerates of some size, or the agglomerates that meet a rule of your
+own. `res.subset()` selects such a part. It returns new results that hold
+only that part, and `res` stays whole.
+
+The new results work as `res` does. `summary()`, the drawings and the
 export use them the same way.
 
 ```{code-cell} python
 :tags: [remove-cell]
 
-# The collection as "Correcting the particles" leaves it
-# (docs/_data/make_my_analysis.py).
+# Unpack the download, as the reader does (docs/_data/make_my_analysis.py).
 import os
 import sys
 import tempfile
@@ -29,7 +30,7 @@ sys.path.insert(0, str(Path("../../../_data").resolve()))
 import make_my_analysis as example
 
 os.chdir(tempfile.mkdtemp())
-example.after_correcting()
+example.open_download()
 
 
 def row_counts(**results):
@@ -39,11 +40,12 @@ def row_counts(**results):
         name: [len(getattr(r, t)) for t in tables]
         for name, r in results.items()
     }
-    return pd.DataFrame(counts, index=pd.Index(tables, name="rows"))
+    return pd.DataFrame(counts, index=tables)
 ```
 
-This guide selects from the results of the collection `my-analysis`, as
-{doc}`Analysing results <index>` makes them:
+This guide works on the results of the collection `my-analysis`.
+{ref}`Open the collection <results-open-collection>` shows where to get
+it and how to open it.
 
 ```{code-cell} python
 from agglpy import Collection
@@ -53,8 +55,9 @@ res = Collection("my-analysis").analyze()
 
 ## By image
 
-`images=` takes True or False for each row of `res.images`. Here the
-images of `sample-B`, by `sample`, your column from the sheet
+`images=` selects images. It takes one True or False for each row of
+`res.images`, and True keeps the image. Here the images of `sample-B`, by
+the column `sample` you added to `images.xlsx`
 ({doc}`Creating a collection </user-guide/how-to/creating-a-collection>`):
 
 ```{code-cell} python
@@ -62,10 +65,10 @@ sample_b = res.subset(images=res.images["sample"] == "sample-B")
 sample_b.images[["image", "sample"]]
 ```
 
-`images=` also takes the name of an image, or a list of names:
+`images=` also takes the name of an image or a list of names, for example
 `res.subset(images=["sample-B_01", "sample-B_02"])`.
 
-All four tables lose the rows of the images left out:
+The tables of `sample_b` keep only the rows of these two images:
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -75,16 +78,18 @@ row_counts(res=res, sample_b=sample_b)
 
 ## By agglomerate
 
-`agglomerates=` takes True or False for each row of `res.agglomerates`.
-Here the agglomerates of two or more primary particles:
+`agglomerates=` selects agglomerates. It takes one True or False for each
+row of `res.agglomerates`. Here the agglomerates of two or more primary
+particles:
 
 ```{code-cell} python
 a = res.agglomerates
 two_or_more = res.subset(agglomerates=a["member_count"] >= 2)
 ```
 
-A selection keeps whole agglomerates, each with all of its primary
-particles and their contacts. Every image stays:
+The selection keeps each selected agglomerate whole, with all its primary
+particles and the contacts between them. Every image stays in the
+results:
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -92,9 +97,9 @@ particles and their contacts. Every image stays:
 row_counts(res=res, two_or_more=two_or_more)
 ```
 
-The statistics of the selected results count only what was selected,
-here the primary particles of the selected agglomerates
-({doc}`Statistics per group <statistics>`):
+The statistics of the new results count only what is selected, here the
+primary particles of these agglomerates
+({doc}`Statistics per group <statistics>` shows the statistics in full):
 
 ```{code-cell} python
 s = two_or_more.summary(metrics=["N_primary", "particle_D50"])
@@ -102,24 +107,27 @@ s["particle_D50"] *= 1e6  # m → µm
 s.round(2)
 ```
 
-For the sizes of the primary particles alone, not of whole agglomerates,
-see {doc}`Size distributions <size-distributions>`.
+A selection of agglomerates always keeps whole agglomerates.
+{doc}`Size distributions <size-distributions>` shows how the sizes of the
+primary particles themselves are distributed.
 
-By size, here the agglomerates with a diameter `D` of 2 µm or more (`D` is
-the diameter of a sphere with the agglomerate's volume):
+By size, here the agglomerates with a diameter `D` of 2 µm or more. `D` is
+the diameter of a sphere with the agglomerate's volume, in m:
 
 ```{code-cell} python
-large = res.subset(agglomerates=a["D"] >= 2e-6)  # 2 µm, in m
+large = res.subset(agglomerates=a["D"] >= 2e-6)  # 2 µm in m
 ```
 
-An agglomerate that touches the edge of the image, or the line above the
-cut-off info bar, is measured too small, since part of it lies beyond
-that edge. `~a["touches_edge"]` leaves these out (`~` swaps True and
-False):
+An agglomerate that touches the edge of the image, or the line where the
+info bar is cut off, lies partly outside the analysed image and is
+measured too small. To leave such agglomerates out, select those whose
+`touches_edge` is False. `~` turns True into False and False into True:
 
 ```{code-cell} python
 inside = res.subset(agglomerates=~a["touches_edge"])
 ```
+
+The rows these two selections keep:
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -145,10 +153,11 @@ assert (members.groupby(["image", "agglomerate_id"]).size()
 
 ## By your own column
 
-Add a column to `res.agglomerates` and select by it. Here a rule of your
-own marks the collectors, agglomerates of one large primary particle with
-much smaller ones. It uses `size_ratio`, the diameter of an agglomerate's
-second largest primary particle divided by that of its largest:
+You can add your own columns to `res.agglomerates` and select by them.
+Here a rule of your own marks the collectors, agglomerates of one large
+primary particle with much smaller ones. The rule uses `size_ratio`, the
+diameter of the second largest primary particle of an agglomerate divided
+by that of its largest:
 
 ```{code-cell} python
 a["collector"] = a["size_ratio"] <= 0.5
@@ -156,10 +165,10 @@ collectors = res.subset(agglomerates=a["collector"])
 collectors.agglomerates[["image", "member_count", "size_ratio", "collector"]].head().round(2)
 ```
 
-The column goes along into the selected results, so it can colour a
+Your column stays in the new results, so it can colour a
 {doc}`drawing <drawing>` or go into the {doc}`export <exporting>`. The
 example {doc}`Agglomerate types </user-guide/how-to/examples/agglomerate_types>`
-gives a fuller rule.
+sorts every agglomerate into one of three types by such a rule.
 
 ```{code-cell} python
 :tags: [remove-cell]
@@ -170,8 +179,8 @@ assert (collectors.agglomerates["member_count"] >= 2).all()
 
 ## Images and agglomerates together
 
-`images=` and `agglomerates=` work together in one call. `label=` names
-the selection:
+`images=` and `agglomerates=` can be given together. `label=` names the
+selection:
 
 ```{code-cell} python
 selected = res.subset(
@@ -181,8 +190,9 @@ selected = res.subset(
 )
 ```
 
-The export records the label, so the exported numbers say what they cover
-({doc}`Exporting results <exporting>`: what the export records).
+The export records the label, so the exported files say which part of the
+results they hold ({doc}`Exporting results <exporting>`: what the export
+records).
 
 ```{code-cell} python
 :tags: [remove-cell]
