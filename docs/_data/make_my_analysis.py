@@ -4,16 +4,21 @@ Four real SEM images from ``tests/data/images`` under reader-world
 names. The docs never say what they are: each copy gets a made-up info
 bar (same place and size, made-up values) and keeps only its pixel size,
 as an ImageJ calibration; one is a PNG without calibration. The docs
-build writes the copies, a zip of them and the hand correction of
-``sample-B_01`` (``write``); the pages' hidden cells build the
-collection ``my-analysis`` from them (``start``, ``after_creating``,
-``after_detecting``, ``after_correcting``), so every page uses the same
-images.
+build writes the copies, a zip of them, the hand correction of
+``sample-B_01`` and a zip of the collection after that correction
+(``write``). The pages' hidden cells build the collection
+``my-analysis`` from them (``start``, ``after_creating``,
+``after_detecting``) or unpack the collection zip (``open_download``),
+so every page uses the same images.
 """
 
+import hashlib
 import io
+import os
 import shutil
+import tempfile
 import zipfile
+from importlib.metadata import version
 from pathlib import Path
 
 import cv2
@@ -30,6 +35,8 @@ _REPO = Path(__file__).resolve().parents[2]
 SOURCE = _REPO / "tests/data/images"
 IMAGES = _REPO / "docs/_generated/example-images"
 ZIP = _REPO / "docs/_generated/agglpy-example-images.zip"
+# the download of "Analysing results": the collection after "Correcting"
+COLLECTION_ZIP = _REPO / "docs/_generated/agglpy-my-analysis.zip"
 
 # file name: source image, made-up info bar (WD, photo number, date)
 _FILES = {
@@ -83,6 +90,7 @@ def write() -> None:
             archive.writestr(info, content)
     _write_if_changed(ZIP, buffer.getvalue())
     _write_if_changed(CORRECTION, _correction_csv("sample-B_01"))
+    _write_collection_zip()
 
 
 def start(folder: str = "my-analysis") -> None:
@@ -145,6 +153,49 @@ def after_correcting(folder: str = "my-analysis") -> Collection:
     shutil.copy(CORRECTION, corrections)
     col.import_particles("sample-B_01", corrections / CORRECTION.name)
     return col
+
+
+def open_download(folder: str = "my-analysis") -> None:
+    """Unpack the collection download into the current folder."""
+    with zipfile.ZipFile(COLLECTION_ZIP) as archive:
+        archive.extractall()
+    assert Path(folder).is_dir()
+
+
+def _write_collection_zip() -> None:
+    """Zip ``my-analysis`` as "Correcting the particles" leaves it.
+
+    Its records hold times, so the same inputs give other bytes: the
+    zip is made again only when an input changed (a key over the
+    images, the correction, this script and agglpy's version, kept as
+    the zip's comment).
+    """
+    key = hashlib.sha256(version("agglpy").encode())
+    for path in [*sorted(IMAGES.iterdir()), CORRECTION, Path(__file__)]:
+        key.update(path.read_bytes())
+    comment = key.hexdigest().encode()
+    if COLLECTION_ZIP.is_file():
+        with zipfile.ZipFile(COLLECTION_ZIP) as archive:
+            if archive.comment == comment:
+                return
+    cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as temp:
+        os.chdir(temp)
+        try:
+            after_correcting()
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.comment = comment
+                for path in sorted(Path("my-analysis").rglob("*")):
+                    if path.is_file():
+                        info = zipfile.ZipInfo(
+                            path.as_posix(), (1980, 1, 1, 0, 0, 0)
+                        )
+                        info.compress_type = zipfile.ZIP_DEFLATED
+                        archive.writestr(info, path.read_bytes())
+        finally:
+            os.chdir(cwd)
+    _write_if_changed(COLLECTION_ZIP, buffer.getvalue())
 
 
 def corrected(image: str) -> pd.DataFrame:

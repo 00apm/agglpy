@@ -159,7 +159,10 @@ col.import_particles(
 )
 ```
 
-It writes the corrected circles into the image's folder in `agglpy/`, next
+`Collection("my-analysis")` opens the collection as
+{doc}`Detecting particles </user-guide/how-to/detecting>` left it.
+
+`import_particles()` writes the corrected circles into the image's folder in `agglpy/`, next
 to the detected ones, in the same format:
 
 ```
