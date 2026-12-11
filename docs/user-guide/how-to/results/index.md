@@ -7,9 +7,12 @@ kernelspec:
 
 # Analysing results
 
-Once a collection holds the primary particles of its images, the circles
-found by the detection or corrected by hand, agglpy can analyse how they
-are connected. `analyze()` does two things:
+Once a
+{doc}`collection </user-guide/how-to/creating-a-collection>` holds the
+primary particles of its images, the circles found by the
+{doc}`detection </user-guide/how-to/detecting>` or
+{doc}`corrected by hand </user-guide/how-to/correcting>`, agglpy can
+analyse how they are connected. `analyze()` does two things:
 
 - it finds the agglomerates: groups of primary particles connected to
   each other;
@@ -44,11 +47,12 @@ example.open_download()
 (results-open-collection)=
 ## Open the collection
 
-The guides of this section work on the collection `my-analysis`: four SEM
-images of two samples, `sample-A` and `sample-B`. It is the collection as
-{doc}`Correcting the particles </user-guide/how-to/correcting>` leaves it. The primary
-particles of every image except `sample-A_02`, which is
-excluded, are detected, and those of `sample-B_01` are corrected by hand.
+The guides of *Analysing results* work on `my-analysis`, the collection of
+the earlier guides. It holds four SEM images of two samples, `sample-A`
+and `sample-B`.
+
+These guides start from the collection as
+{doc}`Correcting the particles </user-guide/how-to/correcting>` leaves it.
 
 If you followed the earlier guides, you have the folder `my-analysis`
 already. Otherwise,
@@ -70,35 +74,42 @@ col = Collection("my-analysis")
 res = col.analyze()
 ```
 
-`sample-A_02` is excluded in `images.xlsx`, the list of the collection's
-images, so `res` holds the results of the other three images.
+`res.images` lists the analysed images:
 
-## The tables
+```{code-cell} python
+res.images[["image", "particle_set"]]
+```
+
+`sample-A_02` is excluded in `images.xlsx`, the list of the collection's
+images, so it is not analysed. `particle_set` shows which circles were
+analysed: the corrected ones for `sample-B_01`, the detected ones (`hct`)
+for the other two images.
+
+```{code-cell} python
+:tags: [remove-cell]
+
+# The text above describes this table.
+assert list(res.images["image"]) == ["sample-A_01", "sample-B_01", "sample-B_02"]
+assert list(res.images["particle_set"]) == ["hct", "corrected", "hct"]
+```
+
+## What the results hold
 
 `res` holds four tables, pandas DataFrames:
 
-| Table | One row per | Identified by |
-|---|---|---|
-| `res.images` | analysed image | `image` |
-| `res.particles` | primary particle | `image`, `id` |
-| `res.agglomerates` | agglomerate | `image`, `agglomerate_id` |
-| `res.contacts` | pair of primary particles that touch or overlap in the image | `image`, `id_a`, `id_b` |
+- `res.images`: one row per analysed image, with its pixel size, its
+  size and the columns of `images.xlsx`;
+- `res.particles`: one row per primary particle, with its position,
+  diameter, volume and agglomerate;
+- `res.agglomerates`: one row per agglomerate, with its number of primary
+  particles, size, volume and shape;
+- `res.contacts`: one row per pair of primary particles that touch or
+  overlap in the image.
 
-The tables are linked by these columns. Each primary particle carries the
-`agglomerate_id` of its agglomerate. Each contact carries the `id` of its
-two primary particles, as `id_a` and `id_b`, and the `agglomerate_id` of
-their agglomerate.
-
-The numbers `id` and `agglomerate_id` start again in each image. A primary
-particle or an agglomerate is therefore identified by its number together
-with its `image`.
-
-A primary particle that touches no other is an agglomerate of its own. Its
-`member_count`, the number of primary particles in the agglomerate, is 1.
-
-Besides these columns, each table holds what agglpy measured, in SI units
-(m, m², m³). Here the first rows of `res.agglomerates`, with the diameter
-`D`, the diameter of a sphere with the agglomerate's volume:
+The values are in SI units (m, m², m³). Here the first rows of
+`res.agglomerates`, with the diameter `D` of each agglomerate
+({doc}`Method </user-guide/explanation/method>` says how it is
+calculated):
 
 ```{code-cell} python
 a = res.agglomerates
@@ -106,19 +117,26 @@ a["D_um"] = a["D"] * 1e6  # m → µm
 a[["image", "agglomerate_id", "member_count", "D_um"]].head().round(2)
 ```
 
+`member_count` is the number of primary particles in the agglomerate. A
+primary particle that touches no other is an agglomerate of its own, with
+a `member_count` of 1.
+
 ```{code-cell} python
 :tags: [remove-cell]
 
-# The text above describes these results.
-assert list(res.images["image"]) == ["sample-A_01", "sample-B_01", "sample-B_02"]
-assert list(res.contacts.columns[:4]) == ["image", "agglomerate_id", "id_a", "id_b"]
-assert (a["member_count"] == 1).any()
+# The text above describes these rows.
+assert (a["member_count"].head() == 1).any()
 ```
 
 ## Statistics over all images
 
-`summary()` calculates statistics over the images of the results. By
-default it takes all of them together, as if they were one large image:
+`summary()` calculates statistics of the primary particles and the
+agglomerates, for example the mean number of primary particles per
+agglomerate, the median and quantiles of the diameters, and the numbers
+per area of the image.
+
+By default `summary()` takes all images of the results together, as if
+they were one large image:
 
 ```{code-cell} python
 s = res.summary(metrics=["N_primary", "particle_D50"])
