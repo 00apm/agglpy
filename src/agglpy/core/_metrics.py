@@ -68,8 +68,11 @@ _METRICS: MappingProxyType[str, _Metric] = MappingProxyType(
         "N_merges": _Metric(
             "counts", 0, "merges of primaries: N_primary - N_aerosol"
         ),
-        "Ra": _Metric(
-            "ratios", 0, "agglomeration ratio (Gotoh): N_aggl / N_primary"
+        "n_ppP": _Metric(
+            "ratios", 0, "mean primaries per aerosol particle, singles in"
+        ),
+        "n_ppA": _Metric(
+            "ratios", 0, "mean primaries per agglomerate, singles left out"
         ),
         "agglomerated_fraction": _Metric(
             "ratios", 0, "share in agglomerates: N_ppA / N_primary"
@@ -77,11 +80,8 @@ _METRICS: MappingProxyType[str, _Metric] = MappingProxyType(
         "merge_ratio": _Metric(
             "ratios", 0, "agglomeration degree: 0 all single, 1 all in one"
         ),
-        "n_ppA": _Metric(
-            "ratios", 0, "mean primaries per agglomerate, singles left out"
-        ),
-        "n_ppP": _Metric(
-            "ratios", 0, "mean primaries per aerosol particle, singles in"
+        "Ra": _Metric(
+            "ratios", 0, "agglomeration ratio (Gotoh): N_aggl / N_primary"
         ),
         "N_contacts": _Metric(
             "contacts", 0, "overlapping or touching circle pairs; upper bound"
@@ -404,11 +404,11 @@ def _ratios(
         counts["N_merges"], primary - 1, out=merge_ratio, where=primary >= 2
     )
     return {
-        "Ra": counts["N_aggl"] / primary,
+        "n_ppP": primary / counts["N_aerosol"],
+        "n_ppA": counts["N_ppA"] / counts["N_aggl"],
         "agglomerated_fraction": 1 - counts["N_pp1"] / primary,
         "merge_ratio": merge_ratio,
-        "n_ppA": counts["N_ppA"] / counts["N_aggl"],
-        "n_ppP": primary / counts["N_aerosol"],
+        "Ra": counts["N_aggl"] / primary,
     }
 
 
