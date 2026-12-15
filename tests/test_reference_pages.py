@@ -5,7 +5,7 @@ import re
 import typing
 from pathlib import Path
 
-from agglpy import Collection, Results, _yaml
+from agglpy import Collection, Results, _yaml, metric_names
 from agglpy.app._config import merge, template, to_params
 from agglpy.app._status import (
     STATUS_COLUMNS,
@@ -31,12 +31,15 @@ from support.paths import DOCS_DIR
 AGGLPY_YML = DOCS_DIR / "reference" / "agglpy-yml.md"
 COLLECTION_STATUS = DOCS_DIR / "reference" / "collection-status.md"
 RESULT_TABLES = DOCS_DIR / "reference" / "result-tables.md"
+SUMMARY_STATISTICS = DOCS_DIR / "reference" / "summary-statistics.md"
 # a key in the first column of a table: | `d_min` |
 TABLE_KEY = re.compile(r"^\| `(\w+)` \|", re.MULTILINE)
 # a label with spaces in the first column: | `params not set` |
 STATUS_LABEL = re.compile(r"^\| `([\w ]+)` \|", re.MULTILINE)
 # a column and its unit: | `D` | m |
 COLUMN_UNIT = re.compile(r"^\| `(\w+)` \| ([^|]+?) \|", re.MULTILINE)
+# a family heading: ## `counts`
+FAMILY_HEADING = re.compile(r"^## `(\w+)`$", re.MULTILINE)
 YAML_BLOCK = re.compile(r"```yaml\n(.*?)```", re.DOTALL)
 
 
@@ -168,3 +171,15 @@ def test_result_tables_units_follow_the_dimensions() -> None:
     assert checked
     for column, unit in checked:
         assert unit == units[powers[column]], column
+
+
+def test_summary_statistics_lists_every_statistic() -> None:
+    text = SUMMARY_STATISTICS.read_text(encoding="utf-8")
+    names = metric_names()
+    families = list(names["family"].unique())
+    assert FAMILY_HEADING.findall(text) == families
+    for family in families:
+        rows = names[names["family"] == family]
+        expected = [(n, u or "—") for n, u in zip(rows["name"], rows["unit"])]
+        section = _section(text, f"## `{family}`")
+        assert COLUMN_UNIT.findall(section) == expected, family
