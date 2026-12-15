@@ -93,6 +93,7 @@ assert list(res.images["image"]) == ["sample-A_01", "sample-B_01", "sample-B_02"
 assert list(res.images["particle_set"]) == ["hct", "corrected", "hct"]
 ```
 
+(results-what-they-hold)=
 ## What the results hold
 
 `res` holds four tables, pandas DataFrames:
