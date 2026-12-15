@@ -158,7 +158,8 @@ class Results:
 
     Notes
     -----
-    See :doc:`/user-guide/how-to/results/index`.
+    See :doc:`/user-guide/how-to/results/index`. Every column of the
+    tables with its unit and meaning: :doc:`/reference/result-tables`.
     """
 
     def __init__(
@@ -222,6 +223,11 @@ class Results:
         See Also
         --------
         agglpy.core.summary : The computation and the metrics.
+
+        Notes
+        -----
+        Every metric with its unit and meaning:
+        :doc:`/reference/summary-statistics`.
         """
         metrics = self._check_structure(metrics)
         return self._core(

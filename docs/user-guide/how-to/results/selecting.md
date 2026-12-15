@@ -146,7 +146,9 @@ assert list(res.subset(images="sample-B_01").images["image"]) == ["sample-B_01"]
 ## Select agglomerates by their properties
 
 `res.agglomerates` lists the agglomerates, one row per agglomerate, with
-the properties agglpy measured. Here the first rows, with the number of
+the properties agglpy measured
+({doc}`Result tables </reference/result-tables>` lists every property
+with its unit and meaning). Here the first rows, with the number of
 primary particles in each agglomerate, `member_count`, and the diameter
 `D`:
 

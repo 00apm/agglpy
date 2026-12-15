@@ -107,6 +107,9 @@ assert list(res.images["particle_set"]) == ["hct", "corrected", "hct"]
 - `res.contacts`: one row per pair of primary particles that touch or
   overlap in the image.
 
+{doc}`Result tables </reference/result-tables>` lists every column of the
+four tables with its unit and meaning.
+
 The values are in SI units (m, m², m³). Here the first rows of
 `res.agglomerates`, with the diameter `D` of each agglomerate
 ({doc}`Method </user-guide/explanation/method>` says how it is
@@ -119,8 +122,8 @@ a[["image", "agglomerate_id", "member_count", "D_um"]].head().round(2)
 ```
 
 `member_count` is the number of primary particles in the agglomerate. A
-primary particle that touches no other is an agglomerate of its own, with
-a `member_count` of 1.
+primary particle that touches no other has a row too, with a
+`member_count` of 1.
 
 ```{code-cell} python
 :tags: [remove-cell]

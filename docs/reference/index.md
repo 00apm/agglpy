@@ -3,8 +3,9 @@
 ```{toctree}
 :maxdepth: 1
 
-api/index
 agglpy-yml
 collection-status
+result-tables
 summary-statistics
+api/index
 ```
