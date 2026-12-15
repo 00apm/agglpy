@@ -159,8 +159,9 @@ s.round(2)
 
 :::{seealso}
 Every value `summary()` can give, with its meaning:
-{doc}`Metrics </reference/metrics>`. Grouping images and choosing
-values: {doc}`Statistics per group </user-guide/how-to/results/statistics>`.
+{doc}`Summary statistics </reference/summary-statistics>`. Grouping
+images and choosing values:
+{doc}`Statistics per group </user-guide/how-to/results/statistics>`.
 :::
 
 ## Gallery

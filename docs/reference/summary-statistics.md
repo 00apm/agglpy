@@ -5,11 +5,12 @@ kernelspec:
   display_name: Python 3
 ---
 
-# Metrics
+# Summary statistics
 
 Every value `Results.summary()` gives, with its family, unit and meaning.
-The units are SI, as in the tables of `Results`. In Python,
-`agglpy.metric_names()` returns the same table.
+`summary(metrics=...)` chooses which values; in Python,
+`agglpy.metric_names()` returns the same table. The units are SI, as in
+the tables of `Results`.
 
 ```{code-cell} python
 :tags: [remove-input]

@@ -149,7 +149,8 @@ s.round(2)
 particles and `particle_D50` their median diameter.
 
 `metrics=` chooses the values; without it, `summary()` gives all of them.
-{doc}`Metrics </reference/metrics>` lists every value with its meaning.
+{doc}`Summary statistics </reference/summary-statistics>` lists every
+value with its meaning.
 
 ## Group or select images
 
