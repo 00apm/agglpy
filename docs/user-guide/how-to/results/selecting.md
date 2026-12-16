@@ -139,7 +139,7 @@ at_900.images[["image", "temperature_C"]]
 assert len(res.images) == 3
 assert list(two_images.images["image"]) == ["sample-B_01", "sample-B_02"]
 assert list(sample_b.images["image"]) == ["sample-B_01", "sample-B_02"]
-assert list(at_900.images["image"]) == ["sample-B_01"]
+assert list(at_900.images["image"]) == ["sample-B_01", "sample-B_02"]
 assert list(res.subset(images="sample-B_01").images["image"]) == ["sample-B_01"]
 ```
 

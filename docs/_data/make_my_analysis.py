@@ -123,6 +123,9 @@ def after_creating(folder: str = "my-analysis") -> Collection:
     col.exclude("sample-A_02", note="poor quality")
     add_later(folder)
     col.add_images(columns_from_path=r"(?P<sample>sample-\w)_")
+    sheet = col.read_sheet()
+    sheet.loc[sheet["image"] == "sample-B_02", "temperature_C"] = 900
+    col.write_sheet(sheet)
     return col
 
 
