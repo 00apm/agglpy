@@ -68,6 +68,7 @@ from agglpy import Collection
 col = Collection("my-analysis")
 ```
 
+(results-analyse)=
 ## Analyse the collection
 
 ```{code-cell} python
