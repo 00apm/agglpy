@@ -181,7 +181,7 @@ s.round(2)
 ```
 
 Grouping changes only the statistics; the tables stay as they are.
-{doc}`Statistics per group <statistics>` shows how to group and which
+{doc}`Summarising results <summarising>` shows how to group and which
 values to choose.
 
 ### Select
@@ -215,7 +215,7 @@ assert sample_b.summary(metrics=["N_primary"]).loc[0, "N_primary"] == by_sample.
 
 - {doc}`Selecting results <selecting>`: the results of one sample, of the
   agglomerates of a size, or of a rule of your own.
-- {doc}`Statistics per group <statistics>`: statistics per sample or any
+- {doc}`Summarising results <summarising>`: statistics per sample or any
   other group of images, and how to choose the values.
 - {doc}`Size distributions <size-distributions>`: how the sizes of the
   primary particles and of the agglomerates are distributed.
@@ -230,7 +230,7 @@ assert sample_b.summary(metrics=["N_primary"]).loc[0, "N_primary"] == by_sample.
 :hidden:
 
 selecting
-statistics
+summarising
 size-distributions
 drawing
 gallery

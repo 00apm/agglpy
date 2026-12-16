@@ -161,7 +161,7 @@ s.round(2)
 Every value `summary()` can give, with its meaning:
 {doc}`Summary statistics </reference/summary-statistics>`. Grouping
 images and choosing values:
-{doc}`Statistics per group </user-guide/how-to/results/statistics>`.
+{doc}`Summarising results </user-guide/how-to/results/summarising>`.
 :::
 
 ## Gallery
