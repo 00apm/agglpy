@@ -3,6 +3,8 @@
 import math
 import numbers
 from collections.abc import Hashable, Iterable, Mapping
+from functools import partial
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict
 
 import matplotlib as mpl
@@ -12,7 +14,9 @@ from matplotlib.typing import ColorType
 
 from agglpy import _grid
 from agglpy import draw as _draw
+from agglpy._export import _check_replaceable
 from agglpy._notebook import ShownFigure
+from agglpy.app._files import replace_file
 from agglpy.app._sheets import (
     Sheet,
     draw_sheet,
@@ -20,12 +24,16 @@ from agglpy.app._sheets import (
     read_checked,
     sheet,
 )
+from agglpy.app._sources import PathLike
+from agglpy.app._work import check_dpi, export_folder
 from agglpy.core._images import names
 from agglpy.core._region import Bounds
-from agglpy.errors import ParamsError, TableError
+from agglpy.errors import OutputExistsError, ParamsError, TableError
 
 if TYPE_CHECKING:
     from agglpy.app._results import Results
+
+__all__ = ["Gallery"]
 
 
 class GalleryStyle(TypedDict, total=False):
@@ -71,8 +79,108 @@ _REFUSED = {
 }
 # Margin around the largest object of a default frame.
 _MARGIN = 1.1
+# Characters a file name can't hold on Windows.
+_NOT_IN_NAMES = frozenset('<>:"/\\|?*')
 # Unknown keys named in an error before "and k more".
 _SHOWN = 5
+
+
+class Gallery(ShownFigure):
+    """The figure of `Results.gallery`, with `export`.
+
+    Made by `Results.gallery`; not created directly. A matplotlib
+    ``Figure``: ``fig.axes``, ``fig.savefig`` and the rest work as on
+    any figure.
+
+    Parameters
+    ----------
+    *args
+        Passed to ``matplotlib.figure.Figure``.
+    collection : Path
+        The collection folder: the default export folder lies in
+        it, and its work folder is refused.
+    **kwargs
+        Passed to ``matplotlib.figure.Figure``.
+
+    See Also
+    --------
+    Results.gallery : Make the gallery.
+    """
+
+    def __init__(self, *args: Any, collection: Path, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._collection = collection
+
+    def export(
+        self,
+        folder: PathLike | None = None,
+        *,
+        name: str = "gallery",
+        dpi: float = _grid._DPI,
+        overwrite: bool = False,
+    ) -> Path:
+        """Write the gallery as ``<name>.png`` into a folder.
+
+        Parameters
+        ----------
+        folder : str or Path, optional
+            The folder to write into; created with its parents.
+            None gives ``exports/galleries`` in the collection. A
+            relative path is taken from the current working
+            directory.
+        name : str, default "gallery"
+            The file's name, with or without ``.png``: a second
+            gallery in one folder needs a name of its own.
+        dpi : float, default 200
+            Resolution of the PNG; 200 is the figure as shown.
+        overwrite : bool, default False
+            Replace a PNG of this name already there.
+
+        Returns
+        -------
+        Path
+            The PNG file, absolute.
+
+        Raises
+        ------
+        ParamsError
+            If `name` is not a file name, `dpi` is not a number > 0
+            or `folder` lies in the collection's work folder
+            ``agglpy/``.
+        OutputExistsError
+            If the PNG is there and `overwrite` is False.
+        OutputLockedError
+            If the PNG to replace is open in another program;
+            nothing is changed.
+        """
+        file = _file_name(name)
+        dpi = check_dpi(dpi)
+        folder = export_folder(self._collection, folder, "galleries")
+        path = folder / file
+        if path.exists():
+            if not overwrite:
+                raise OutputExistsError(
+                    f"{path} already exists; pass overwrite=True to "
+                    "replace it, or another name="
+                )
+            _check_replaceable([path])
+        folder.mkdir(parents=True, exist_ok=True)
+        replace_file(path, partial(self.savefig, format="png", dpi=dpi))
+        return path
+
+
+def _file_name(name: object) -> str:
+    """Return ``<name>.png``; `name` without a folder."""
+    # the characters Windows refuses, refused on every OS alike
+    if (
+        not isinstance(name, str)
+        or name.removesuffix(".png").removesuffix(".PNG") in ("", ".", "..")
+        or any(c in _NOT_IN_NAMES or ord(c) < 32 for c in name)
+    ):
+        raise ParamsError(
+            f"name must be a file name without a folder, got {name!r}"
+        )
+    return name if name.lower().endswith(".png") else f"{name}.png"
 
 
 def round_up(value: float) -> float:
@@ -92,7 +200,7 @@ def gallery(
     by: str | Iterable[str] | None,
     ncols: int,
     style: Mapping[str, Any],
-) -> ShownFigure:
+) -> Gallery:
     """Draw one tile per row of `rows` (`Results.gallery`)."""
     positions = _positions(res, rows)
     if (
@@ -140,6 +248,7 @@ def gallery(
         captions=captions,
         key=key,
         background=options["background"],
+        figure_class=partial(Gallery, collection=res._origin.collection),
     )
     per_image = image_rows(res, (boxes[i][0] for i in order))
     tiles: list[tuple[Any, str, Sheet, Bounds]] = []
@@ -201,6 +310,7 @@ def gallery(
         else:
             assert palette.scale is not None
             _grid.colorbar_below(grid, palette.scale, title)
+    assert isinstance(grid.figure, Gallery)
     return grid.figure
 
 

@@ -7,14 +7,17 @@ them again.
 
 from agglpy.app._collection import Collection
 from agglpy.app._config import ImageParams
+from agglpy.app._drawings import Drawings
+from agglpy.app._gallery import Gallery
 from agglpy.app._image import Image
 from agglpy.app._metric_names import metric_names
 from agglpy.app._preview import Preview
-from agglpy.app._results import Drawings, Results
+from agglpy.app._results import Results
 
 __all__ = [
     "Collection",
     "Drawings",
+    "Gallery",
     "Image",
     "ImageParams",
     "Preview",
