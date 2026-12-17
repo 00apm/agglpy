@@ -79,6 +79,8 @@ _REFUSED = {
 }
 # Margin around the largest object of a default frame.
 _MARGIN = 1.1
+# Characters a file name can't hold on Windows.
+_NOT_IN_NAMES = frozenset('<>:"/\\|?*')
 # Unknown keys named in an error before "and k more".
 _SHOWN = 5
 
@@ -169,10 +171,11 @@ class Gallery(ShownFigure):
 
 def _file_name(name: object) -> str:
     """Return ``<name>.png``; `name` without a folder."""
+    # the characters Windows refuses, refused on every OS alike
     if (
         not isinstance(name, str)
-        or name in ("", ".", "..")
-        or Path(name).name != name
+        or name.removesuffix(".png").removesuffix(".PNG") in ("", ".", "..")
+        or any(c in _NOT_IN_NAMES or ord(c) < 32 for c in name)
     ):
         raise ParamsError(
             f"name must be a file name without a folder, got {name!r}"

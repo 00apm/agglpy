@@ -511,7 +511,7 @@ def test_gallery_export_folder_name_dpi(res: Results, tmp_path: Path) -> None:
     with Image.open(tmp_path / "a" / "largest.png") as small:
         with Image.open(large) as png:
             assert png.size[0] == pytest.approx(2 * small.size[0], abs=1)
-    for name in ("", "x/y", "..", 3):
+    for name in ("", "x/y", "a\\b", "a:b", "a*b", "a\tb", ".png", "..", 3):
         with pytest.raises(ParamsError, match="name must be a file name"):
             g.export(tmp_path / "c", name=name)
     with pytest.raises(ParamsError, match="dpi must be a number > 0"):
