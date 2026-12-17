@@ -267,14 +267,15 @@ _page_kernels()
 def _skip_matplotlib(
     app: object, what: str, name: str, obj: object, skip: bool, options: object
 ) -> bool | None:
-    """Leave out the members matplotlib makes on a Figure subclass.
+    """Leave out the ``set`` method matplotlib makes on a Figure subclass.
 
     matplotlib gives every Artist subclass its own ``set`` method;
-    `Gallery` is a Figure, and those docstrings use matplotlib's own
+    `Gallery` is a Figure, and that docstring uses matplotlib's own
     Sphinx roles.
     """
     module = getattr(obj, "__module__", None) or ""
-    return True if module.startswith("matplotlib") else None
+    made = name == "set" and module.startswith("matplotlib")
+    return True if made else None
 
 
 def setup(app: Any) -> None:
