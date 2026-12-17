@@ -7,6 +7,7 @@ from pathlib import Path
 
 from agglpy import Collection, Results, _yaml, metric_names
 from agglpy.app._config import merge, template, to_params
+from agglpy.app._results import _IMAGES_UNITS
 from agglpy.app._status import (
     STATUS_COLUMNS,
     CorrectionBase,
@@ -171,6 +172,8 @@ def test_result_tables_units_follow_the_dimensions() -> None:
     assert checked
     for column, unit in checked:
         assert unit == units[powers[column]], column
+    for column, unit in _IMAGES_UNITS.items():
+        assert (column, unit) in rows, column
 
 
 def test_summary_statistics_lists_every_statistic() -> None:
