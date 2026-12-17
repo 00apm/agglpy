@@ -127,7 +127,9 @@ assert list(largest["member_count"]) == sorted(largest["member_count"], reverse=
 `res.gallery()` shows any rows of `res.agglomerates`, so you can also
 select agglomerates one by one. `agglomerate_id` numbers the agglomerates
 of each image, and `res.agglomerates` lists the `agglomerate_id` of every
-agglomerate with its properties. Here six agglomerates of different
+agglomerate with its properties. To find the ids of the agglomerates you
+want, filter or sort `res.agglomerates` by their properties and read the
+`agglomerate_id` of the rows. Here six agglomerates of different
 shapes, coloured by their diameter `D`:
 
 ```{code-cell} python
