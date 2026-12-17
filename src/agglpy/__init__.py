@@ -9,6 +9,7 @@ with their params, detected or corrected particles and the analysis.
 from agglpy.app import (
     Collection,
     Drawings,
+    Gallery,
     Image,
     Preview,
     Results,
@@ -19,6 +20,7 @@ from agglpy.core import size_classes
 __all__ = [
     "Collection",
     "Drawings",
+    "Gallery",
     "Image",
     "Preview",
     "Results",

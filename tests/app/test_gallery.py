@@ -6,6 +6,7 @@ touching pair and a single at 5.12 nm per px (Zeiss tag: 1 µm per
 """
 
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,13 +15,20 @@ import tifffile
 from matplotlib.collections import EllipseCollection, PathCollection
 from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
+from PIL import Image
 
 import agglpy.app._sheets as sheets
 from agglpy._notebook import ShownFigure
-from agglpy.app import Collection
+from agglpy.app import Collection, Gallery
 from agglpy.app._gallery import round_up
 from agglpy.app._results import Results
-from agglpy.errors import ImageError, ParamsError, TableError
+from agglpy.errors import (
+    ImageError,
+    OutputExistsError,
+    OutputLockedError,
+    ParamsError,
+    TableError,
+)
 
 from support.render import render
 
@@ -465,3 +473,74 @@ def test_each_image_read_once(
     rows = res.agglomerates
     res.gallery(pd.concat([rows, rows]))
     assert sorted(calls) == ["D7-017.tif", "D7-018.tif"]
+
+
+def test_gallery_export_default_folder_and_name(
+    res: Results, analysis_col: Collection
+) -> None:
+    g = res.gallery(res.agglomerates)
+    assert isinstance(g, Gallery)
+    path = g.export()
+    folder = (analysis_col.folder / "exports" / "galleries").resolve()
+    assert path == folder / "gallery.png"
+    # the figure as shown: 200 dpi (matplotlib cuts to whole px)
+    width, height = g.get_size_inches() * 200
+    with Image.open(path) as png:
+        assert png.size == (
+            pytest.approx(width, abs=1),
+            pytest.approx(height, abs=1),
+        )
+    with pytest.raises(OutputExistsError, match=r"gallery\.png"):
+        g.export()
+    path.write_bytes(b"old")
+    assert g.export(overwrite=True) == path
+    assert path.read_bytes() != b"old"
+    # no temporary files left
+    assert [p.name for p in folder.iterdir()] == ["gallery.png"]
+
+
+def test_gallery_export_folder_name_dpi(res: Results, tmp_path: Path) -> None:
+    g = res.gallery(res.agglomerates)
+    assert g.export(tmp_path / "a", name="largest") == (
+        tmp_path / "a" / "largest.png"
+    )
+    # a name with the extension gives the same file
+    with pytest.raises(OutputExistsError, match=r"largest\.png"):
+        g.export(tmp_path / "a", name="largest.png")
+    large = g.export(tmp_path / "b", dpi=400)
+    with Image.open(tmp_path / "a" / "largest.png") as small:
+        with Image.open(large) as png:
+            assert png.size[0] == pytest.approx(2 * small.size[0], abs=1)
+    for name in ("", "x/y", "..", 3):
+        with pytest.raises(ParamsError, match="name must be a file name"):
+            g.export(tmp_path / "c", name=name)
+    with pytest.raises(ParamsError, match="dpi must be a number > 0"):
+        g.export(tmp_path / "c", dpi=0)
+    assert not (tmp_path / "c").exists()
+
+
+def test_gallery_export_refuses_the_work_folder(
+    res: Results, analysis_col: Collection
+) -> None:
+    g = res.gallery(res.agglomerates)
+    with pytest.raises(ParamsError, match="work folder"):
+        g.export(analysis_col.folder / "agglpy" / "galleries")
+
+
+def test_gallery_export_locked_png_changes_nothing(
+    res: Results, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    g = res.gallery(res.agglomerates)
+    path = g.export(tmp_path)
+    before = path.read_bytes()
+    rename = Path.rename
+
+    def locked(self: Path, target: Path) -> Path:
+        if self.name == "gallery.png":  # open in an image viewer
+            raise PermissionError(13, "in use", str(self))
+        return rename(self, target)
+
+    monkeypatch.setattr(Path, "rename", locked)
+    with pytest.raises(OutputLockedError, match=r"gallery\.png"):
+        g.export(tmp_path, overwrite=True, dpi=100)
+    assert path.read_bytes() == before

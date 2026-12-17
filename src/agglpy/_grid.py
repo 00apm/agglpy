@@ -6,7 +6,7 @@ its size: a 30 mm tile, texts at matplotlib's ``font.size``.
 """
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -62,12 +62,13 @@ def grid(
     captions: Sequence[str] | None,
     key: bool,
     background: ColorType | None,
+    figure_class: Callable[..., ShownFigure] = ShownFigure,
 ) -> Grid:
     """Lay out the tiles of `groups`, each group from a new row.
 
     `groups` are ``(heading or None, number of tiles)`` in order;
     `captions` one text per tile in layout order ("" for none) or None
-    for no room under the tiles.
+    for no room under the tiles; `figure_class` makes the figure.
     """
     columns = min(ncols, max(count for _, count in groups))
     width = columns * _TILE_MM + (columns - 1) * _GAP_MM
@@ -107,7 +108,7 @@ def grid(
     height = key_top + _BAR_MM + _KEY_LINES * line if key else y
 
     face = "none" if background is None else background
-    fig = ShownFigure(
+    fig = figure_class(
         figsize=(width * _MM, height * _MM), dpi=_DPI, facecolor=face
     )
     text = _text_colour(fig)

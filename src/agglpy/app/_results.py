@@ -16,14 +16,13 @@ from typing import Any, Literal, Unpack
 import numpy as np
 import pandas as pd
 from matplotlib.colors import Colormap, Normalize
-from matplotlib.figure import Figure
 from matplotlib.typing import ColorType
 from numpy.typing import ArrayLike
 
 from agglpy import draw as _draw
 from agglpy._export import write_results
 from agglpy.app._drawings import Drawings
-from agglpy.app._gallery import GalleryStyle, gallery
+from agglpy.app._gallery import Gallery, GalleryStyle, gallery
 from agglpy.app._report import reemit
 from agglpy.app._sheets import (
     image_rows,
@@ -783,7 +782,7 @@ class Results:
         by: str | Iterable[str] | None = None,
         ncols: int = 6,
         **style: Unpack[GalleryStyle],
-    ) -> Figure:
+    ) -> Gallery:
         """Draw chosen agglomerates as square tiles on one scale.
 
         One tile per row of `rows`, in row order: a frame of the
@@ -834,9 +833,10 @@ class Results:
 
         Returns
         -------
-        Figure
+        Gallery
             A matplotlib figure, shown in a notebook as the last
-            expression of a cell; save it with ``fig.savefig``.
+            expression of a cell; ``fig.export()`` saves it as a PNG
+            in the collection's ``exports/galleries``.
 
         Raises
         ------
@@ -869,7 +869,7 @@ class Results:
         is called on: ``res.subset(...).gallery(rows)`` leaves out
         those not in the subset.
 
-        The figure is a plain matplotlib figure, 30 mm per tile:
+        The figure is a matplotlib figure, 30 mm per tile:
 
         - ``fig.axes[:len(rows)]`` are the tiles in layout order (by
           group with `by`, else the row order);
@@ -884,8 +884,8 @@ class Results:
         - two galleries to compare need the same `frame_size` (and
           `vmin` / `vmax`).
 
-        Print at any resolution with ``fig.savefig("gallery.png",
-        dpi=300)``.
+        Print at any resolution with ``fig.export(dpi=300)``; other
+        formats with ``fig.savefig("gallery.pdf")``.
         """
         return gallery(
             self,
