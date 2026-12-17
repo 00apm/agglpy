@@ -293,8 +293,7 @@ selected = res.subset(
 ```
 
 The export records the label, so the exported files say which part of the
-results the files hold. {doc}`Exporting results <exporting>` shows what
-the export records.
+results the files hold.
 
 ```{code-cell} python
 :tags: [remove-cell]
