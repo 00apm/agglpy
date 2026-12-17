@@ -28,6 +28,7 @@ import tifffile
 from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
 
+import agglpy
 from agglpy import Collection
 from agglpy.io import read_image, read_image_metadata, read_particles
 
@@ -73,7 +74,11 @@ LATER = ["sample-B_02.tif"]
 
 
 def write() -> None:
-    """Write the example images and their zip, each only if changed.
+    """Write the example files and zips, each only if changed.
+
+    The example images and their zip, the correction of sample-B_01 and
+    the zip of the collection ``my-analysis`` after the correction (a
+    full detection, so it is made only when an input changed).
 
     sphinx-autobuild rebuilds on every file written under docs/, so an
     unchanged file is left alone.
@@ -170,11 +175,16 @@ def _write_collection_zip() -> None:
 
     Its records hold times, so the same inputs give other bytes: the
     zip is made again only when an input changed (a key over the
-    images, the correction, this script and agglpy's version, kept as
-    the zip's comment).
+    images, the correction, this script and agglpy's version and
+    source, kept as the zip's comment).
     """
     key = hashlib.sha256(version("agglpy").encode())
     for path in [*sorted(IMAGES.iterdir()), CORRECTION, Path(__file__)]:
+        key.update(path.read_bytes())
+    # The version stays the same between releases: hash the code too.
+    package = Path(agglpy.__file__).resolve().parent
+    for path in sorted(package.rglob("*.py")):
+        key.update(path.relative_to(package).as_posix().encode())
         key.update(path.read_bytes())
     comment = key.hexdigest().encode()
     if COLLECTION_ZIP.is_file():
