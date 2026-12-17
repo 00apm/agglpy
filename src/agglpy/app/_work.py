@@ -112,10 +112,7 @@ def check_dpi(dpi: object) -> float:
         or not math.isfinite(dpi)
         or dpi <= 0
     ):
-        raise ParamsError(
-            f"dpi must be a number > 0 (72: one PNG pixel per image "
-            f"pixel), got {dpi!r}"
-        )
+        raise ParamsError(f"dpi must be a number > 0, got {dpi!r}")
     value = float(dpi)
     return int(value) if value.is_integer() else value
 
