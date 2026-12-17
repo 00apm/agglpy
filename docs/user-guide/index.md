@@ -7,8 +7,7 @@
 how-to/creating-a-collection
 how-to/detecting
 how-to/correcting
-how-to/results
-how-to/drawings
+how-to/results/index
 how-to/examples/index
 ```
 
@@ -19,11 +18,4 @@ how-to/examples/index
 explanation/collection-folder
 explanation/method
 explanation/agglomerate-structure
-```
-
-```{toctree}
-:caption: Glossary
-:maxdepth: 1
-
-glossary
 ```

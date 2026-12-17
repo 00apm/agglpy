@@ -159,7 +159,10 @@ col.import_particles(
 )
 ```
 
-It writes the corrected circles into the image's folder in `agglpy/`, next
+`Collection("my-analysis")` opens the collection as
+{doc}`Detecting particles </user-guide/how-to/detecting>` left it.
+
+`import_particles()` writes the corrected circles into the image's folder in `agglpy/`, next
 to the detected ones, in the same format:
 
 ```
@@ -246,5 +249,5 @@ assert status.loc["sample-B_01", "particle_count"] == len(example.corrected("sam
 
 {doc}`Collection status </reference/collection-status>` lists every state
 `status()` reports and what to do about it. Next,
-{doc}`Analysing and exporting results </user-guide/how-to/results>` shows
-how to measure the agglomerates and save the results.
+{doc}`Analysing results </user-guide/how-to/results/index>` shows how to
+measure the agglomerates and save the results.

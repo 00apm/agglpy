@@ -969,7 +969,7 @@ class Collection:
         Each image's warnings are caught and kept for the export
         record; after the loop each class is raised once, naming the
         images with their messages. One log line per image. See
-        :doc:`/user-guide/how-to/results`.
+        :doc:`/user-guide/how-to/results/index`.
         """
         if particle_set not in (None, "hct", "corrected"):
             raise ParamsError(

@@ -192,11 +192,21 @@ col.add_images(columns_from_path=r"(?P<sample>sample-\w)_")
 col.read_sheet()
 ```
 
+`columns_from_path` fills only `sample`: the `temperature_C` cell of
+`sample-B_02` is empty. Fill it as before:
+
+```{code-cell} python
+sheet = col.read_sheet()
+sheet.loc[sheet["image"] == "sample-B_02", "temperature_C"] = 900
+col.write_sheet(sheet)
+```
+
 ```{code-cell} python
 :tags: [remove-cell]
 
 sheet = col.read_sheet().set_index("image")
 assert sheet.loc["sample-B_02", "sample"] == "sample-B"
+assert sheet.loc["sample-B_02", "temperature_C"] == 900
 assert sheet.loc["sample-A_02", "note"] == "poor quality"
 
 # The next pages start from this collection, rebuilt by the helper.

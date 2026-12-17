@@ -159,8 +159,9 @@ s.round(2)
 
 :::{seealso}
 Every value `summary()` can give, with its meaning:
-{doc}`Glossary </user-guide/glossary>`. Choosing values and grouping
-images: {doc}`Analysing and exporting results </user-guide/how-to/results>`.
+{doc}`Summary statistics </reference/summary-statistics>`. Grouping
+images and choosing values:
+{doc}`Summarising results </user-guide/how-to/results/summarising>`.
 :::
 
 ## Gallery
@@ -190,5 +191,5 @@ sorted(p.name for p in folder.iterdir())
   your images.
 - {doc}`Correcting the particles </user-guide/how-to/correcting>`: the Fiji
   macros.
-- {doc}`Analysing and exporting results </user-guide/how-to/results>` and
-  {doc}`Drawings and the gallery </user-guide/how-to/drawings>`.
+- {doc}`Analysing results </user-guide/how-to/results/index>`: statistics
+  per sample, size distributions, drawings, the gallery and the export.

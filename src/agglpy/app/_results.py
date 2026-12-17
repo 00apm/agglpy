@@ -145,7 +145,8 @@ class Results:
 
     Notes
     -----
-    See :doc:`/user-guide/how-to/results`.
+    See :doc:`/user-guide/how-to/results/index`. Every column of the
+    tables with its unit and meaning: :doc:`/reference/result-tables`.
     """
 
     def __init__(
@@ -209,6 +210,11 @@ class Results:
         See Also
         --------
         agglpy.core.summary : The computation and the metrics.
+
+        Notes
+        -----
+        Every metric with its unit and meaning:
+        :doc:`/reference/summary-statistics`.
         """
         metrics = self._check_structure(metrics)
         return self._core(
@@ -508,7 +514,7 @@ class Results:
 
         Notes
         -----
-        See :doc:`/user-guide/how-to/results`.
+        See :doc:`/user-guide/how-to/results/exporting`.
         """
         folder = export_folder(self._origin.collection, folder, "results")
         extra = dict(tables or {})
@@ -685,7 +691,7 @@ class Results:
         -----
         The figures are made when looked at (``d[name]``) or
         exported, not held: a figure changed by hand is saved with
-        ``fig.savefig``. See :doc:`/user-guide/how-to/drawings`.
+        ``fig.savefig``. See :doc:`/user-guide/how-to/results/drawing`.
         """
         names = (
             list(self.images.image)

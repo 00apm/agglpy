@@ -3,7 +3,7 @@
 Unit-agnostic, like `summary`: edges and values must share
 one unit.
 
-See :doc:`/user-guide/how-to/results`.
+See :doc:`/user-guide/how-to/results/size-distributions`.
 """
 
 import math
@@ -183,7 +183,7 @@ def distribution(
     - Every class appears in every group, zeros included; a group
       without values has zero amounts and NaN fractions.
 
-    See :doc:`/user-guide/how-to/results`.
+    See :doc:`/user-guide/how-to/results/size-distributions`.
     """
     check_images(images)
     groups = group_images(images, by)
