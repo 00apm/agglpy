@@ -14,6 +14,7 @@ import tempfile
 import zipfile
 from importlib.metadata import version as _version
 from pathlib import Path
+from typing import Any
 
 project = "agglpy"
 author = "Artur Marchewicz"
@@ -263,8 +264,23 @@ _copy_recipes(_DOCS.parent / "examples", _DOCS / "user-guide/how-to/examples")
 _page_kernels()
 
 
-def setup(app: object) -> None:
+def _skip_matplotlib(
+    app: object, what: str, name: str, obj: object, skip: bool, options: object
+) -> bool | None:
+    """Leave out the ``set`` method matplotlib makes on a Figure subclass.
+
+    matplotlib gives every Artist subclass its own ``set`` method;
+    `Gallery` is a Figure, and that docstring uses matplotlib's own
+    Sphinx roles.
+    """
+    module = getattr(obj, "__module__", None) or ""
+    made = name == "set" and module.startswith("matplotlib")
+    return True if made else None
+
+
+def setup(app: Any) -> None:
     """Make the downloads before Sphinx reads the pages."""
+    app.connect("autodoc-skip-member", _skip_matplotlib)
     _quickstart_zip(
         _DOCS / "getting-started/quickstart.md",
         _DOCS / "_data/quickstart",

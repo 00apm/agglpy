@@ -53,6 +53,7 @@ def test_top_level_names_unchanged() -> None:
     assert agglpy.__all__ == [
         "Collection",
         "Drawings",
+        "Gallery",
         "Image",
         "Preview",
         "Results",
