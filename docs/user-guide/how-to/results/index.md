@@ -222,8 +222,8 @@ assert sample_b.summary(metrics=["N_primary"]).loc[0, "N_primary"] == by_sample.
   primary particles and of the agglomerates are distributed.
 - {doc}`Drawing the agglomerates <drawing>`: the agglomerates over their
   images, coloured by a value.
-- {doc}`The gallery <gallery>`: chosen agglomerates side by side, at one
-  scale.
+- {doc}`Gallery of agglomerates <gallery>`: agglomerates you
+  select side by side, in tiles of one size.
 - {doc}`Exporting results <exporting>`: the tables in Excel and CSV files,
   with a record of what they were made from.
 

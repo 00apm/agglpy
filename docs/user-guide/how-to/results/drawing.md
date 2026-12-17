@@ -247,6 +247,6 @@ pixels.
 `scale_bar=True` in `res.draw()` adds a scale bar to each drawing.
 
 ```{seealso}
-{doc}`The gallery <gallery>` shows chosen agglomerates side by side, at
-one scale.
+A {doc}`gallery of agglomerates <gallery>` shows agglomerates you select
+side by side, in tiles of one size.
 ```
