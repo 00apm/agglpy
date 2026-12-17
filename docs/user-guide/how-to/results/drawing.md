@@ -128,6 +128,19 @@ it, in pixels, with `(x, y)` its top-left corner.
 `circles=True` also outlines the circle of each primary particle in the
 coloured agglomerates.
 
+`norm="log"` makes the colour scale logarithmic, so that equal ratios of
+values, such as 1 to 10 and 10 to 100, take equal steps of colour. A
+logarithmic scale suits values that span a wide range, as `member_count`
+does in the analysed images of `my-analysis`, from 1 to 71.
+
+```{code-cell} python
+:tags: [remove-cell]
+
+# The text above describes these values.
+assert res.agglomerates["member_count"].min() == 1
+assert res.agglomerates["member_count"].max() == 71
+```
+
 ## Colour the agglomerates by another property
 
 `color_by` takes any column of `res.agglomerates`. The column `D` is the
@@ -199,19 +212,6 @@ To draw only the images of one sample, select the images first with
 `res.subset(images=...)`
 ({ref}`Selecting results <selecting-by-image>`) and call `draw()` on the
 selected results.
-
-`norm="log"` makes the colour scale logarithmic, so that equal ratios of
-values, such as 1 to 10 and 10 to 100, take equal steps of colour. A
-logarithmic scale suits values that span a wide range, as `member_count`
-does in the analysed images of `my-analysis`, from 1 to 71.
-
-```{code-cell} python
-:tags: [remove-cell]
-
-# The text above describes these values.
-assert res.agglomerates["member_count"].min() == 1
-assert res.agglomerates["member_count"].max() == 71
-```
 
 ## Save the drawings
 
