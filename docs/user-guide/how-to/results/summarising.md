@@ -168,6 +168,9 @@ temperature.
 # The text above describes this table.
 assert list(s["temperature_C"]) == [800, 900]
 assert list(s["n_images"]) == [1, 2]
+per_sample = res.summary(by="sample", metrics=["N_primary", "n_ppA"])
+numbers = ["n_images", "N_primary", "n_ppA"]
+assert s[numbers].equals(per_sample[numbers])
 ```
 
 ## Calculate the statistics per image

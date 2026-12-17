@@ -198,8 +198,8 @@ many_large = res.subset(
 ```
 
 An agglomerate that touches the edge of the image, or the line where the
-info bar is cut off, lies partly outside the analysed image, so the
-agglomerate is measured too small. The column `touches_edge` marks such
+info bar is cut off, may go on outside the analysed image, so the
+agglomerate may be measured too small. The column `touches_edge` marks such
 agglomerates. To leave out the agglomerates at the edge, select the
 agglomerates whose `touches_edge` is False. `~` turns True into False and
 False into True:
@@ -223,7 +223,8 @@ row_counts(res=res, many=many, many_large=many_large, inside=inside)
 assert set(many.images["image"]) == set(res.images["image"])
 assert (many.agglomerates["member_count"] > 10).all()
 chained = many.subset(agglomerates=m["D"] >= 5e-6)
-assert row_counts(a=chained).equals(row_counts(a=many_large))
+keys = ["image", "agglomerate_id"]
+assert chained.agglomerates[keys].equals(many_large.agglomerates[keys])
 assert 1 < len(many_large.agglomerates) < len(many.agglomerates)
 assert not inside.agglomerates["touches_edge"].any()
 assert len(res.agglomerates) == len(a)  # res stays whole

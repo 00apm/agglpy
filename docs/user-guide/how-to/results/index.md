@@ -100,7 +100,7 @@ assert list(res.images["particle_set"]) == ["hct", "corrected", "hct"]
 `res` holds four tables, pandas DataFrames:
 
 - `res.images`: one row per analysed image, with its pixel size, its
-  size and the columns of `images.xlsx`;
+  size and the columns you added to `images.xlsx`;
 - `res.particles`: one row per primary particle, with its position,
   diameter, volume and agglomerate;
 - `res.agglomerates`: one row per agglomerate, with its number of primary
