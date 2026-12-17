@@ -262,8 +262,16 @@ high_surface = res.subset(
 )
 ```
 
-The columns `mass` and `specific_surface` stay in the new results, so
-`specific_surface` can colour a {doc}`drawing <drawing>` or go into the
+```{code-cell} python
+:tags: [remove-input]
+
+row_counts(res=res, high_surface=high_surface)
+```
+
+`a` is the table `res.agglomerates` itself, not a copy, so the new
+columns are columns of `res.agglomerates`. The columns `mass` and
+`specific_surface` stay in the new results, so `specific_surface` can
+colour a {doc}`drawing <drawing>` or go into the
 {doc}`export <exporting>`. The example
 {doc}`Agglomerate types </user-guide/how-to/examples/agglomerate_types>`
 adds a column the same way: it sorts every agglomerate into one of three

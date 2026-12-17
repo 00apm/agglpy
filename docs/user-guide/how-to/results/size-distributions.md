@@ -127,7 +127,7 @@ number_psd.round(3)
 ```
 
 `pivot` puts the samples side by side, one row per size class; `mid` is
-the middle of the class. Plotted, the two distributions are easier to
+the middle of the class, halfway between `left` and `right`. Plotted, the two distributions are easier to
 compare:
 
 ```{code-cell} python
@@ -193,9 +193,10 @@ plt.show()
 The examples above show number size distributions. `res.distribution()`
 can also give the share of the surface or of the volume of the primary
 particles in each class. `weights="volume"` gives the volume size
-distribution. Its
-rows have `"volume"` in the column `basis`, and `fraction` is the share
-of the volume of all primary particles in each class:
+distribution. The table holds the number size distribution too: the
+column `basis` is `"number"` in its rows and `"volume"` in the rows of
+the volume size distribution. In those rows, `fraction` is the share of
+the volume of all primary particles in each class:
 
 ```{code-cell} python
 d = res.distribution("particles", "D", edges, by="sample", weights="volume")

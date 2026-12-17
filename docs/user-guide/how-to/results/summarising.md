@@ -65,7 +65,8 @@ res.summary()
 ```
 
 The row starts with `n_images`, the number of images. Each other column
-is one statistic, in SI units (m, m², m⁻²).
+is one statistic, in SI units, for example diameters in m and numbers
+per area in m⁻².
 {doc}`Summary statistics </reference/summary-statistics>` lists every
 statistic with its unit and meaning.
 
@@ -97,8 +98,8 @@ property of the particles:
 - `per_area`: the numbers of particles per area of the images, and the
   share of the area they cover;
 - `particle_size`: the diameters of the primary particles;
-- `aerosol_size`: the diameters of the agglomerates and single primary
-  particles;
+- `aerosol_size`: the diameters of the aerosol particles, the
+  agglomerates and the single primary particles together;
 - `member_count`: how many primary particles the agglomerates hold.
 
 `metrics=` takes the name of a family and gives all its statistics, here
@@ -183,8 +184,8 @@ per_image.round(3)
 
 `agglomerated_fraction` is the number of primary particles that belong to
 agglomerates, relative to the total number of primary particles.
-`coverage` is the share of the image area covered by the projected area
-of the agglomerates.
+`coverage` is the share of the analysed area of the image that the
+primary particles cover.
 
 ```{code-cell} python
 :tags: [remove-cell]

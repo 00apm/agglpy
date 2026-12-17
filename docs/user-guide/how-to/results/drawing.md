@@ -231,13 +231,13 @@ paths = d.export()
 [p.name for p in paths]
 ```
 
-To save the drawings into another folder, give the folder to
-`export()`, for example `d.export("figures")`. A relative path starts
+`export()` can also write into a folder you name in the call, for
+example `d.export("figures")`. A relative path starts
 from the current folder, the notebook's folder when you work in a
 notebook. `export()` creates the folder if it does not exist.
 
-`export()` does not replace PNG files saved earlier;
-`export(overwrite=True)` does.
+`export()` stops with an error instead of replacing PNG files saved
+earlier; `export(overwrite=True)` replaces them.
 
 By default, the image keeps its size in each PNG, one pixel of the PNG
 for each pixel of the image. A higher `dpi=` gives a larger PNG, for

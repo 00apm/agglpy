@@ -84,7 +84,8 @@ with the most primary particles comes first.
 
 Every tile shows an area of the same size, large enough for the largest
 of the selected agglomerates. The scale bar on the first tile holds for
-every tile.
+every tile. A tile shows only the analysed region of the image; where
+the tile reaches beyond the region, it shows a white background.
 
 To compare two galleries, for example the largest agglomerates of
 `sample-B_01` and of `sample-B_02`, give both galleries the same tile
@@ -104,9 +105,12 @@ particles. {doc}`Selecting results <selecting>` shows how to write other
 conditions on the columns.
 
 The other options of `res.draw()` that set the look of a drawing work in
-`res.gallery()` too, for example `cmap=` and `alpha=`.
+`res.gallery()` too, for example `cmap=` and `alpha=`. Their defaults
+differ: a gallery outlines the circle of each primary particle, fills
+the other agglomerates in grey and shows the image fainter.
 
-`by=` groups the tiles by a column, for example `by="sample"`. Each
+`by=` groups the tiles by a column of the selected rows or of
+`res.images`, for example `by="sample"`. Each
 group starts a new row of tiles under a heading, and all groups share
 one tile size and one colour scale.
 
@@ -184,9 +188,10 @@ saved = sorted(p.name for p in Path("my-analysis/exports/galleries").iterdir())
 assert saved == ["sample-B_01 largest.png", "sample-B_02 largest.png"]
 ```
 
-To save the gallery into another folder, give the folder to `export()`,
-as for {doc}`drawings <drawing>`. `export()` does not replace a PNG file
-saved earlier; `export(overwrite=True)` does.
+`export()` can also write into a folder you name in the call, as for
+{doc}`drawings <drawing>`. `export()` stops with an error instead of
+replacing a PNG file saved earlier; `export(overwrite=True)` replaces
+it.
 
 By default, the PNG has 200 dpi, the gallery as you see it in the
 notebook. A higher `dpi=` gives a larger PNG with sharper lines and

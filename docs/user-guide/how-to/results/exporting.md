@@ -57,7 +57,7 @@ res = Collection("my-analysis").analyze()
 ## Export the results
 
 `res.export()` writes the tables into the folder `exports/results` of the
-collection:
+collection and returns the path of the folder:
 
 ```{code-cell} python
 folder = res.export()
@@ -110,10 +110,10 @@ export too, but the sheet `units` gives no unit for it.
 and settings of each image, the images left out of the analysis and the
 label of a selection.
 
-`export()` does not replace an earlier export in the same folder;
-`export(overwrite=True)` does. If a file of the export is open in Excel,
-`export()` stops before it writes anything; close the file and export
-again.
+`export()` stops with an error instead of replacing an earlier export in
+the same folder; `export(overwrite=True)` replaces it. If a file of the
+export is open in Excel, `export()` stops before it writes anything;
+close the file and export again.
 
 ## Export a part of the results
 
@@ -144,6 +144,9 @@ my-analysis/
     exports/
         results/
         sample-B/
+            csv/
+            record.yml
+            results.xlsx
 ```
 
 The folder can be a full path or a path relative to the current folder,
@@ -164,9 +167,10 @@ assert "label: sample-B" in (folder / "record.yml").read_text("utf-8")
 ## Add your own tables to the export
 
 `tables=` adds tables to the export, each under a name you choose. A
-table is a pandas DataFrame, made by an agglpy method or by you; its
-rows and columns need not match the tables of the results. This example
-adds the statistics of each sample, made by `res.summary()`
+table is a pandas DataFrame, made by an agglpy method such as
+`summary()` or `distribution()`, or by you; its rows and columns need
+not match the tables of the results. This example adds the statistics
+of each sample, made by `res.summary()`
 ({doc}`Summarising results <summarising>`):
 
 ```{code-cell} python

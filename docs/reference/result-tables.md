@@ -18,8 +18,9 @@ table. Within one image, `id` names a primary particle and
 `agglomerate_id` an agglomerate. A primary particle's `agglomerate_id`
 names the agglomerate the primary particle belongs to, and a contact's
 `id_a` and `id_b` name the two primary particles of the contact. The IDs
-are numbered within each image: every image has a primary particle with
-`id` 1, so `image` and `id` together name one primary particle.
+are numbered within each image, `agglomerate_id` from 0, so two images
+can each have a primary particle with `id` 1; `image` and `id` together
+name one primary particle.
 
 Columns you add to a table yourself come after the columns listed here
 ({doc}`Selecting results </user-guide/how-to/results/selecting>`).
