@@ -260,7 +260,7 @@ def _page_kernels() -> None:
 
 
 _DOCS = Path(__file__).parent
-_copy_recipes(_DOCS.parent / "examples", _DOCS / "user-guide/how-to/examples")
+_copy_recipes(_DOCS.parent / "examples", _DOCS / "user-guide/how-to/recipes")
 _page_kernels()
 
 

@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Recipe: plotting a size distribution
+# # Plotting a particle size distribution
 #
 # agglpy computes distributions; how to plot them is your choice, so
 # the plot is a recipe, not part of the library. `plot_distribution`

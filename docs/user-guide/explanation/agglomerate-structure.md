@@ -160,7 +160,7 @@ as the images show them: use them to compare samples, not as the
   `with_structure()` adds.
 - {doc}`Summary statistics </reference/summary-statistics>`: the family
   `structure`.
-- The example {doc}`agglomerate_structure
-  </user-guide/how-to/examples/agglomerate_structure>`: averages over
+- The recipe {doc}`Averages and ratios of agglomerate structure
+  </user-guide/how-to/recipes/agglomerate_structure>`: averages over
   branches and dangling ends.
 ```

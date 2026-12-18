@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Recipe: agglomerate types (collector / similar / separate)
+# # Agglomerate types (collector / similar / separate)
 #
 # agglpy measures agglomerates; how to label them is your choice, so
 # this rule is a recipe, not part of the library. It is the rule agglpy

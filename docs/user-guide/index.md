@@ -8,7 +8,7 @@ how-to/creating-a-collection
 how-to/detecting
 how-to/correcting
 how-to/results/index
-how-to/examples/index
+how-to/recipes/index
 ```
 
 ```{toctree}
