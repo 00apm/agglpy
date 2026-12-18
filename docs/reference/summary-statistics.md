@@ -57,10 +57,10 @@ both, for example `metrics=["counts", "particle_D50"]`; without
 
 | Name | Unit | Meaning |
 |---|---|---|
-| `n_ppP` | — | The mean number of primary particles per aerosol particle, `N_primary / N_aerosol`, single primary particles included |
-| `n_ppA` | — | The mean number of primary particles per agglomerate, `N_ppA / N_aggl`, single primary particles left out; NaN without agglomerates |
-| `agglomerated_fraction` | — | The share of the primary particles that lie in agglomerates, `N_ppA / N_primary` |
-| `merge_ratio` | — | The degree of agglomeration, `N_merges / (N_primary - 1)`: 0 when every primary particle is single, 1 when all form one agglomerate, higher with every merge; NaN for fewer than 2 primary particles |
+| `n_ppP` | — | The mean number of primary particles per aerosol particle, `N_primary / N_aerosol`, single primary particles included ({ref}`Method <method-degree>`) |
+| `n_ppA` | — | The mean number of primary particles per agglomerate, `N_ppA / N_aggl`, single primary particles left out; NaN without agglomerates ({ref}`Method <method-degree>`) |
+| `agglomerated_fraction` | — | The share of the primary particles that lie in agglomerates, `N_ppA / N_primary` ({ref}`Method <method-degree>`) |
+| `merge_ratio` | — | The degree of agglomeration, `N_merges / (N_primary - 1)`: 0 when every primary particle is single, 1 when all form one agglomerate, higher with every merge; NaN for fewer than 2 primary particles ({ref}`Method <method-degree>`) |
 | `Ra` | — | The agglomeration ratio of Gotoh et al., `N_aggl / N_primary`; between 0 and 0.5, and it falls when agglomerates join each other |
 
 ## `contacts`
@@ -74,6 +74,7 @@ pairs that may not touch, so these values are upper bounds.
 | `N_loops` | — | The contacts beyond the ones that hold the agglomerates together, `N_contacts - N_merges` |
 | `coordination_mean` | — | The mean number of possible contacts of a primary particle, `2 N_contacts / N_primary` (a contact has two primary particles) |
 
+(summary-statistics-structure)=
 ## `structure`
 
 Computed from the columns `res.with_structure()` adds
@@ -148,3 +149,11 @@ included. Their mean is `n_ppP`. Standard deviation and quantiles as in
 | `aerosol_member_count_q10` | — | The number of primary particles below which lie 10 % of the aerosol particles |
 | `aerosol_member_count_q50` | — | The median number of primary particles |
 | `aerosol_member_count_q90` | — | The number of primary particles below which lie 90 % of the aerosol particles |
+
+```{seealso}
+- {doc}`Summarising results </user-guide/how-to/results/summarising>`:
+  how to calculate the summary statistics per sample or other group of
+  images, and how to choose them.
+- {ref}`Method <method-degree>`: what `n_ppP`, `agglomerated_fraction`
+  and `merge_ratio` measure and how they differ.
+```

@@ -5,7 +5,7 @@ stores the image (hash, size, time, pixel size), the params or the
 imported source, the versions and the warnings of the run. Records are
 read strictly: anything agglpy can't read exactly as it writes it is
 treated as missing, with an ``UnreadableRecordWarning``. See
-:doc:`/user-guide/explanation/collection-folder`.
+:doc:`/reference/collection-status`.
 """
 
 import hashlib

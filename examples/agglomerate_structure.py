@@ -1,5 +1,5 @@
 # %% [markdown]
-# # Recipe: averages and ratios of agglomerate structure
+# # Averages and ratios of agglomerate structure
 #
 # `res.with_structure()` gives every particle its branch depth and
 # length and its segment, and every agglomerate its longest chain and

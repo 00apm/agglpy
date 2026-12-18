@@ -154,8 +154,9 @@ example [matplotlib](https://matplotlib.org),
 [seaborn](https://seaborn.pydata.org) or
 [plotly](https://plotly.com/python/). The figure below, made with
 matplotlib, shows the same distributions as bars per size class, with
-the cumulative share as lines. {doc}`Plotting a size distribution
-</user-guide/how-to/examples/plot_distribution>` shows how to draw it.
+the cumulative share as lines.
+{doc}`Plotting a particle size distribution
+</user-guide/how-to/recipes/plot_distribution>` shows how to draw it.
 
 ```{code-cell} python
 :tags: [remove-input]

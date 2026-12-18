@@ -145,7 +145,7 @@ assert res.agglomerates["member_count"].max() == 71
 
 `color_by` takes any column of `res.agglomerates`. The column `D` is the
 volume-equivalent diameter of each agglomerate
-({doc}`Method </user-guide/explanation/method>` says how it is
+({ref}`Method <method-size>` says how it is
 calculated), in m, like every length in the results.
 
 ```{code-cell} python

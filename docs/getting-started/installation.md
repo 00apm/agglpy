@@ -31,6 +31,10 @@ OpenCV for everything in that environment.
 ::::
 :::::
 
+Until version 1.0 a new minor version may change the API. To keep your code
+working, pin the minor version you use: `pip install "agglpy>=0.5,<0.6"` or
+`conda install -c conda-forge "agglpy=0.5"`.
+
 ::::::{dropdown} Not using Jupyter yet?
 
 Install JupyterLab in the same environment:

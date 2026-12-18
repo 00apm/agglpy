@@ -26,6 +26,7 @@ extensions = [
     "myst_nb",  # Markdown pages; runs the code on the pages
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
+    "sphinx.ext.extlinks",
     "numpydoc",
     "sphinx.ext.intersphinx",
     "sphinx_design",  # cards and grids
@@ -59,6 +60,18 @@ intersphinx_mapping = {
     "numpy": ("https://numpy.org/doc/stable/", None),
     "pandas": ("https://pandas.pydata.org/docs/", None),
     "matplotlib": ("https://matplotlib.org/stable/", None),
+}
+
+# {repo}`examples/ <examples>` links a folder of the repository as of the
+# version being built: Read the Docs names the branch or tag (stable = the
+# release tag); pull request and local builds link develop.
+_ref = (
+    os.environ.get("READTHEDOCS_GIT_IDENTIFIER", "develop")
+    if os.environ.get("READTHEDOCS_VERSION_TYPE") in ("branch", "tag")
+    else "develop"
+)
+extlinks = {
+    "repo": (f"https://github.com/00apm/agglpy/tree/{_ref}/%s", "%s")
 }
 
 # Helper scripts in docs/ are named make_*.py: they never become pages.
@@ -260,7 +273,7 @@ def _page_kernels() -> None:
 
 
 _DOCS = Path(__file__).parent
-_copy_recipes(_DOCS.parent / "examples", _DOCS / "user-guide/how-to/examples")
+_copy_recipes(_DOCS.parent / "examples", _DOCS / "user-guide/how-to/recipes")
 _page_kernels()
 
 

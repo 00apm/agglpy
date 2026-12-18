@@ -18,6 +18,12 @@ from agglpy.core import chain_path, structure_properties
 from agglpy.core._structure import AGGLOMERATE_COLUMNS, PARTICLE_COLUMNS
 from agglpy.errors import ParamsError, TableError
 
+from support.structure_3d import (
+    image_tables,
+    spheres,
+    true_tables,
+    visible_share,
+)
 from support.structure_cases import (
     CASES,
     CONTACTS,
@@ -122,6 +128,31 @@ def test_two_cores_touching_have_no_link():
     assert p["segment_type"].tolist() == ["core"] * 14
     assert p["segment_id"].tolist() == [0] * 7 + [1] * 7
     assert a.iloc[0][COUNTS].tolist() == [2, 14, 0, 0, 0, 0]
+
+
+def test_3d_model_in_space_and_in_its_image():
+    # What the Agglomerate structure page says about its 3D picture.
+    model = spheres()
+    assert (visible_share(model) > 0.3).all()  # each circle shows
+    true_p, true_a = structure_properties(*true_tables(model))
+    seen, contacts = image_tables(model)
+    seen_p, seen_a = structure_properties(
+        seen, agglomerate_table(seen), contacts
+    )
+    part = model["part"]
+    toward = part == "chain toward"
+    across = part == "chain across"
+    core = part.isin(["collector", "surface row"])
+    assert (true_p.loc[core, "segment_type"] == "core").all()
+    assert (true_p.loc[~core, "segment_type"] == "dangling end").all()
+    assert (seen_p.loc[core | toward, "segment_type"] == "core").all()
+    assert (seen_p.loc[across, "segment_type"] == "dangling end").all()
+    assert true_a["longest_chain"].iloc[0] == 12
+    assert seen_a["longest_chain"].iloc[0] == 7
+    assert (
+        seen_a["longest_chain_length"].iloc[0]
+        < true_a["longest_chain_length"].iloc[0]
+    )
 
 
 @pytest.mark.parametrize(

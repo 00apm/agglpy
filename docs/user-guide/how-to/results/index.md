@@ -103,8 +103,8 @@ assert list(res.images["particle_set"]) == ["hct", "corrected", "hct"]
   size and the columns you added to `images.xlsx`;
 - `res.particles`: one row per primary particle, with its position,
   diameter, volume and agglomerate;
-- `res.agglomerates`: one row per agglomerate, with its number of primary
-  particles, size, volume and shape;
+- `res.agglomerates`: one row per agglomerate or single primary
+  particle, with its number of primary particles, size, volume and shape;
 - `res.contacts`: one row per pair of primary particles that may touch
   each other.
 
@@ -114,7 +114,7 @@ four tables with its unit and meaning.
 The values are in SI units (m, m², m³). Here the first rows of
 `res.agglomerates`, with the volume-equivalent diameter `D` of each
 agglomerate
-({doc}`Method </user-guide/explanation/method>` says how it is
+({ref}`Method <method-size>` says how it is
 calculated):
 
 ```{code-cell} python
