@@ -57,7 +57,7 @@ One row per primary particle.
 | `y` | m | The vertical position of the centre, from the image's top-left pixel, downwards |
 | `r` | m | The radius of the primary particle |
 | `agglomerate_id` | — | The agglomerate the primary particle belongs to |
-| `enclosed` | — | True when the circle lies entirely inside the circle of another primary particle, so the primary particle lies on the visible side of the larger one |
+| `enclosed` | — | True when the circle lies entirely inside the circle of another primary particle, so the primary particle lies on the visible side of the larger one ({ref}`Method <method-hidden>`) |
 | `coordination` | — | The number of possible contacts of the primary particle (see {ref}`contacts <result-tables-contacts>`) |
 | `D` | m | The primary particle diameter, `2 r` |
 | `area` | m² | The area of the primary particle projection |
@@ -85,13 +85,13 @@ aerosol particles, the word the
 | `contact_count` | — | The number of possible contacts between the primary particles |
 | `loop_count` | — | The contacts beyond the ones that hold the agglomerate together, `contact_count - member_count + 1`; 0 for any chain, straight or branched |
 | `volume` | m³ | The volume of the primary particles, added up |
-| `D` | m | The agglomerate volume-equivalent diameter: the diameter of a sphere of the same `volume` |
+| `D` | m | The agglomerate volume-equivalent diameter: the diameter of a sphere of the same `volume` ({ref}`Method <method-size>`) |
 | `surface` | m² | The surface of the primary particles, added up |
 | `D_mean` | m | The mean diameter of the primary particles |
 | `D_std` | m | The standard deviation of the diameters of the primary particles; NaN for a single primary particle |
 | `D_largest` | m | The diameter of the largest primary particle |
 | `size_ratio` | — | The diameter of the second largest primary particle divided by the diameter of the largest; NaN for a single primary particle |
-| `volume_with_hidden` | m³ | `volume` with each enclosed primary particle counted twice, an estimate of the primary particles hidden on the far side ({doc}`Method </user-guide/explanation/method>`) |
+| `volume_with_hidden` | m³ | `volume` with each enclosed primary particle counted twice, an estimate of the primary particles hidden on the far side ({ref}`Method <method-hidden>`) |
 | `D_with_hidden` | m | The volume-equivalent diameter of `volume_with_hidden` |
 | `member_count_with_hidden` | — | `member_count + enclosed_count` |
 | `surface_with_hidden` | m² | `surface` with each enclosed primary particle counted twice |
@@ -109,9 +109,8 @@ aerosol particles, the word the
 ## `contacts`
 
 One row per possible contact: a pair of primary particles whose circles
-touch or overlap. Overlapping circles show that two primary particles may
-touch; agglpy leaves out only the pairs that cannot touch
-({doc}`Method </user-guide/explanation/method>`).
+touch or overlap. Of three nested circles, the outer and the inner one
+cannot touch, so that pair is left out.
 
 | Column | Unit | Meaning |
 |---|---|---|

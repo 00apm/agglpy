@@ -11,7 +11,7 @@ The detection finds the primary particles in each image and records each
 one as a circle: its centre `x`, `y` and radius `r`, in pixels. agglpy
 finds the circles with the Hough Circle Transform (HCT) of
 [OpenCV](https://opencv.org), a library for image analysis;
-{doc}`Method </user-guide/explanation/method>` explains how it works. This
+{ref}`Method <method-hct>` explains how it works. This
 guide shows how to set the detection and run it on the images of a
 collection:
 

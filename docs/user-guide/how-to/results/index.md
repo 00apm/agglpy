@@ -114,7 +114,7 @@ four tables with its unit and meaning.
 The values are in SI units (m, m², m³). Here the first rows of
 `res.agglomerates`, with the volume-equivalent diameter `D` of each
 agglomerate
-({doc}`Method </user-guide/explanation/method>` says how it is
+({ref}`Method <method-size>` says how it is
 calculated):
 
 ```{code-cell} python

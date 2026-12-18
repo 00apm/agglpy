@@ -57,10 +57,10 @@ both, for example `metrics=["counts", "particle_D50"]`; without
 
 | Name | Unit | Meaning |
 |---|---|---|
-| `n_ppP` | — | The mean number of primary particles per aerosol particle, `N_primary / N_aerosol`, single primary particles included |
-| `n_ppA` | — | The mean number of primary particles per agglomerate, `N_ppA / N_aggl`, single primary particles left out; NaN without agglomerates |
-| `agglomerated_fraction` | — | The share of the primary particles that lie in agglomerates, `N_ppA / N_primary` |
-| `merge_ratio` | — | The degree of agglomeration, `N_merges / (N_primary - 1)`: 0 when every primary particle is single, 1 when all form one agglomerate, higher with every merge; NaN for fewer than 2 primary particles |
+| `n_ppP` | — | The mean number of primary particles per aerosol particle, `N_primary / N_aerosol`, single primary particles included ({ref}`Method <method-degree>`) |
+| `n_ppA` | — | The mean number of primary particles per agglomerate, `N_ppA / N_aggl`, single primary particles left out; NaN without agglomerates ({ref}`Method <method-degree>`) |
+| `agglomerated_fraction` | — | The share of the primary particles that lie in agglomerates, `N_ppA / N_primary` ({ref}`Method <method-degree>`) |
+| `merge_ratio` | — | The degree of agglomeration, `N_merges / (N_primary - 1)`: 0 when every primary particle is single, 1 when all form one agglomerate, higher with every merge; NaN for fewer than 2 primary particles ({ref}`Method <method-degree>`) |
 | `Ra` | — | The agglomeration ratio of Gotoh et al., `N_aggl / N_primary`; between 0 and 0.5, and it falls when agglomerates join each other |
 
 ## `contacts`
