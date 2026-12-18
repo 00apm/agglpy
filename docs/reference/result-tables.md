@@ -120,6 +120,7 @@ cannot touch, so that pair is left out.
 | `id_b` | — | The other primary particle |
 | `inside` | — | True when the circle of `id_b` lies entirely inside the circle of `id_a` |
 
+(result-tables-structure)=
 ## Added by `with_structure()`
 
 `res.with_structure()` returns new results with columns that describe the
@@ -176,10 +177,10 @@ otherwise:
 
 ```{seealso}
 - {doc}`Method </user-guide/explanation/method>`: how agglpy finds the
-  primary particles and the agglomerates and calculates the values in
-  these tables.
+  primary particles and the agglomerates and how their sizes are
+  defined.
 - {doc}`Agglomerate structure </user-guide/explanation/agglomerate-structure>`:
-  what the columns added by `with_structure()` describe, with pictures.
+  what the segment types and the longest chain describe, with pictures.
 - {doc}`Exporting results </user-guide/how-to/results/exporting>`: how to
   save the tables to Excel and CSV files, with their units.
 ```

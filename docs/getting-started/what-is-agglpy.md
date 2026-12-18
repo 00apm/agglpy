@@ -19,8 +19,8 @@ any image of near-spherical primary particles.
   ({doc}`Summarising results </user-guide/how-to/results/summarising>`).
 - **Size distributions** of the primary particles and of the agglomerates
   ({doc}`Size distributions </user-guide/how-to/results/size-distributions>`).
-- **The structure of each agglomerate**: the agglomerate divided into
-  segments that characterize its structure
+- **The structure of each agglomerate**: its dense parts, the chains
+  between them and its longest chain
   ({doc}`Agglomerate structure </user-guide/explanation/agglomerate-structure>`).
 - **Drawings** of the agglomerates over the image, coloured by any value,
   and a **gallery** of chosen agglomerates side by side

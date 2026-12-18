@@ -5,7 +5,7 @@
 The first release of the redesigned agglpy, not compatible with versions up to 0.4.0. You work on a collection:
 a folder with your images, a sheet that describes them and an `agglpy.yml` file with the detection settings.
 Until version 1.0 the API may change between minor versions, so pin the minor version you use:
-`agglpy>=0.5,<0.6`.
+`"agglpy>=0.5,<0.6"`.
 
 ### Highlights
 
@@ -21,7 +21,8 @@ Until version 1.0 the API may change between minor versions, so pin the minor ve
 5. Statistics over any set of images: `res.summary()`, `res.distribution()`, `agglpy.metric_names()`.
    {doc}`Summarising results </user-guide/how-to/results/summarising>`,
    {doc}`Size distributions </user-guide/how-to/results/size-distributions>`.
-6. The structure of each agglomerate (core, links, branches, the longest chain): `res.with_structure()`.
+6. The structure of each agglomerate (cores, links, loops, dangling ends, the longest chain):
+   `res.with_structure()`.
    {doc}`Agglomerate structure </user-guide/explanation/agglomerate-structure>`.
 7. Pictures and files: `res.draw()` colours the agglomerates by a property, `res.gallery()` sets chosen
    agglomerates side by side, `res.export()` writes the tables to Excel and CSV.

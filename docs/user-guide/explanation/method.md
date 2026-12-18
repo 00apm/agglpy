@@ -26,7 +26,7 @@ The method proceeds in six steps:
 The steps of the method on a fragment of an SEM image of fly ash particles: (a) the image; (b) the edges found by
 the Canny detector; (c) the circles found by the Hough Circle Transform; (d) the circles after correction by hand;
 (e) the connected primary particles, each connection drawn as a line between the two centres; (f) the
-agglomerates, each in its own colour, with the outlines of its primary particles.
+aerosol particles, each in its own colour, with the outlines of its primary particles.
 ```
 
 ## Detection of the primary particles
@@ -109,8 +109,8 @@ particles**.
 
 The diameter $d_{pp}$ of a primary particle (`D` in `res.particles`) is the diameter of its circle. The number of primary
 particles $n_{pp,i}$ of the aerosol particle $i$ (`member_count`) is counted directly: 1 for a single primary particle, at least 2
-for an agglomerate. No power-law relation between $n_{pp,i}$ and the size of the agglomerate is assumed, so primary
-particles of different sizes are handled exactly. The size of an aerosol particle is its volume-equivalent
+for an agglomerate. No power-law relation between $n_{pp,i}$ and the size of the agglomerate is assumed: $n_{pp,i}$
+is counted from the circles. The size of an aerosol particle is its volume-equivalent
 diameter $d_{VA,i}$ (`D` in `res.agglomerates`), the diameter of a sphere with the total volume $V_i$ (`volume`)
 of its primary particles:
 
@@ -153,7 +153,7 @@ measures describe the degree of agglomeration:
 - The agglomerated fraction $F = N_\text{ppA} / N_\text{primary}$ (`agglomerated_fraction`) is the share of the
   primary particles bound in agglomerates: 0 when all are single, 1 when all are in agglomerates, whatever the size
   of the agglomerates (all in pairs, or all in one).
-- The merge ratio $M = (N_\text{primary} - N_\text{aerosol}) / (N_\text{primary} - 1)$ (`merge_ratio`) counts the merges. Each merge of two
+- The merge ratio $M = (N_\text{primary} - N_\text{aerosol}) / (N_\text{primary} - 1)$ (`merge_ratio`) is the share of the possible merges that happened. Each merge of two
   aerosol particles, single or agglomerated, lowers the number of aerosol particles by one, so
   $N_\text{primary} - N_\text{aerosol}$ is the number of merges that joined the primary particles into the aerosol
   particles, and $N_\text{primary} - 1$ is the number needed to join all of them into one agglomerate. $M$ rises

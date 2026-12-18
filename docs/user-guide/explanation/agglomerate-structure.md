@@ -4,9 +4,8 @@ Two agglomerates with the same number of primary particles can be built
 differently: one a compact group, the other a chain that branches out.
 `res.with_structure()` describes how each agglomerate is built. It
 follows the contacts between the primary particles of the agglomerate:
-two primary particles are in contact when their circles touch, overlap
-or one lies inside the other
-({ref}`the contacts table <result-tables-contacts>`). From the contacts,
+two primary particles are in contact when their circles touch or
+overlap ({ref}`the contacts table <result-tables-contacts>`). From the contacts,
 `with_structure()` finds the dense parts of each agglomerate, the chains
 between them and the longest chain.
 
@@ -43,11 +42,11 @@ with the colour of its segment type; each contact is drawn as a line
 between the two centres.
 ```
 
-An agglomerate without a core has a `small core` in its place: its part
-with loops, a ring or a group of triangles smaller than a core; what
-hangs on the small core by a single contact is a dangling end. Every
-primary particle of an agglomerate without any loop, a chain or a pair,
-is labelled `no core`, and so is every single primary particle.
+An agglomerate with loops but without a core has a `small core` in its
+place: a ring or a group of triangles smaller than a core; what hangs on
+the small core by a single contact is a dangling end. Every primary
+particle of a chain or a pair is labelled `no core`, and so is every
+single primary particle.
 
 ## Choosing the size of a core
 
@@ -105,7 +104,7 @@ The true contacts are those between primary particles that touch in
 3D. agglpy sees only the image, so it takes two primary particles whose
 circles overlap as possibly in contact: the possible contacts. Two
 primary particles that touch in 3D always overlap in the image, so the
-possible contacts hold nearly all the true contacts. They also hold
+possible contacts hold all the true contacts. They also hold
 extra ones: primary particles that lie one above the other in 3D
 without touching.
 
@@ -156,9 +155,9 @@ as the images show them: use them to compare samples, not as the
 3D structure.
 
 ```{seealso}
-- {ref}`Result tables <segment-type-labels>`: every column
+- {ref}`Result tables <result-tables-structure>`: every column
   `with_structure()` adds.
-- {doc}`Summary statistics </reference/summary-statistics>`: the family
+- {ref}`Summary statistics <summary-statistics-structure>`: the family
   `structure`.
 - The recipe {doc}`Averages and ratios of agglomerate structure
   </user-guide/how-to/recipes/agglomerate_structure>`: averages over

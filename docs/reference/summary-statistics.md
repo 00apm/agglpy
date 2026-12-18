@@ -74,6 +74,7 @@ pairs that may not touch, so these values are upper bounds.
 | `N_loops` | — | The contacts beyond the ones that hold the agglomerates together, `N_contacts - N_merges` |
 | `coordination_mean` | — | The mean number of possible contacts of a primary particle, `2 N_contacts / N_primary` (a contact has two primary particles) |
 
+(summary-statistics-structure)=
 ## `structure`
 
 Computed from the columns `res.with_structure()` adds
@@ -153,6 +154,6 @@ included. Their mean is `n_ppP`. Standard deviation and quantiles as in
 - {doc}`Summarising results </user-guide/how-to/results/summarising>`:
   how to calculate the summary statistics per sample or other group of
   images, and how to choose them.
-- {ref}`Method <method-degree>`: what the ratios of the degree of
-  agglomeration measure and how they differ.
+- {ref}`Method <method-degree>`: what `n_ppP`, `agglomerated_fraction`
+  and `merge_ratio` measure and how they differ.
 ```
