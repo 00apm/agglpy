@@ -167,8 +167,8 @@ The other summary statistics are defined on {doc}`Summary statistics </reference
 
 If you use agglpy in published work, please cite the article that describes the method:
 
-Marchewicz, A., 2026. Automated image analysis for detection and quantitative characterization of aerosol particle
-agglomerates. Powder Technology 469, 121908. <https://doi.org/10.1016/j.powtec.2025.121908>
+> Marchewicz, A., 2026. Automated image analysis for detection and quantitative characterization of aerosol
+> particle agglomerates. Powder Technology 469, 121908. <https://doi.org/10.1016/j.powtec.2025.121908>
 
 The article used agglpy 0.4, whose interface was entirely different and is not documented here; the method it
 describes is the one on this page.
