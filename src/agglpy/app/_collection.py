@@ -84,7 +84,7 @@ class Collection:
     edits by hand and calls from a notebook never conflict. The column
     ``pixel_size_nm`` is in nm. Charts and pictures embedded in
     ``images.xlsx`` are not kept when agglpy writes the sheet. See
-    :doc:`/user-guide/explanation/collection-folder`.
+    :doc:`/user-guide/how-to/creating-a-collection`.
     """
 
     def __init__(self, folder: PathLike) -> None:

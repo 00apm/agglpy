@@ -15,7 +15,6 @@ how-to/examples/index
 :caption: Explanations
 :maxdepth: 1
 
-explanation/collection-folder
 explanation/method
 explanation/agglomerate-structure
 ```
