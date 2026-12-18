@@ -59,8 +59,8 @@ The Hough Circle Transform (HCT) finds $(a, b, r)$ for each primary particle by 
 votes are summed in an accumulator, and its peaks are the most probable centres. agglpy uses the gradient form of
 the HCT implemented in OpenCV (Yuen et al., 1990). The centre of a circle lies on the normal to its contour, which is
 the gradient direction at an edge pixel, so each edge pixel votes only for the points along its gradient direction.
-A point with enough votes is taken as a centre, and the radius is the distance at which the most edge pixels
-around that centre lie. Because the votes for a circle grow with its circumference, primary particles of widely
+A point with enough votes is taken as a centre, and the radius is the distance at which the edge pixels
+around that centre lie densest along the circle. Because the votes for a circle grow with its circumference, primary particles of widely
 different sizes are searched in several {doc}`ranges of diameter </user-guide/how-to/detecting>`, each with its own thresholds.
 
 ### Correction by hand
