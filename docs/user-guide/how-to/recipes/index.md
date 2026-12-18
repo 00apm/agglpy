@@ -7,7 +7,7 @@ own analysis and change to fit it.
 
 Every recipe is a Python script that runs as it is, and it is tested
 with every change to agglpy. The scripts are in the folder
-[`examples/`](https://github.com/00apm/agglpy/tree/develop/examples) of
+{repo}`examples/ <examples>` of
 agglpy's repository; this section shows them with their output.
 
 - {doc}`Plotting a particle size distribution <plot_distribution>`: how
