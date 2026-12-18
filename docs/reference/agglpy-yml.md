@@ -153,3 +153,10 @@ range is needed.
 | `min_dist_ratio` | `0.4` | Minimum distance between the centres of two circles, as a fraction of the largest radius, `d_max` / 2 |
 | `canny_threshold` | `200` | How sensitive the edge detection is: the higher, the fewer edges the algorithm sees (the upper threshold of the Canny edge detector) |
 | `accumulator_threshold` | `15` | How readily a proposed circle is accepted: the votes its centre needs. Lower values find more circles, and more false ones |
+
+```{seealso}
+- {doc}`Detecting particles </user-guide/how-to/detecting>`: how to
+  choose the settings for your images and check what they find.
+- {doc}`Method </user-guide/explanation/method>`: what the preprocessing
+  filters and the Hough Circle Transform do with the image.
+```

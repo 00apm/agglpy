@@ -162,6 +162,14 @@ measures describe the degree of agglomeration:
 
 The other summary statistics are defined on {doc}`Summary statistics </reference/summary-statistics>`.
 
+```{seealso}
+- {doc}`Result tables </reference/result-tables>`: every value agglpy
+  reports for the images, primary particles, agglomerates and contacts,
+  with its unit.
+- {doc}`Agglomerate structure </user-guide/explanation/agglomerate-structure>`:
+  how agglpy describes what an agglomerate is built of, from its contacts.
+```
+
 (method-citing)=
 ## Citing agglpy
 

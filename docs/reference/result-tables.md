@@ -173,3 +173,13 @@ otherwise:
 | `dangling_end_member_count` | — | The number of primary particles in dangling ends |
 | `dangling_end_depth_max` | — | The largest `dangling_end_depth`; NaN without a dangling end |
 | `dangling_end_length_max` | m | The largest `dangling_end_length`; NaN without a dangling end |
+
+```{seealso}
+- {doc}`Method </user-guide/explanation/method>`: how agglpy finds the
+  primary particles and the agglomerates and calculates the values in
+  these tables.
+- {doc}`Agglomerate structure </user-guide/explanation/agglomerate-structure>`:
+  what the columns added by `with_structure()` describe, with pictures.
+- {doc}`Exporting results </user-guide/how-to/results/exporting>`: how to
+  save the tables to Excel and CSV files, with their units.
+```

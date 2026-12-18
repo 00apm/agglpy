@@ -148,3 +148,11 @@ included. Their mean is `n_ppP`. Standard deviation and quantiles as in
 | `aerosol_member_count_q10` | — | The number of primary particles below which lie 10 % of the aerosol particles |
 | `aerosol_member_count_q50` | — | The median number of primary particles |
 | `aerosol_member_count_q90` | — | The number of primary particles below which lie 90 % of the aerosol particles |
+
+```{seealso}
+- {doc}`Summarising results </user-guide/how-to/results/summarising>`:
+  how to calculate the summary statistics per sample or other group of
+  images, and how to choose them.
+- {ref}`Method <method-degree>`: what the ratios of the degree of
+  agglomeration measure and how they differ.
+```
