@@ -31,7 +31,9 @@ agglomerates, each in its own colour, with the outlines of its primary particles
 
 ## Detection of the primary particles
 
-**Preprocessing.** Electron microscope images are noisy because of the acquisition of the electron signal, and may
+### Preprocessing
+
+Electron microscope images are noisy because of the acquisition of the electron signal, and may
 carry bright areas where the sample charges under the beam. Three optional filters prepare the image for edge
 detection. A median filter reduces the noise and keeps the edges sharp. The rolling-ball algorithm (Sternberg, 1983)
 estimates the slowly varying background, such as uneven illumination or charging, as the surface traced by a ball
@@ -39,12 +41,16 @@ rolled under the intensity profile, and subtracts it. CLAHE, contrast limited ad
 (Zuiderveld, 1994), evens out the contrast across the image, so that the edges of particles in dark and bright parts
 of the image are found with the same thresholds.
 
-**Edge detection.** The Canny detector (Canny, 1986) converts the image into a binary map of the particle edges. It
+### Edge detection
+
+The Canny detector (Canny, 1986) converts the image into a binary map of the particle edges. It
 computes the intensity gradient (magnitude and direction), keeps the pixels where the gradient is steepest across
 an edge, and links them into continuous contours with two thresholds (hysteresis).
 
 (method-hct)=
-**Hough Circle Transform.** A circle with centre $(a, b)$ and radius $r$ satisfies
+### Hough Circle Transform
+
+A circle with centre $(a, b)$ and radius $r$ satisfies
 
 $$(x - a)^2 + (y - b)^2 = r^2 .$$
 
@@ -57,7 +63,9 @@ A point with enough votes is taken as a centre, and the radius is the distance a
 around that centre lie. Because the votes for a circle grow with its circumference, primary particles of widely
 different sizes are searched in several {doc}`ranges of diameter </user-guide/how-to/detecting>`, each with its own thresholds.
 
-**Correction by hand.** The automatic detection misses primary particles whose contour is weak or incomplete: in
+### Correction by hand
+
+The automatic detection misses primary particles whose contour is weak or incomplete: in
 images of low contrast, in areas saturated by charging or out of focus, and where small particles overlap each
 other or lie on a larger one. Conversely, edges that do not belong to a spherical particle (irregular particles,
 defects of the substrate, noise) can be detected as circles. The detected circles can therefore be checked against
@@ -66,11 +74,13 @@ wrong circles corrected or removed. The corrected circles then replace the detec
 
 ## Identification of the agglomerates
 
-**Connected primary particles.** Two primary particles $i$ and $j$ are connected when their circles touch, overlap
-or one lies inside the other, that is, when the distance $s_{ij}$ between their centres does not exceed the sum of
+### Connected primary particles
+
+Two primary particles $k$ and $l$ are connected when their circles touch, overlap
+or one lies inside the other, that is, when the distance $s_{kl}$ between their centres does not exceed the sum of
 their radii:
 
-$$s_{ij} \le r_i + r_j .$$
+$$s_{kl} \le r_k + r_l .$$
 
 The criterion is a simplification: in the projection, two circles may overlap although the spheres lie at
 different heights and do not touch.
@@ -79,7 +89,9 @@ To avoid comparing every pair of primary particles in the image, each primary
 particle is compared only with the primary particles not larger than itself whose centres lie within twice its
 radius; this finds every connection.
 
-**Grouping into agglomerates.** Primary particles connected directly, or indirectly through a chain of connected
+### Grouping into agglomerates
+
+Primary particles connected directly, or indirectly through a chain of connected
 primary particles, form one agglomerate. The grouping starts from a primary particle not yet assigned and adds all
 primary particles connected to it, then all primary particles connected to those, and so on, until no new primary
 particle is reached; the group found is one agglomerate. The next unassigned primary particle starts the next
@@ -109,7 +121,7 @@ For a single primary particle, $d_{VA,i} = d_{pp}$.
 (method-hidden)=
 ### Hidden primary particles
 
-A microscopic image shows one side of each particle; primary particles on the far side of a
+A microscope image shows one side of each particle; primary particles on the far side of a
 larger one are not seen, so the number and volume of the primary particles of an agglomerate are underestimated. A
 primary particle whose circle lies entirely inside the circle of a larger one is called enclosed (`enclosed`): it lies on the
 visible side of the larger one. If the particles deposit without a preferred direction, the far side carries,
