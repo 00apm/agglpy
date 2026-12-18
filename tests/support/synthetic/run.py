@@ -19,10 +19,6 @@ from agglpy.core import (
 
 from .cases import Case
 
-# Importing the recipe also runs its small example cells (percent
-# format): a few circles, no output.
-from examples.agglomerate_types import agglomerate_types
-
 
 @dataclass(frozen=True)
 class Result:
@@ -32,8 +28,8 @@ class Result:
         particles: One row per circle, indexed by the case key:
             ``x, y, r``, ``agglomerate_id``, ``enclosed``.
         agglomerates: One row per agglomerate, indexed by
-            ``agglomerate_id``: ``members`` (frozenset of keys),
-            ``type`` (the recipe's) and the agglomerate properties.
+            ``agglomerate_id``: ``members`` (frozenset of keys)
+            and the agglomerate properties.
         summary: The summary metrics of the case as one image.
     """
 
@@ -50,16 +46,6 @@ class Result:
         """Keys of the particles flagged as enclosed."""
         flagged = self.particles.index[self.particles["enclosed"].astype(bool)]
         return frozenset(flagged)
-
-    def agglomerate_types(self) -> dict[frozenset[str], str]:
-        """Agglomerate type, keyed by the agglomerate's members."""
-        return dict(
-            zip(
-                self.agglomerates["members"],
-                self.agglomerates["type"],
-                strict=True,
-            )
-        )
 
     def agglomerate_properties(self) -> dict[frozenset[str], dict]:
         """Agglomerate columns except ``members``, keyed by members."""
@@ -101,5 +87,4 @@ def run_case(case: Case) -> Result:
     agglomerates.insert(
         0, "members", [frozenset(members[i]) for i in agglomerates.index]
     )
-    agglomerates["type"] = agglomerate_types(agglomerates, case.threshold)
     return Result(particles, agglomerates, row.to_dict())

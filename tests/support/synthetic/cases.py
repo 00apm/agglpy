@@ -31,9 +31,6 @@ class Case:
         groups: Expected agglomerates, a partition of the circle keys.
         enclosed: Keys of the particles expected to be enclosed (lying
             completely inside another particle; old name ``idj``).
-        threshold: ``collector_threshold`` for classification.
-        types: Expected particle type per key; empty if the case doesn't
-            check classification.
         properties: Expected agglomerate properties (px, px³), keyed by
             the agglomerate's members; empty if not checked.
         summary: Expected per-image summary metrics (diameters in px);
@@ -45,29 +42,11 @@ class Case:
     circles: tuple[Circle, ...]
     groups: frozenset[frozenset[str]]
     enclosed: frozenset[str] = field(default_factory=frozenset)
-    threshold: float = 0.0
-    types: Mapping[str, str] = field(default_factory=dict)
     properties: Mapping[frozenset[str], Mapping[str, float]] = field(
         default_factory=dict
     )
     summary: Mapping[str, float] = field(default_factory=dict)
     note: str = ""
-
-    def agglomerate_types(self) -> dict[frozenset[str], str]:
-        """Expected agglomerate type per group, implied by ``types``.
-
-        A group with a collector particle is a collector agglomerate;
-        otherwise all its members share the agglomerate's type
-        (``similar`` or ``separate``).
-        """
-        result = {}
-        for group in self.groups:
-            member_types = {self.types[k] for k in group}
-            if "collector" in member_types:
-                result[group] = "collector"
-            else:
-                (result[group],) = member_types
-        return result
 
 
 def make_case(
@@ -75,8 +54,6 @@ def make_case(
     circles: Iterable[tuple[str, float, float, float]],
     groups: Iterable[Iterable[str]],
     enclosed: Iterable[str] = (),
-    threshold: float = 0.0,
-    types: Mapping[str, str] | None = None,
     properties: Mapping[Iterable[str], Mapping[str, float]] | None = None,
     summary: Mapping[str, float] | None = None,
     note: str = "",
@@ -90,9 +67,6 @@ def make_case(
     grouped = [k for g in group_sets for k in g]
     if sorted(grouped) != sorted(keys):
         raise ValueError(f"{name}: groups are not a partition of the keys")
-    types = dict(types or {})
-    if types and sorted(types) != sorted(keys):
-        raise ValueError(f"{name}: types must be given for every key")
     props = {frozenset(k): dict(v) for k, v in (properties or {}).items()}
     if not set(props) <= group_sets:
         raise ValueError(f"{name}: properties given for a non-group")
@@ -101,8 +75,6 @@ def make_case(
         circle_objs,
         group_sets,
         frozenset(enclosed),
-        threshold,
-        types,
         props,
         dict(summary or {}),
         note,
@@ -328,110 +300,6 @@ def long_chain(n: int) -> Case:
     )
 
 
-def _pair(
-    name: str,
-    r_big: float,
-    r_small: float,
-    threshold: float,
-    types: tuple[str, str],
-    note: str,
-) -> Case:
-    """Two overlapping particles on the x axis, the big one first."""
-    return make_case(
-        name,
-        [("big", 0, 0, r_big), ("small", r_big + r_small - 1, 0, r_small)],
-        groups=[["big", "small"]],
-        threshold=threshold,
-        types={"big": types[0], "small": types[1]},
-        note=note,
-    )
-
-
-COLL = ("collector", "attached2coll")
-SIM = ("similar", "similar")
-
-# The rule: an agglomerate is a collector when
-# D(2nd largest) / D(largest) <= threshold. Then the largest particle is
-# the collector and all others are attached2coll; otherwise all are
-# similar. A single particle is separate.
-CLASSIFICATION: list[Case] = [
-    make_case(
-        "single_is_separate",
-        [("a", 0, 0, 10)],
-        groups=[["a"]],
-        threshold=0.5,
-        types={"a": "separate"},
-        note="A particle alone is separate, whatever the threshold.",
-    ),
-    _pair("ratio_below", 10, 4, 0.5, COLL, "0.4 < 0.5: collector."),
-    _pair("ratio_at_0.5", 10, 5, 0.5, COLL, "0.5 == 0.5: collector (<=)."),
-    _pair("ratio_at_0.7", 10, 7, 0.7, COLL, "0.7 == 0.7: collector (<=)."),
-    _pair(
-        "ratio_at_0.8",
-        10,
-        8,
-        0.8,
-        COLL,
-        "0.8 == 0.8: collector (<=); 0.8 is the golden-test threshold.",
-    ),
-    _pair("ratio_above", 10, 6, 0.5, SIM, "0.6 > 0.5: similar."),
-    _pair(
-        "threshold_zero",
-        10,
-        4,
-        0.0,
-        SIM,
-        "Threshold 0 (the default): every agglomerate is similar.",
-    ),
-    _pair("equal_sizes", 10, 10, 0.8, SIM, "Ratio 1: similar."),
-    make_case(
-        "three_second_largest_decides_similar",
-        # c is tangent to a on the right, b on the left
-        [("a", 0, 0, 10), ("b", -14, 0, 4), ("c", 19, 0, 9)],
-        groups=[["a", "b", "c"]],
-        threshold=0.5,
-        types={"a": "similar", "b": "similar", "c": "similar"},
-        note=(
-            "Only the two largest particles decide: 9/10 > 0.5 makes all "
-            "similar, although b is small."
-        ),
-    ),
-    make_case(
-        "three_collector",
-        [("a", 0, 0, 10), ("b", 14, 0, 4), ("c", -13, 0, 3)],
-        groups=[["a", "b", "c"]],
-        threshold=0.5,
-        types={"a": "collector", "b": "attached2coll", "c": "attached2coll"},
-        note="4/10 <= 0.5: a is the collector, b and c are attached.",
-    ),
-]
-
-_POLY = STRUCTURES[-1]
-assert _POLY.name == "polydisperse_collector"
-CLASSIFICATION.append(
-    make_case(
-        "polydisperse_collector",
-        [(c.key, c.x, c.y, c.r) for c in _POLY.circles],
-        groups=_POLY.groups,
-        enclosed=_POLY.enclosed,
-        threshold=0.5,
-        types={
-            "big": "collector",
-            "tangent": "attached2coll",
-            "inside": "attached2coll",
-            "on_edge_diag": "attached2coll",
-            "tangent_top": "attached2coll",
-            "via_small": "attached2coll",
-            "gap_1px": "separate",
-        },
-        note=(
-            "Collector with small particles (D ratio 2000); the one 1 px "
-            "away is separate."
-        ),
-    )
-)
-
-
 def sphere(r: float) -> float:
     """Volume of a sphere of radius ``r``."""
     return 4 / 3 * math.pi * r**3
@@ -583,11 +451,11 @@ SUMMARY: list[Case] = [
     make_case(
         "composed_scene",
         [
-            # similar triangle (radii 10/20/30, tangent): 40/60 > 0.5
+            # triangle (radii 10/20/30, tangent)
             ("t1", 0, 0, 10),
             ("t2", 30, 0, 20),
             ("t3", 0, 40, 30),
-            # collector pair: 8/20 <= 0.5
+            # pair (radii 10 and 4)
             ("c_big", 0, 1000, 10),
             ("c_small", 13, 1000, 4),
             # two single particles
@@ -595,7 +463,6 @@ SUMMARY: list[Case] = [
             ("s2", 2000, 0, 5),
         ],
         groups=[["t1", "t2", "t3"], ["c_big", "c_small"], ["s1"], ["s2"]],
-        threshold=0.5,
         # D (px) = 20, 40, 60, 20, 8, 20, 10; sorted 8 10 20 20 20 40 60
         # sum D = 178, sum D² = 6564, sum D³ = 305512
         summary={
@@ -618,13 +485,12 @@ SUMMARY: list[Case] = [
             # counts 3 2 1 1, mean 1.75: sum (n - 1.75)² = 2.75; / 3
             "aerosol_member_count_std": math.sqrt(11 / 12),
         },
-        note="Similar triangle, collector pair, two singles; all by hand.",
+        note="Triangle, pair, two singles; all by hand.",
     ),
     make_case(
         "singles_only",
         [("a", 0, 0, 10), ("b", 100, 0, 5), ("c", 200, 0, 8)],
         groups=[["a"], ["b"], ["c"]],
-        threshold=0.5,
         # D = 20, 10, 16; sorted 10 16 20
         summary={
             "N_primary": 3,
@@ -651,7 +517,6 @@ SUMMARY: list[Case] = [
         "no_particles",
         [],
         groups=[],
-        threshold=0.5,
         summary={
             "N_primary": 0,
             "N_aerosol": 0,

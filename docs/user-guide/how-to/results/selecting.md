@@ -273,10 +273,7 @@ row_counts(res=res, high_surface=high_surface)
 columns are columns of `res.agglomerates`. The columns `mass` and
 `specific_surface` stay in the new results, so `specific_surface` can
 colour a {doc}`drawing <drawing>` or go into the
-{doc}`export <exporting>`. The recipe
-{doc}`Agglomerate types </user-guide/how-to/recipes/agglomerate_types>`
-adds a column the same way: it sorts every agglomerate into one of three
-types by a rule of its own.
+{doc}`export <exporting>`.
 
 ```{code-cell} python
 :tags: [remove-cell]
