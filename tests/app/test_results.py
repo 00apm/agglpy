@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.colors import to_rgba
 
 import agglpy
 from agglpy import _yaml
@@ -16,7 +17,11 @@ from agglpy.app._results import Results
 from agglpy.core import _distributions as distributions
 from agglpy.core import _metrics as metrics
 from agglpy.core import size_classes
-from agglpy.core._structure import AGGLOMERATE_COLUMNS, PARTICLE_COLUMNS
+from agglpy.core._structure import (
+    AGGLOMERATE_COLUMNS,
+    PARTICLE_COLUMNS,
+    SEGMENT_TYPES,
+)
 from agglpy.errors import (
     OutputExistsError,
     ParamsError,
@@ -509,10 +514,10 @@ def test_draw_by_segment_type(res: Results) -> None:
     fig = res.with_structure().draw(what="particles", color_by="segment_type")[
         "D7-018"
     ]
-    texts = [
-        t.get_text()
-        for ax in fig.axes
-        if ax.get_legend()
-        for t in ax.get_legend().get_texts()
-    ]
+    (key,) = [ax.get_legend() for ax in fig.axes if ax.get_legend()]
+    texts = [t.get_text() for t in key.get_texts()]
     assert "no core" in texts
+    # the present types in SEGMENT_TYPES order, each on its fixed colour
+    assert texts == [t for t in SEGMENT_TYPES if t in texts]
+    handle = key.legend_handles[texts.index("no core")]
+    assert to_rgba(handle.get_facecolor())[:3] == to_rgba("#999999")[:3]

@@ -47,6 +47,7 @@ from numpy.typing import NDArray
 from agglpy._notebook import ShownFigure, png
 from agglpy.core._agglomerates import _check_contacts, _contact_rows, _Contacts
 from agglpy.core._properties import _outline_arcs
+from agglpy.core._structure import SEGMENT_TYPES
 from agglpy.errors import ParamsError, TableError
 
 __all__ = [
@@ -86,6 +87,14 @@ _LABEL_COLORS = (
     "#D55E00",
     "#CC79A7",
     "#999999",
+)
+# Colours of the segment types, the same in every drawing.
+_SEGMENT_COLORS = dict(
+    zip(
+        SEGMENT_TYPES,
+        ("#0072B2", "#56B4E9", "#D55E00", "#009E73", "#E69F00", "#999999"),
+        strict=True,
+    )
 )
 
 # The gid of every part of a scale bar, by which it is found.
@@ -401,7 +410,9 @@ def particles(
         ``{label: colour}`` for a label column, every drawn label
         included. Without it the 8 Okabe-Ito colours go to the
         categories of a ``category`` column, to False and True of a
-        bool column, else to the sorted labels.
+        bool column, else to the sorted labels; the values of
+        ``segment_type`` (`agglpy.core.SEGMENT_TYPES`) keep fixed
+        colours.
     alpha : float, default 0.5
         Opacity of the fill, 0 (outlines only) to 1.
     linewidth : float, default 1.0
@@ -774,6 +785,15 @@ def _palette(
         labels = [False, True]
     else:
         labels = _sorted(found)
+    if values.name == "segment_type" and all(
+        isinstance(v, str) and v in _SEGMENT_COLORS for v in labels
+    ):
+        # one colour per type whichever types a drawing holds, so the
+        # drawings and the docs' pictures agree
+        return _Palette(
+            None,
+            {t: c for t, c in _SEGMENT_COLORS.items() if t in labels},
+        )
     if len(labels) > len(_LABEL_COLORS):
         raise TableError(
             f"{len(labels)} labels in {values.name!r}, more than the "

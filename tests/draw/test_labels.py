@@ -4,8 +4,10 @@ import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.colors import to_rgba
 
 from agglpy import draw
+from agglpy.core import SEGMENT_TYPES
 from agglpy.errors import ParamsError, TableError
 
 from support.render import render, rgba
@@ -20,6 +22,15 @@ OKABE_ITO = [
     "#CC79A7",
     "#999999",
 ]
+
+SEGMENTS = {
+    "core": "#0072B2",
+    "small core": "#56B4E9",
+    "link": "#D55E00",
+    "loop": "#009E73",
+    "dangling end": "#E69F00",
+    "no core": "#999999",
+}
 
 
 def colour(i: int) -> np.ndarray:
@@ -210,3 +221,32 @@ def test_a_legend_fits_the_strip_of_a_pair():
     key = draw.legend(right, {"gone (1213)": "red"})
     render(fig)
     assert _inside(fig, key)
+
+
+def test_segment_types_keep_their_colours():
+    p = table(["link", "core", "link"]).rename(
+        columns={"type": "segment_type"}
+    )
+    fig, ax = draw.figure((120, 100))
+    drawing = draw.particles(ax, p, color_by="segment_type", alpha=1.0)
+    image = render(fig)
+    link, core = (to_rgba(SEGMENTS[k]) for k in ("link", "core"))
+    np.testing.assert_array_equal(image[40, 30], rgba(link))
+    np.testing.assert_array_equal(image[40, 70], rgba(core))
+    assert legend_labels(drawing) == ["core", "link"]  # type order, present
+
+
+def test_every_segment_type_has_its_colour():
+    values = pd.Series(list(SEGMENT_TYPES)[::-1], name="segment_type")
+    colors = draw.color_scale(values)["colors"]
+    assert list(colors) == list(SEGMENT_TYPES)
+    assert {k: to_rgba(v) for k, v in colors.items()} == {
+        k: to_rgba(v) for k, v in SEGMENTS.items()
+    }
+
+
+def test_other_labels_in_a_segment_type_column_take_the_label_colours():
+    values = pd.Series(["mine", "core"], name="segment_type")
+    colors = draw.color_scale(values)["colors"]
+    assert list(colors) == ["core", "mine"]  # sorted, as any label column
+    assert to_rgba(colors["core"]) == to_rgba(OKABE_ITO[0])
