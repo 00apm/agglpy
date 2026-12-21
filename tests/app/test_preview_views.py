@@ -151,7 +151,8 @@ def test_views_without_ranges(p: Preview) -> None:
 SAME, GONE, NEW = (30.0, 30.0, 6.0), (100.0, 40.0, 8.0), (150.0, 100.0, 9.0)
 FAKE_CIRCLES = {200.0: [SAME, GONE], 150.0: [SAME, NEW]}
 # Range 1's edge pixels (row, column) by canny threshold
-BOTH_PX, GONE_PX, NEW_PX = (10, 10), (20, 20), (30, 30)
+# BOTH_PX below the panel labels in the top-left corner
+BOTH_PX, GONE_PX, NEW_PX = (35, 10), (20, 20), (30, 30)
 FAKE_EDGES = {200.0: [BOTH_PX, GONE_PX], 150.0: [BOTH_PX, NEW_PX]}
 LIME, RED = [0, 255, 0], [255, 0, 0]
 
@@ -582,3 +583,14 @@ def test_range_boundary_duplicate_is_left_out_of_views(
     assert alone._state.passes[0].reused
     assert len(alone.particles) == 4
     pd.testing.assert_frame_equal(alone.particles, detected(alone))
+
+
+def test_panel_labels_as_large_as_the_legend_text(p: Preview) -> None:
+    fig = p.circles(side_by_side=True)
+    (label,) = [
+        t for ax in fig.axes for t in ax.texts if t.get_text() == "circles"
+    ]
+    panel = label.axes
+    width = panel.get_position().width * fig.get_figwidth() * fig.dpi
+    # the key text: 2.4 % of the panel width, in points
+    assert label.get_fontsize() == pytest.approx(0.024 * width * 72 / fig.dpi)

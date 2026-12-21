@@ -73,7 +73,7 @@ _EDGE_COLOURS = {
     _SAME: (1.0, 1.0, 1.0),
 }
 # Panel labels as large as a legend's text: this share of the width
-_LABEL_SIZE = 0.012
+_LABEL_SIZE = draw._TEXT * draw._STRIP
 # Column heads of the card's table of passes
 _CARD_HEADS = (
     "range",

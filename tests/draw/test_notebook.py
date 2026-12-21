@@ -127,7 +127,7 @@ def test_widget_fits_the_cell_width_fonts_with_it():
         200 / full
     )
     scale = 560 / full
-    full_size = 0.1 * 0.12 * 2000  # the strip's text size at full size
+    full_size = 0.2 * 0.12 * 2000  # the strip's text size at full size
     assert label.get_fontsize() == pytest.approx(full_size * scale)
     assert ticks.get_fontsize() == pytest.approx(full_size * scale)
     assert offset.get_fontsize() == pytest.approx(full_size * scale)

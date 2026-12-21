@@ -68,8 +68,9 @@ __all__ = [
 _DPI = 72
 # Width of the legend strip, as a fraction of the image width.
 _STRIP = 0.12
-# Legend text height as a fraction of the strip width.
-_TEXT = 0.1
+# Key text height as a fraction of the strip width: 2.4 % of the image
+# width.
+_TEXT = 0.2
 # Most decades a log colorbar shows with ticks at 1, 2, 5 per decade.
 _LOG_DECADES = 3
 # Most rebuilds of a legend shrinking into the strip.
