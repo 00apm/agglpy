@@ -46,4 +46,5 @@ user-guide/index
 reference/index
 dev/index
 release-notes
+acknowledgements
 ```
