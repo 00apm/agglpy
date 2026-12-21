@@ -4,13 +4,38 @@ import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.colors import to_rgba
 
 from agglpy import draw
+from agglpy.core import SEGMENT_TYPES
 from agglpy.errors import ParamsError, TableError
 
 from support.render import render, rgba
 
-TAB10 = matplotlib.colormaps["tab10"]
+OKABE_ITO = [
+    "#E69F00",
+    "#56B4E9",
+    "#009E73",
+    "#F0E442",
+    "#0072B2",
+    "#D55E00",
+    "#CC79A7",
+    "#999999",
+]
+
+SEGMENTS = {
+    "core": "#0072B2",
+    "small core": "#56B4E9",
+    "link": "#D55E00",
+    "loop": "#009E73",
+    "dangling end": "#E69F00",
+    "no core": "#999999",
+}
+
+
+def colour(i: int) -> np.ndarray:
+    """Label colour ``i`` as the PNG stores it."""
+    return rgba(matplotlib.colors.to_rgba(OKABE_ITO[i]))
 
 
 def table(labels) -> pd.DataFrame:
@@ -35,10 +60,10 @@ def legend_labels(drawing: draw.Drawing) -> list[str]:
     return [t.get_text() for t in drawing.legend.get_texts()]
 
 
-def test_sorted_labels_get_the_tab10_colours():
+def test_sorted_labels_get_the_okabe_ito_colours():
     image, drawing = drawn(table(["similar", "collector", "similar"]))
-    np.testing.assert_array_equal(image[40, 30], rgba(TAB10(1)))  # similar
-    np.testing.assert_array_equal(image[40, 70], rgba(TAB10(0)))  # collector
+    np.testing.assert_array_equal(image[40, 30], colour(1))  # similar
+    np.testing.assert_array_equal(image[40, 70], colour(0))  # collector
     assert legend_labels(drawing) == ["collector", "similar"]
     assert drawing.legend.get_title().get_text() == "type"
 
@@ -52,8 +77,8 @@ def test_category_colours_do_not_depend_on_the_labels_present():
     image_one, drawing_one = drawn(one)
     image_two, drawing_two = drawn(two)
     # "separate" is the third category in both images
-    np.testing.assert_array_equal(image_one[40, 30], rgba(TAB10(2)))
-    np.testing.assert_array_equal(image_two[40, 70], rgba(TAB10(2)))
+    np.testing.assert_array_equal(image_one[40, 30], colour(2))
+    np.testing.assert_array_equal(image_two[40, 70], colour(2))
     # identical legends, absent categories included
     assert legend_labels(drawing_one) == legend_labels(drawing_two) == kinds
 
@@ -68,7 +93,7 @@ def test_colors_map_labels_to_colours():
 
 def test_bool_column_is_labels():
     image, drawing = drawn(table([True, False, True]))
-    np.testing.assert_array_equal(image[40, 70], rgba(TAB10(0)))  # False
+    np.testing.assert_array_equal(image[40, 70], colour(0))  # False
     assert legend_labels(drawing) == ["False", "True"]
 
 
@@ -83,17 +108,24 @@ def test_a_label_without_a_colour_raises():
         drawn(table(["a", "b", "a"]), colors={"a": "red"})
 
 
-def test_more_than_ten_labels_need_colors():
-    p = pd.DataFrame(
+def labelled(count: int) -> pd.DataFrame:
+    """``count`` separate particles in a row, labelled t0, t1, ..."""
+    return pd.DataFrame(
         {
-            "x": np.arange(11) * 9.0 + 5,
-            "y": np.full(11, 50.0),
-            "r": np.full(11, 3.0),
-            "type": [f"t{i}" for i in range(11)],
+            "x": np.arange(count) * 9.0 + 5,
+            "y": np.full(count, 50.0),
+            "r": np.full(count, 3.0),
+            "type": [f"t{i}" for i in range(count)],
         }
     )
-    with pytest.raises(TableError, match="colors="):
-        drawn(p)
+
+
+def test_more_than_eight_labels_need_colors():
+    with pytest.raises(TableError, match="more than the 8 default colours"):
+        drawn(labelled(9))
+    image, _ = drawn(labelled(8))
+    for i in range(8):
+        np.testing.assert_array_equal(image[50, i * 9 + 5], colour(i))
 
 
 def test_numeric_options_do_not_fit_labels():
@@ -124,8 +156,8 @@ def test_bool_colours_do_not_depend_on_the_values_present():
     image_one, drawing_one = drawn(table([True, True, True]))
     image_two, drawing_two = drawn(table([False, True, True]))
     # True keeps the second colour also where no False is drawn
-    np.testing.assert_array_equal(image_one[40, 30], rgba(TAB10(1)))
-    np.testing.assert_array_equal(image_two[40, 70], rgba(TAB10(1)))
+    np.testing.assert_array_equal(image_one[40, 30], colour(1))
+    np.testing.assert_array_equal(image_two[40, 70], colour(1))
     assert legend_labels(drawing_one) == legend_labels(drawing_two)
     assert legend_labels(drawing_one) == ["False", "True"]
 
@@ -140,8 +172,10 @@ def test_legend_from_colours():
         matplotlib.colors.to_rgba(h.get_color()) for h in key.legend_handles
     ] == [matplotlib.colors.to_rgba(c) for c in colours.values()]
     assert key.get_title().get_text() == "circles"
-    # the size of the label legends of particles: 10 % of the strip
-    assert key.get_texts()[0].get_fontsize() == pytest.approx(3.6)
+    # a legend that fits the strip: the text 2.4 % of the image width
+    _, ax = draw.figure((200, 300))
+    short = draw.legend(ax, {"a": "red"})
+    assert short.get_texts()[0].get_fontsize() == pytest.approx(7.2)
     # without a strip: in the axes, no title
     _, ax = draw.figure((200, 300), legend=False)
     key = draw.legend(ax, {"edges": "white"})
@@ -161,7 +195,7 @@ def test_a_long_legend_shrinks_into_the_strip():
     key = draw.legend(ax, {"gone (1213)": "red", "same (12345)": "grey"})
     render(fig)
     assert _inside(fig, key)
-    assert key.get_texts()[0].get_fontsize() < 3.6  # below the 10 % size
+    assert key.get_texts()[0].get_fontsize() < 7.2  # below the 2.4 % size
 
 
 def test_a_legend_fits_a_short_strip():
@@ -189,3 +223,41 @@ def test_a_legend_fits_the_strip_of_a_pair():
     key = draw.legend(right, {"gone (1213)": "red"})
     render(fig)
     assert _inside(fig, key)
+
+
+def test_segment_types_keep_their_colours():
+    p = table(["link", "core", "link"]).rename(
+        columns={"type": "segment_type"}
+    )
+    fig, ax = draw.figure((120, 100))
+    drawing = draw.particles(ax, p, color_by="segment_type", alpha=1.0)
+    image = render(fig)
+    link, core = (to_rgba(SEGMENTS[k]) for k in ("link", "core"))
+    np.testing.assert_array_equal(image[40, 30], rgba(link))
+    np.testing.assert_array_equal(image[40, 70], rgba(core))
+    assert legend_labels(drawing) == ["core", "link"]  # type order, present
+
+
+def test_every_segment_type_has_its_colour():
+    values = pd.Series(list(SEGMENT_TYPES)[::-1], name="segment_type")
+    colors = draw.color_scale(values)["colors"]
+    assert list(colors) == list(SEGMENT_TYPES)
+    assert {k: to_rgba(v) for k, v in colors.items()} == {
+        k: to_rgba(v) for k, v in SEGMENTS.items()
+    }
+
+
+def test_other_labels_in_a_segment_type_column_take_the_label_colours():
+    values = pd.Series(["mine", "core"], name="segment_type")
+    colors = draw.color_scale(values)["colors"]
+    assert list(colors) == ["core", "mine"]  # sorted, as any label column
+    assert to_rgba(colors["core"]) == to_rgba(OKABE_ITO[0])
+
+
+def test_long_labels_keep_a_readable_size():
+    # the segment types' legend on a full-size image: shrunk into the
+    # strip, still at least 1.6 % of the image width
+    fig, ax = draw.figure((1152, 1536))
+    key = draw.legend(ax, {t: "grey" for t in SEGMENT_TYPES}, title="type")
+    render(fig)
+    assert key.get_texts()[0].get_fontsize() >= 0.016 * 1536

@@ -222,7 +222,7 @@ def test_a_colorbar_goes_into_the_strip():
     drawing = draw.particles(ax, table(), color_by="D")
     assert drawing.colorbar is not None
     assert drawing.colorbar.ax.yaxis.label.get_text() == "D"
-    assert render(fig).shape == (120, 112, 4)  # image area unchanged
+    assert render(fig).shape == (120, 116, 4)  # image area unchanged
 
 
 def test_legend_text_sets_the_colorbar_title():
@@ -449,3 +449,33 @@ def test_non_positive_values_on_a_log_scale_are_others(v):
     _, ax = draw.figure((100, 120))
     d = draw.particles(ax, p.assign(v=0.0), color_by="v", norm="log")
     assert d.fills is None and d.colorbar is None
+
+
+@pytest.mark.parametrize(
+    ("shape", "norm", "values"),
+    [
+        ((200, 400), "linear", [1.2e-8, 3.4e-8, 5.6e-8]),
+        ((200, 400), "log", [1.0, 30.0, 1000.0]),
+        # wide and short: the scale indicator above the bar near the top
+        ((150, 1000), "linear", [1.2e-8, 3.4e-8, 5.6e-8]),
+    ],
+)
+def test_colorbar_text_stays_inside_the_figure(shape, norm, values):
+    # small enough that the texts must shrink to fit the strip
+    fig, ax = draw.figure(shape)
+    drawing = draw.particles(
+        ax, table(D=values), color_by="D", norm=norm, legend="D [m]"
+    )
+    render(fig)
+    axis = drawing.colorbar.ax.yaxis
+    texts = [axis.label, axis.get_offset_text()]
+    texts += [
+        t.label1 for t in axis.get_major_ticks() if t.label1.get_visible()
+    ]
+    width, height = fig.get_size_inches() * fig.dpi
+    for text in texts:
+        if not text.get_text():
+            continue
+        box = text.get_window_extent()
+        assert box.x0 >= 0 and box.y0 >= 0, text.get_text()
+        assert box.x1 <= width and box.y1 <= height, text.get_text()

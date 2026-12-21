@@ -20,9 +20,9 @@ def test_without_legend_the_file_has_the_image_size(shape):
     assert render(fig).shape == (*shape, 4)
 
 
-def test_the_legend_strip_is_12_percent_of_the_width():
+def test_the_legend_strip_is_16_percent_of_the_width():
     fig, ax = draw.figure((2304, 3072))
-    assert render(fig).shape == (2304, 3072 + 369, 4)  # round(0.12 * 3072)
+    assert render(fig).shape == (2304, 3072 + 492, 4)  # round(0.16 * 3072)
     # the image area itself keeps its size
     box = ax.get_window_extent()
     assert (box.width, box.height) == pytest.approx((3072, 2304))
@@ -108,7 +108,7 @@ def test_figure_pair_two_linked_panels():
     assert left.get_xlim() == (0, 10)
     # the legend strip right of the second panel, sized by one panel
     fig, left, right = draw.figure_pair((20, 30), background="black")
-    assert render(fig).shape == (20, 64, 4)  # 60 + round(0.12 * 30)
+    assert render(fig).shape == (20, 65, 4)  # 60 + round(0.16 * 30)
     assert right.get_window_extent().x0 == pytest.approx(30)
 
 

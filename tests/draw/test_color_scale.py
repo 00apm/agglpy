@@ -1,14 +1,11 @@
 """draw.color_scale: one colour scale over the values of many images."""
 
-import matplotlib
 import pandas as pd
 import pytest
-from matplotlib.colors import LogNorm, Normalize
+from matplotlib.colors import LogNorm, Normalize, to_rgba
 
 from agglpy import draw
 from agglpy.errors import ParamsError, TableError
-
-TAB10 = matplotlib.colormaps["tab10"]
 
 
 def drawn(column: str, values: list, scale: dict) -> draw.Drawing:
@@ -39,7 +36,7 @@ def test_numbers_and_labels_keep_the_scale_of_all_images():
     # an image holding only "a" lists a, b, c in the shared colours
     legend = drawn("k", ["a", "a"], {"colors": colors}).legend
     assert [t.get_text() for t in legend.get_texts()] == ["a", "b", "c"]
-    assert colors["c"] == TAB10(2)
+    assert to_rgba(colors["c"]) == to_rgba("#009E73")  # third label colour
 
 
 def test_norm_strings_take_vmin_and_vmax():
@@ -93,10 +90,10 @@ def test_norm_strings_take_vmin_and_vmax():
             "pass either norm= or vmin=",
         ),
         (
-            [f"l{i}" for i in range(11)],
+            [f"l{i}" for i in range(9)],
             {},
             TableError,
-            "more than the 10 default colours",
+            "more than the 8 default colours",
         ),
     ],
 )

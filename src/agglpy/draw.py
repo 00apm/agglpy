@@ -47,6 +47,7 @@ from numpy.typing import NDArray
 from agglpy._notebook import ShownFigure, png
 from agglpy.core._agglomerates import _check_contacts, _contact_rows, _Contacts
 from agglpy.core._properties import _outline_arcs
+from agglpy.core._structure import SEGMENT_TYPES
 from agglpy.errors import ParamsError, TableError
 
 __all__ = [
@@ -65,18 +66,38 @@ __all__ = [
 # is one pixel (linewidth=2 draws 2 px lines), and width / 72 * 72 gives
 # back every width exactly (matplotlib < 3.9 cuts the size to whole px).
 _DPI = 72
-# Width of the legend strip, as a fraction of the image width.
-_STRIP = 0.12
-# Legend text height as a fraction of the strip width.
-_TEXT = 0.1
+# Width of the legend strip, as a fraction of the image width: room
+# for a legend of long labels at nearly the key text's size.
+_STRIP = 0.16
+# Key text height as a fraction of the strip width: 2.4 % of the image
+# width.
+_TEXT = 0.15
 # Most decades a log colorbar shows with ticks at 1, 2, 5 per decade.
 _LOG_DECADES = 3
 # Most rebuilds of a legend shrinking into the strip.
 _FIT_ROUNDS = 4
 # Label of the strip's axes, by which the draw functions find it.
 _STRIP_LABEL = "agglpy legend"
-# Default colours of label columns (10 colours).
-_PALETTE = "tab10"
+# Default colours of label columns: Okabe-Ito, safe for colour-blind
+# readers; grey for its black, which vanishes on dark images.
+_LABEL_COLORS = (
+    "#E69F00",
+    "#56B4E9",
+    "#009E73",
+    "#F0E442",
+    "#0072B2",
+    "#D55E00",
+    "#CC79A7",
+    "#999999",
+)
+# Colours of the segment types, the same in every drawing.
+_SEGMENT_COLORS = dict(
+    zip(
+        SEGMENT_TYPES,
+        ("#0072B2", "#56B4E9", "#D55E00", "#009E73", "#E69F00", "#999999"),
+        strict=True,
+    )
+)
 
 # The gid of every part of a scale bar, by which it is found.
 _SCALE_BAR_GID = "agglpy scale bar"
@@ -389,9 +410,11 @@ def particles(
         selected value.
     colors : mapping, optional
         ``{label: colour}`` for a label column, every drawn label
-        included. Without it the ``tab10`` colours go to the
+        included. Without it the 8 Okabe-Ito colours go to the
         categories of a ``category`` column, to False and True of a
-        bool column, else to the sorted labels.
+        bool column, else to the sorted labels; the values of
+        ``segment_type`` (`agglpy.core.SEGMENT_TYPES`) keep fixed
+        colours.
     alpha : float, default 0.5
         Opacity of the fill, 0 (outlines only) to 1.
     linewidth : float, default 1.0
@@ -412,7 +435,7 @@ def particles(
     TableError
         If ``x, y, r`` or the `color_by` column is missing, ``x, y, r``
         are not finite with ``r > 0``, `select` is not a boolean Series
-        on the table's index, or a label has no colour (more than 10
+        on the table's index, or a label has no colour (more than 8
         labels need `colors`).
     ParamsError
         If an option does not fit the column (`colors` for numbers,
@@ -663,7 +686,7 @@ def color_scale(
     Raises
     ------
     TableError
-        If a label has no colour (more than 10 labels need `colors`).
+        If a label has no colour (more than 8 labels need `colors`).
     ParamsError
         If an option does not fit the values, as in `particles`.
     """
@@ -764,15 +787,22 @@ def _palette(
         labels = [False, True]
     else:
         labels = _sorted(found)
-    palette = mpl.colormaps[_PALETTE]
-    if len(labels) > palette.N:
+    if values.name == "segment_type" and all(
+        isinstance(v, str) and v in _SEGMENT_COLORS for v in labels
+    ):
+        # one colour per type whichever types a drawing holds, so the
+        # drawings and the docs' pictures agree
+        return _Palette(
+            None,
+            {t: c for t, c in _SEGMENT_COLORS.items() if t in labels},
+        )
+    if len(labels) > len(_LABEL_COLORS):
         raise TableError(
             f"{len(labels)} labels in {values.name!r}, more than the "
-            f"{palette.N} default colours: pass colors={{label: colour}}"
+            f"{len(_LABEL_COLORS)} default colours: pass "
+            "colors={label: colour}"
         )
-    return _Palette(
-        None, {label: palette(i) for i, label in enumerate(labels)}
-    )
+    return _Palette(None, dict(zip(labels, _LABEL_COLORS, strict=False)))
 
 
 def _norm(
@@ -1027,15 +1057,13 @@ def _legend(
             bar = fig.colorbar(palette.scale, ax=ax, label=title)
             _plain_log_ticks(bar)
             return bar, None
-        size = _font_size(fig, strip)
         cax = strip.inset_axes((0.1, 0.1, 0.15, 0.8))
         bar = fig.colorbar(palette.scale, cax=cax)
         _plain_log_ticks(bar)
-        bar.set_label(title, color=text, fontsize=size)
-        bar.ax.tick_params(colors=text, labelsize=size)
-        # the scale indicator (e.g. 1e-6): tick_params colours it only
-        bar.ax.yaxis.get_offset_text().set_fontsize(size)
+        bar.set_label(title, color=text)
+        bar.ax.tick_params(colors=text)
         bar.outline.set_edgecolor(text)
+        _fit_colorbar(bar, strip)
         return bar, None
     assert palette.labels is not None
     handles = [
@@ -1263,6 +1291,52 @@ def _place_legend(
     return key
 
 
+def _fit_colorbar(bar: Colorbar, strip: Axes) -> None:
+    """Size a colorbar's texts in the strip: its text size, or less."""
+    fig = strip.get_figure()
+    assert isinstance(fig, Figure)
+    size = _font_size(fig, strip)
+    _colorbar_text_size(bar, size)
+    # As legends: long tick labels and titles do not fit the strip's
+    # text size on a small image; scaled to fit in a few rounds.
+    # Only the texts scale, not the ticks: measured from the labels on
+    # the right, from the bar's ends above and below.
+    room = strip.get_window_extent()
+    for _ in range(_FIT_ROUNDS):
+        box = bar.ax.get_tightbbox()
+        assert box is not None
+        ends = bar.ax.get_window_extent()
+        start = min(
+            (
+                t.label1.get_window_extent().x0
+                for t in bar.ax.yaxis.get_major_ticks()
+                if t.label1.get_visible() and t.label1.get_text()
+            ),
+            default=ends.x1,
+        )
+        scale = min(
+            _share(room.x1 - start, box.x1 - start),
+            _share(room.y1 - ends.y1, box.y1 - ends.y1),
+            _share(ends.y0 - room.y0, ends.y0 - box.y0),
+        )
+        if not 0 < scale < 1:  # fits, or no text size would
+            break
+        size *= scale * 0.95
+        _colorbar_text_size(bar, size)
+
+
+def _share(room: float, reach: float) -> float:
+    """Return the share of a text's reach the room holds, 1 if all."""
+    return 1.0 if reach <= max(room, 0.0) else max(room, 0.0) / reach
+
+
+def _colorbar_text_size(bar: Colorbar, size: float) -> None:
+    bar.ax.yaxis.label.set_fontsize(size)
+    bar.ax.tick_params(labelsize=size)
+    # the scale indicator (e.g. 1e-6): tick_params does not size it
+    bar.ax.yaxis.get_offset_text().set_fontsize(size)
+
+
 def _strip_legend(
     strip: Axes, handles: Sequence[Artist], title: str | None, size: float
 ) -> Legend:
@@ -1277,6 +1351,11 @@ def _strip_legend(
         fontsize=size,
         title_fontsize=size,
         labelcolor=text,
+        # compact: a short swatch and small gaps give the text room
+        handlelength=1.0,
+        handletextpad=0.4,
+        borderaxespad=0.3,
+        borderpad=0.2,
     )
     key.get_title().set_color(text)
     return key

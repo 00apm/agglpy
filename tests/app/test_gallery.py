@@ -8,6 +8,7 @@ touching pair and a single at 5.12 nm per px (Zeiss tag: 1 µm per
 import warnings
 from pathlib import Path
 
+import matplotlib as mpl
 import numpy as np
 import pandas as pd
 import pytest
@@ -237,6 +238,9 @@ def test_colour_scale_from_rows(res: Results) -> None:
         pytest.approx(rows.member_count.max()),
     )
     assert key.get_xlabel() == "member_count [-]"
+    # the gallery's texts take font.size, not the drawings' key size
+    tick = key.get_xticklabels()[0]
+    assert tick.get_fontsize() == pytest.approx(mpl.rcParams["font.size"])
     # agglpy's columns get their SI unit, own columns keep the name
     key = _key(res.gallery(rows, color_by="D"), n)
     assert key.get_xlabel().startswith("D [$\\times10^{")

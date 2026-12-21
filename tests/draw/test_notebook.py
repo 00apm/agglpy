@@ -112,7 +112,7 @@ def test_widget_opens_at_a_moderate_width():
     assert css_width(fig) == pytest.approx(_notebook.FALLBACK_WIDTH)
     # a small figure keeps its size
     fig, _, _ = fitted((20, 30))
-    assert css_width(fig) == pytest.approx(30 + 4)  # with the strip
+    assert css_width(fig) == pytest.approx(30 + 5)  # with the strip
 
 
 def test_widget_fits_the_cell_width_fonts_with_it():
@@ -120,14 +120,14 @@ def test_widget_fits_the_cell_width_fonts_with_it():
     label = drawing.colorbar.ax.yaxis.label
     ticks = drawing.colorbar.ax.yaxis.get_major_ticks()[0].label1
     offset = drawing.colorbar.ax.yaxis.get_offset_text()
-    full = 2000 * 1.12
+    full = 2000 * 1.16
     probe.width = 560  # the browser reports the cell width
     assert css_width(fig) == pytest.approx(560)
     assert fig.get_figheight() / fig.get_figwidth() == pytest.approx(
         200 / full
     )
     scale = 560 / full
-    full_size = 0.1 * 0.12 * 2000  # the strip's text size at full size
+    full_size = 0.15 * 0.16 * 2000  # the strip's text size at full size
     assert label.get_fontsize() == pytest.approx(full_size * scale)
     assert ticks.get_fontsize() == pytest.approx(full_size * scale)
     assert offset.get_fontsize() == pytest.approx(full_size * scale)
@@ -181,7 +181,7 @@ def test_saving_a_shown_figure_gives_the_full_size():
     buffer = io.BytesIO()
     fig.savefig(buffer, format="png")
     buffer.seek(0)
-    assert plt.imread(buffer).shape[:2] == (200, 2000 + 240)
+    assert plt.imread(buffer).shape[:2] == (200, 2000 + 320)
     # the widget keeps its fitted size
     assert css_width(fig) == pytest.approx(560)
     assert label.get_fontsize() == pytest.approx(fitted_size)
@@ -190,7 +190,7 @@ def test_saving_a_shown_figure_gives_the_full_size():
 def test_texts_added_after_the_first_fit_scale_too():
     fig, _, probe = fitted((200, 2000))
     text = fig.text(0.5, 0.5, "added", fontsize=20)  # sized for full size
-    probe.width = 1120  # half of 2240
+    probe.width = 1160  # half of 2320
     assert text.get_fontsize() == pytest.approx(10)
 
 

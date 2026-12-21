@@ -17,9 +17,18 @@ from agglpy.params import HCTRange
 
 from support.render import render
 
-TAB10 = [
-    np.round(np.asarray(matplotlib.colormaps["tab10"](i)[:3]) * 255)
-    for i in range(10)
+PASS_COLOURS = [
+    np.round(np.asarray(matplotlib.colors.to_rgb(c)) * 255)
+    for c in (
+        "#E69F00",
+        "#56B4E9",
+        "#009E73",
+        "#F0E442",
+        "#0072B2",
+        "#D55E00",
+        "#CC79A7",
+        "#999999",
+    )
 ]
 
 
@@ -40,7 +49,7 @@ def test_view_sizes_and_stage_names(p: Preview) -> None:
     # the image whole, the views the region: 200 x 144 px
     assert render(p.image()).shape[:2] == (160, 200)
     assert render(p.edges(1)).shape[:2] == (144, 200)  # no strip
-    assert render(p.circles()).shape[:2] == (144, 224)  # legend strip
+    assert render(p.circles()).shape[:2] == (144, 232)  # legend strip
     stage = render(p.stage("rolling ball"))
     assert stage.shape[:2] == (144, 200)
     held = {s.name: s.image for s in p._state.prepared.stages}
@@ -100,8 +109,8 @@ def test_circles_display_defaults_and_options(p: Preview) -> None:
     # outlines only, over the raw image
     np.testing.assert_array_equal(shown[centre][:3], [raw[centre]] * 3)
     ring = shown[30, 35:40, :3].astype(float)
-    # antialiased between pixels; any grey is >= 149 away from it
-    assert np.abs(ring - TAB10[0]).sum(axis=1).min() < 100
+    # antialiased between pixels; any grey is >= 230 away from it
+    assert np.abs(ring - PASS_COLOURS[0]).sum(axis=1).min() < 150
     assert _legend_texts(p.circles()) == ["range 1 (4)", "range 2 (3)"]
     # on the background
     assert (render(p.circles(image=None))[centre][:3] == 0).all()
@@ -119,7 +128,8 @@ def test_circles_display_defaults_and_options(p: Preview) -> None:
     assert _legend_texts(p.circles(2)) == ["range 2 (3)"]
     second = render(p.circles(2))
     np.testing.assert_array_equal(second[centre][:3], [raw[centre]] * 3)
-    assert np.abs(second[30, 35:40, :3] - TAB10[0]).sum(axis=1).min() > 100
+    gap = np.abs(second[30, 35:40, :3] - PASS_COLOURS[0]).sum(axis=1)
+    assert gap.min() > 150
     with pytest.raises(ParamsError, match="image must be"):
         p.circles(image="stage")  # type: ignore[arg-type]
 
@@ -141,7 +151,8 @@ def test_views_without_ranges(p: Preview) -> None:
 SAME, GONE, NEW = (30.0, 30.0, 6.0), (100.0, 40.0, 8.0), (150.0, 100.0, 9.0)
 FAKE_CIRCLES = {200.0: [SAME, GONE], 150.0: [SAME, NEW]}
 # Range 1's edge pixels (row, column) by canny threshold
-BOTH_PX, GONE_PX, NEW_PX = (10, 10), (20, 20), (30, 30)
+# BOTH_PX below the panel labels in the top-left corner
+BOTH_PX, GONE_PX, NEW_PX = (35, 10), (20, 20), (30, 30)
 FAKE_EDGES = {200.0: [BOTH_PX, GONE_PX], 150.0: [BOTH_PX, NEW_PX]}
 LIME, RED = [0, 255, 0], [255, 0, 0]
 
@@ -299,7 +310,7 @@ def test_circles_compare_overlay(pair: tuple[Preview, Preview]) -> None:
     fig = p.circles(1, compare=q)
     assert _legend_texts(fig) == ["new (1)", "gone (1)", "same (1)"]
     shown = render(fig)
-    assert shown.shape[:2] == (144, 224)
+    assert shown.shape[:2] == (144, 232)
     assert _near(shown, NEW, LIME)
     assert _near(shown, GONE, RED)
     assert _near(shown, SAME, [128, 128, 128])
@@ -331,7 +342,7 @@ def test_edges_compare_overlay(pair: tuple[Preview, Preview]) -> None:
         "same (1 px)",
     ]
     shown = render(fig)
-    assert shown.shape[:2] == (144, 224)
+    assert shown.shape[:2] == (144, 232)
     assert list(shown[BOTH_PX][:3]) == [255, 255, 255]
     assert list(shown[NEW_PX][:3]) == LIME
     assert list(shown[GONE_PX][:3]) == RED
@@ -350,7 +361,7 @@ def test_side_by_side(pair: tuple[Preview, Preview]) -> None:
     assert left.get_shared_x_axes().joined(left, right)
     assert left.get_shared_y_axes().joined(left, right)
     shown = render(fig)
-    assert shown.shape[:2] == (144, 424)  # two panels + strip
+    assert shown.shape[:2] == (144, 432)  # two panels + strip
     assert _legend_texts(fig) == ["new (1)", "gone (1)", "same (1)"]
     # left: q's view (gone + same), right: p's view (new + same)
     left_px, right_px = shown[:, :200], shown[:, 200:400]
@@ -377,7 +388,7 @@ def test_side_by_side(pair: tuple[Preview, Preview]) -> None:
     raw = p._state.prepared.raw
     np.testing.assert_array_equal(shown[30, 30, :3], [raw[30, 30]] * 3)
     assert (shown[30, 230, :3] == 0).all()  # circle's centre on black
-    assert _near(shown[:, 200:400], NEW, TAB10[0])
+    assert _near(shown[:, 200:400], NEW, PASS_COLOURS[0])
     assert _legend_texts(plain) == ["range 1 (2)"]
     edges = p.edges(1, side_by_side=True, image="preprocessed")
     left, right = _image_axes(edges)
@@ -427,7 +438,7 @@ def test_window_image_shows_the_whole_image_with_the_region_outlined(
     p: Preview,
 ) -> None:
     shown = render(p.circles(window="image"))
-    assert shown.shape[:2] == (160, 224)
+    assert shown.shape[:2] == (160, 232)
     assert _yellow(shown[142:146, 100])
     assert render(p.stage("clahe", window="image")).shape[:2] == (160, 200)
     pair = render(p.stage("clahe", side_by_side=True, window="image"))
@@ -475,7 +486,7 @@ def test_a_whole_image_region_shows_no_outline(p: Preview) -> None:
     whole = p.change_region(bottom_fraction=0)
     for fig in (whole.circles(image=None), whole.image()):
         shown = render(fig)
-        assert shown.shape[:2] in ((160, 224), (160, 200))
+        assert shown.shape[:2] in ((160, 232), (160, 200))
         assert not _yellow(shown[:, :200])
 
 
@@ -486,11 +497,11 @@ def test_comparing_different_regions_shows_both(p: Preview) -> None:
         p.circles(1, compare=q, image=None),
     ):
         shown = render(fig)
-        assert shown.shape[:2] == (144, 224)  # the larger region
+        assert shown.shape[:2] == (144, 232)  # the larger region
         assert _yellow(shown[126:129, 100])  # q's bottom edge
         assert not _yellow(shown[142:144, 100])  # the figure's edge
     pair = render(q.edges(1, compare=p, side_by_side=True))
-    assert pair.shape[:2] == (144, 424)
+    assert pair.shape[:2] == (144, 432)
     assert _yellow(pair[126:129, 100]) and _yellow(pair[126:129, 300])
     for fig in (q.stage("clahe", compare=p), p.stage("clahe", compare=q)):
         shown = render(fig)
@@ -572,3 +583,14 @@ def test_range_boundary_duplicate_is_left_out_of_views(
     assert alone._state.passes[0].reused
     assert len(alone.particles) == 4
     pd.testing.assert_frame_equal(alone.particles, detected(alone))
+
+
+def test_panel_labels_as_large_as_the_legend_text(p: Preview) -> None:
+    fig = p.circles(side_by_side=True)
+    (label,) = [
+        t for ax in fig.axes for t in ax.texts if t.get_text() == "circles"
+    ]
+    panel = label.axes
+    width = panel.get_position().width * fig.get_figwidth() * fig.dpi
+    # the key text: 2.4 % of the panel width, in points
+    assert label.get_fontsize() == pytest.approx(0.024 * width * 72 / fig.dpi)
