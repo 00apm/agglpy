@@ -56,7 +56,7 @@ The tools the repository and its checks run on.
 | Tool | What it does for agglpy | Licence |
 |---|---|---|
 | [Sphinx](https://www.sphinx-doc.org), with the [PyData Sphinx Theme](https://pydata-sphinx-theme.readthedocs.io) | builds this site | BSD-2-Clause, BSD-3-Clause |
-| [MyST](https://mystmd.org) | pages in Markdown; runs the code on every page | MIT, BSD-3-Clause |
+| [MyST](https://mystmd.org) | pages in Markdown; runs the code on the pages | MIT, BSD-3-Clause |
 | [jupytext](https://jupytext.readthedocs.io) | shows the recipes as notebooks | MIT |
 | [Read the Docs](https://about.readthedocs.com) | hosts this site | service |
 

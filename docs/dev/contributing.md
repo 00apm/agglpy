@@ -63,7 +63,7 @@ python -m sphinx -W --keep-going -b html docs docs/_build/html   # the docs
 ```
 
 `pytest -m "not slow"` skips the tests on real images, for a quicker
-run while you work. The docs build runs the code on every page and
+run while you work. The docs build runs the code on the pages and
 needs a network connection.
 
 ## Propose a change
