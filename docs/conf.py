@@ -80,6 +80,10 @@ exclude_patterns = [
     "**/__pycache__",
     "conf.py",
     "**/make_*.py",
+    # Rules for contributors' docstrings and docs pages; they return with
+    # the full contributor's guide.
+    "dev/docstrings.md",
+    "dev/writing-docs.md",
 ]
 
 html_theme = "pydata_sphinx_theme"
@@ -98,6 +102,10 @@ html_theme_options = {
         },
     ],
     "navbar_align": "left",
+    # left: copyright, the Acknowledgements link; right: Sphinx and the
+    # theme in one line (templates in _templates/)
+    "footer_start": ["copyright", "acknowledgements"],
+    "footer_end": ["built-with"],
     "show_toc_level": 2,
 }
 
