@@ -102,8 +102,10 @@ html_theme_options = {
         },
     ],
     "navbar_align": "left",
-    # the theme's default footer plus a link to the Acknowledgements page
-    "footer_end": ["theme-version", "acknowledgements"],
+    # left: copyright, the Acknowledgements link; right: Sphinx and the
+    # theme in one line (templates in _templates/)
+    "footer_start": ["copyright", "acknowledgements"],
+    "footer_end": ["built-with"],
     "show_toc_level": 2,
 }
 
