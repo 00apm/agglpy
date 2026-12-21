@@ -54,6 +54,33 @@ def _legend(fig: Figure) -> list[str]:
     return [t.get_text() for t in key.get_texts()]
 
 
+@pytest.mark.parametrize(
+    "color_by, title",
+    [
+        ("D", "D [m]"),
+        ("area", "area [m²]"),
+        ("member_count", "member_count [-]"),
+        ("D_um", "D_um"),  # an own column: its name alone
+    ],
+)
+def test_colorbar_title_has_the_si_unit(
+    res: Results, color_by: str, title: str
+) -> None:
+    res.agglomerates["D_um"] = res.agglomerates.D * 1e6
+    (bar,) = _strip(res.draw(color_by=color_by)["D7-017"]).child_axes
+    assert bar.get_ylabel() == title
+
+
+def test_labels_and_own_titles_have_no_unit(res: Results) -> None:
+    # touches_edge is agglpy's, but drawn as labels: a legend
+    fig = res.draw(color_by="touches_edge")["D7-017"]
+    assert _strip(fig).get_legend().get_title().get_text() == "touches_edge"
+    (bar,) = _strip(
+        res.draw(color_by="D", legend="D [µm]")["D7-017"]
+    ).child_axes
+    assert bar.get_ylabel() == "D [µm]"
+
+
 def test_one_scale_over_the_drawn_images(res: Results) -> None:
     d = res.draw(color_by="D")
     assert isinstance(d, Drawings)

@@ -150,25 +150,37 @@ def grid(
 
 
 def colorbar_below(
-    grid: Grid, scale: ScalarMappable, title: str | None
+    grid: Grid,
+    scale: ScalarMappable,
+    title: str,
+    unit: str | None = None,
 ) -> Colorbar:
-    """Draw a horizontal colorbar of `scale` under the grid."""
+    """Draw a horizontal colorbar of `scale` under the grid.
+
+    A `unit` goes into the title in brackets, the power of ten the tick
+    labels share in front of it; ``"-"`` marks a plain number.
+    """
     assert grid.key is not None
     fig = grid.figure
     text = _text_colour(fig)
     bar = fig.colorbar(scale, cax=grid.key, orientation="horizontal")
     _plain_log_ticks(bar)
     power = _power_of_ten(bar)
+    factor = ""
     if power:
         # matplotlib writes the factor at the bar's right end, where a
         # narrow key's title runs into it: it goes into the title
-        factor = rf"($\times10^{{{power}}}$)"
-        title = factor if title is None else f"{title} {factor}"
+        factor = rf"$\times10^{{{power}}}$"
         bar.formatter = FuncFormatter(
             lambda value, _pos: f"{round(value / 10.0**power, 9):g}"
         )
-    if title is not None:
-        bar.set_label(title, color=text)
+    if unit is None:
+        title = f"{title} ({factor})" if factor else title
+    elif factor and unit != "-":
+        title = f"{title} [{factor} {unit}]"
+    else:
+        title = f"{title} [{factor or unit}]"
+    bar.set_label(title, color=text)
     bar.ax.tick_params(colors=text)
     bar.outline.set_edgecolor(text)
     return bar
@@ -182,8 +194,12 @@ def _power_of_ten(bar: Colorbar) -> int:
     # close values far from 0 would get an offset ("+1e5") beside the
     # bar too: the labels carry the whole value instead
     formatter.set_useOffset(False)
-    ticks = np.abs(bar.ax.xaxis.get_majorticklocs())
-    largest = float(ticks.max()) if len(ticks) else 0.0
+    ticks = bar.ax.xaxis.get_majorticklocs()
+    # the locator returns ticks off the bar too: only those on it count,
+    # as in matplotlib's own formatter
+    low, high = sorted(bar.ax.get_xlim())
+    shown = np.abs(ticks[(ticks >= low) & (ticks <= high)])
+    largest = float(shown.max()) if len(shown) else 0.0
     if largest == 0:
         return 0
     power = math.floor(math.log10(largest))

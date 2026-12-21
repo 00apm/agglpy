@@ -119,19 +119,26 @@ def test_colorbar_below_is_centred():
 
 
 @pytest.mark.parametrize(
-    "norm, title",
+    "norm, unit, title",
     [
-        # values in m: the factor goes into the title, not beside it
-        (Normalize(1e-8, 5e-8), r"D ($\times10^{-8}$)"),
-        (Normalize(2, 25), "D"),  # no factor
-        (LogNorm(1e-8, 5e-8), "D"),  # plain log labels carry it
+        # values in m: the factor goes into the title, not beside it,
+        # in front of the unit
+        (Normalize(1e-8, 5e-8), None, r"D ($\times10^{-8}$)"),
+        (Normalize(1e-8, 5e-8), "m", r"D [$\times10^{-8}$ m]"),
+        (Normalize(1e-15, 5e-15), "m²", r"D [$\times10^{-15}$ m²]"),
+        # ticks off the bar (0, 1e-14) do not count, as in matplotlib
+        (Normalize(2e-15, 8e-15), "m²", r"D [$\times10^{-15}$ m²]"),
+        (Normalize(1e6, 5e6), "-", r"D [$\times10^{6}$]"),
+        (Normalize(2, 25), None, "D"),  # no factor
+        (Normalize(2, 25), "-", "D [-]"),
+        (LogNorm(1e-8, 5e-8), "m", "D [m]"),  # plain log labels carry it
         # close values far from 0: no hidden "+1e5" offset either
-        (Normalize(100000, 100003), "D"),
+        (Normalize(100000, 100003), None, "D"),
     ],
 )
-def test_the_scale_factor_is_in_the_title(norm, title):
+def test_the_scale_factor_is_in_the_title(norm, unit, title):
     g = _grid_of([(None, 1)], ncols=1, key=True)  # an 18 mm key
-    bar = _grid.colorbar_below(g, ScalarMappable(norm, "plasma"), "D")
+    bar = _grid.colorbar_below(g, ScalarMappable(norm, "plasma"), "D", unit)
     g.figure.canvas.draw()
     assert bar.ax.get_xlabel() == title
     # nothing beside the bar: the labels carry the whole value
