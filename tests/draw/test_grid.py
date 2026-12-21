@@ -126,6 +126,8 @@ def test_colorbar_below_is_centred():
         (Normalize(1e-8, 5e-8), None, r"D ($\times10^{-8}$)"),
         (Normalize(1e-8, 5e-8), "m", r"D [$\times10^{-8}$ m]"),
         (Normalize(1e-15, 5e-15), "m²", r"D [$\times10^{-15}$ m²]"),
+        # ticks off the bar (0, 1e-14) do not count, as in matplotlib
+        (Normalize(2e-15, 8e-15), "m²", r"D [$\times10^{-15}$ m²]"),
         (Normalize(1e6, 5e6), "-", r"D [$\times10^{6}$]"),
         (Normalize(2, 25), None, "D"),  # no factor
         (Normalize(2, 25), "-", "D [-]"),

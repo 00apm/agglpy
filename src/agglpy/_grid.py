@@ -194,8 +194,12 @@ def _power_of_ten(bar: Colorbar) -> int:
     # close values far from 0 would get an offset ("+1e5") beside the
     # bar too: the labels carry the whole value instead
     formatter.set_useOffset(False)
-    ticks = np.abs(bar.ax.xaxis.get_majorticklocs())
-    largest = float(ticks.max()) if len(ticks) else 0.0
+    ticks = bar.ax.xaxis.get_majorticklocs()
+    # the locator returns ticks off the bar too: only those on it count,
+    # as in matplotlib's own formatter
+    low, high = sorted(bar.ax.get_xlim())
+    shown = np.abs(ticks[(ticks >= low) & (ticks <= high)])
+    largest = float(shown.max()) if len(shown) else 0.0
     if largest == 0:
         return 0
     power = math.floor(math.log10(largest))
