@@ -34,7 +34,7 @@ Every public class and function.
 :::{grid-item-card} Contributor's guide
 :link: dev/index
 :link-type: doc
-Development setup and checks.
+Development setup, checks and the tools agglpy is built on.
 :::
 ::::
 
@@ -46,5 +46,4 @@ user-guide/index
 reference/index
 dev/index
 release-notes
-acknowledgements
 ```

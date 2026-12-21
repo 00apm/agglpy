@@ -102,6 +102,8 @@ html_theme_options = {
         },
     ],
     "navbar_align": "left",
+    # the theme's default footer plus a link to the Acknowledgements page
+    "footer_end": ["theme-version", "acknowledgements"],
     "show_toc_level": 2,
 }
 

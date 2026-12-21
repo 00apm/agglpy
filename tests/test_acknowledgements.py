@@ -17,6 +17,8 @@ def test_page_lists_every_installed_package() -> None:
         *pyproject["dependencies"],
         *pyproject["optional-dependencies"]["notebook"],
     ]
-    page = (DOCS_DIR / "acknowledgements.md").read_text(encoding="utf-8")
+    page = (DOCS_DIR / "dev" / "acknowledgements.md").read_text(
+        encoding="utf-8"
+    )
     names = [NAME.match(r)[0] for r in requirements]
     assert [n for n in names if n.lower() not in page.lower()] == []
