@@ -34,7 +34,7 @@ Every public class and function.
 :::{grid-item-card} Contributor's guide
 :link: dev/index
 :link-type: doc
-Development setup, checks, docstrings.
+Development setup and checks.
 :::
 ::::
 
