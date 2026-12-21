@@ -12,11 +12,10 @@ from time import perf_counter
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, Literal
 
-import matplotlib as mpl
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
-from matplotlib.colors import to_hex
+from matplotlib.colors import to_hex, to_rgba
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from matplotlib.typing import ColorType
@@ -65,8 +64,6 @@ __all__ = ["Preview", "make"]
 
 # Which image a view draws underneath
 Underlay = Literal["raw", "preprocessed"] | None
-# Colours of the passes, in pass order
-_PASS_COLOURS = "tab10"
 # Comparison colours: only in this preview, only in the other, in both
 _NEW, _GONE, _SAME = "new", "gone", "same"
 _CIRCLE_COLOURS = {_NEW: "lime", _GONE: "red", _SAME: "grey"}
@@ -1637,10 +1634,9 @@ def _no_particles() -> pd.DataFrame:
 
 def _pass_colour(i: int) -> tuple[float, float, float, float]:
     """Return the colour of pass `i` (0-based) in the views."""
-    colour: tuple[float, float, float, float] = mpl.colormaps[_PASS_COLOURS](
-        i % 10
-    )
-    return colour
+    # the passes are labels: the label colours, in pass order
+    colours = draw._LABEL_COLORS
+    return to_rgba(colours[i % len(colours)])
 
 
 def _area_shape(area: Bounds) -> tuple[int, int]:

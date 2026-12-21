@@ -17,9 +17,18 @@ from agglpy.params import HCTRange
 
 from support.render import render
 
-TAB10 = [
-    np.round(np.asarray(matplotlib.colormaps["tab10"](i)[:3]) * 255)
-    for i in range(10)
+PASS_COLOURS = [
+    np.round(np.asarray(matplotlib.colors.to_rgb(c)) * 255)
+    for c in (
+        "#E69F00",
+        "#56B4E9",
+        "#009E73",
+        "#F0E442",
+        "#0072B2",
+        "#D55E00",
+        "#CC79A7",
+        "#999999",
+    )
 ]
 
 
@@ -100,8 +109,8 @@ def test_circles_display_defaults_and_options(p: Preview) -> None:
     # outlines only, over the raw image
     np.testing.assert_array_equal(shown[centre][:3], [raw[centre]] * 3)
     ring = shown[30, 35:40, :3].astype(float)
-    # antialiased between pixels; any grey is >= 149 away from it
-    assert np.abs(ring - TAB10[0]).sum(axis=1).min() < 100
+    # antialiased between pixels; any grey is >= 230 away from it
+    assert np.abs(ring - PASS_COLOURS[0]).sum(axis=1).min() < 150
     assert _legend_texts(p.circles()) == ["range 1 (4)", "range 2 (3)"]
     # on the background
     assert (render(p.circles(image=None))[centre][:3] == 0).all()
@@ -119,7 +128,8 @@ def test_circles_display_defaults_and_options(p: Preview) -> None:
     assert _legend_texts(p.circles(2)) == ["range 2 (3)"]
     second = render(p.circles(2))
     np.testing.assert_array_equal(second[centre][:3], [raw[centre]] * 3)
-    assert np.abs(second[30, 35:40, :3] - TAB10[0]).sum(axis=1).min() > 100
+    gap = np.abs(second[30, 35:40, :3] - PASS_COLOURS[0]).sum(axis=1)
+    assert gap.min() > 150
     with pytest.raises(ParamsError, match="image must be"):
         p.circles(image="stage")  # type: ignore[arg-type]
 
@@ -377,7 +387,7 @@ def test_side_by_side(pair: tuple[Preview, Preview]) -> None:
     raw = p._state.prepared.raw
     np.testing.assert_array_equal(shown[30, 30, :3], [raw[30, 30]] * 3)
     assert (shown[30, 230, :3] == 0).all()  # circle's centre on black
-    assert _near(shown[:, 200:400], NEW, TAB10[0])
+    assert _near(shown[:, 200:400], NEW, PASS_COLOURS[0])
     assert _legend_texts(plain) == ["range 1 (2)"]
     edges = p.edges(1, side_by_side=True, image="preprocessed")
     left, right = _image_axes(edges)
