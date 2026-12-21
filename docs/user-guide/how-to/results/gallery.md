@@ -71,7 +71,7 @@ primary particles, the largest `member_count`:
 ```{code-cell} python
 a = b01.agglomerates
 largest = a.nlargest(12, "member_count")
-b01.gallery(largest, color_by="member_count", legend="member_count [-]")
+b01.gallery(largest, color_by="member_count")
 ```
 
 `color_by=` and `legend=` work as in `res.draw()`

@@ -95,7 +95,7 @@ Here the column is `member_count`, the number of primary particles in
 each agglomerate:
 
 ```{code-cell} python
-res.draw("sample-B_01", color_by="member_count", legend="member_count [-]")
+res.draw("sample-B_01", color_by="member_count")
 ```
 
 The colorbar on the right shows the colour scale. The scale runs from
@@ -103,9 +103,9 @@ the smallest to the largest `member_count` of the drawn agglomerates and
 gives each value a colour. Each agglomerate is filled with the colour
 that the scale gives to its `member_count`.
 
-`legend=` sets the title of the colorbar, here the column name with its
-unit, `[-]` for a number without a unit. Without `legend=`, the title is
-the column name alone.
+The colorbar's title is the column name with its unit, `[-]` for a
+number without a unit; a column of your own gets its name alone.
+`legend=` sets another title.
 
 `res.agglomerates` also lists the single primary particles, those that
 touch no other primary particle, with a `member_count` of 1. The drawing
