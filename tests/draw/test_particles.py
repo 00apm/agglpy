@@ -449,3 +449,27 @@ def test_non_positive_values_on_a_log_scale_are_others(v):
     _, ax = draw.figure((100, 120))
     d = draw.particles(ax, p.assign(v=0.0), color_by="v", norm="log")
     assert d.fills is None and d.colorbar is None
+
+
+@pytest.mark.parametrize(
+    ("norm", "values"),
+    [("linear", [1.2e-8, 3.4e-8, 5.6e-8]), ("log", [1.0, 30.0, 1000.0])],
+)
+def test_colorbar_text_stays_inside_the_figure(norm, values):
+    fig, ax = draw.figure((200, 400))  # the smallest real image
+    drawing = draw.particles(
+        ax, table(D=values), color_by="D", norm=norm, legend="D [m]"
+    )
+    render(fig)
+    axis = drawing.colorbar.ax.yaxis
+    texts = [axis.label, axis.get_offset_text()]
+    texts += [
+        t.label1 for t in axis.get_major_ticks() if t.label1.get_visible()
+    ]
+    width, height = fig.get_size_inches() * fig.dpi
+    for text in texts:
+        if not text.get_text():
+            continue
+        box = text.get_window_extent()
+        assert box.x0 >= 0 and box.y0 >= 0, text.get_text()
+        assert box.x1 <= width and box.y1 <= height, text.get_text()

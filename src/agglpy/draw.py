@@ -1055,15 +1055,13 @@ def _legend(
             bar = fig.colorbar(palette.scale, ax=ax, label=title)
             _plain_log_ticks(bar)
             return bar, None
-        size = _font_size(fig, strip)
         cax = strip.inset_axes((0.1, 0.1, 0.15, 0.8))
         bar = fig.colorbar(palette.scale, cax=cax)
         _plain_log_ticks(bar)
-        bar.set_label(title, color=text, fontsize=size)
-        bar.ax.tick_params(colors=text, labelsize=size)
-        # the scale indicator (e.g. 1e-6): tick_params colours it only
-        bar.ax.yaxis.get_offset_text().set_fontsize(size)
+        bar.set_label(title, color=text)
+        bar.ax.tick_params(colors=text)
         bar.outline.set_edgecolor(text)
+        _fit_colorbar(bar, strip)
         return bar, None
     assert palette.labels is not None
     handles = [
@@ -1289,6 +1287,45 @@ def _place_legend(
         key.remove()
         key = _strip_legend(strip, handles, title, size)
     return key
+
+
+def _fit_colorbar(bar: Colorbar, strip: Axes) -> None:
+    """Size a colorbar's texts in the strip: its text size, or less."""
+    fig = strip.get_figure()
+    assert isinstance(fig, Figure)
+    size = _font_size(fig, strip)
+    _colorbar_text_size(bar, size)
+    # As legends: long tick labels and titles do not fit the strip's
+    # text size on a small image; scaled to fit in a few rounds.
+    # Only the texts scale, not the ticks: measured from the labels.
+    room = strip.get_window_extent()
+    for _ in range(_FIT_ROUNDS):
+        box = bar.ax.get_tightbbox()
+        assert box is not None
+        start = min(
+            (
+                t.label1.get_window_extent().x0
+                for t in bar.ax.yaxis.get_major_ticks()
+                if t.label1.get_visible() and t.label1.get_text()
+            ),
+            default=bar.ax.get_window_extent().x1,
+        )
+        if box.x1 <= start:  # no text right of the bar
+            break
+        scale = min(
+            (room.x1 - start) / (box.x1 - start), room.height / box.height
+        )
+        if scale >= 1:
+            break
+        size *= scale * 0.95
+        _colorbar_text_size(bar, size)
+
+
+def _colorbar_text_size(bar: Colorbar, size: float) -> None:
+    bar.ax.yaxis.label.set_fontsize(size)
+    bar.ax.tick_params(labelsize=size)
+    # the scale indicator (e.g. 1e-6): tick_params does not size it
+    bar.ax.yaxis.get_offset_text().set_fontsize(size)
 
 
 def _strip_legend(
