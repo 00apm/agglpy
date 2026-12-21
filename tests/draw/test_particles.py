@@ -222,7 +222,7 @@ def test_a_colorbar_goes_into_the_strip():
     drawing = draw.particles(ax, table(), color_by="D")
     assert drawing.colorbar is not None
     assert drawing.colorbar.ax.yaxis.label.get_text() == "D"
-    assert render(fig).shape == (120, 112, 4)  # image area unchanged
+    assert render(fig).shape == (120, 116, 4)  # image area unchanged
 
 
 def test_legend_text_sets_the_colorbar_title():

@@ -49,7 +49,7 @@ def test_view_sizes_and_stage_names(p: Preview) -> None:
     # the image whole, the views the region: 200 x 144 px
     assert render(p.image()).shape[:2] == (160, 200)
     assert render(p.edges(1)).shape[:2] == (144, 200)  # no strip
-    assert render(p.circles()).shape[:2] == (144, 224)  # legend strip
+    assert render(p.circles()).shape[:2] == (144, 232)  # legend strip
     stage = render(p.stage("rolling ball"))
     assert stage.shape[:2] == (144, 200)
     held = {s.name: s.image for s in p._state.prepared.stages}
@@ -310,7 +310,7 @@ def test_circles_compare_overlay(pair: tuple[Preview, Preview]) -> None:
     fig = p.circles(1, compare=q)
     assert _legend_texts(fig) == ["new (1)", "gone (1)", "same (1)"]
     shown = render(fig)
-    assert shown.shape[:2] == (144, 224)
+    assert shown.shape[:2] == (144, 232)
     assert _near(shown, NEW, LIME)
     assert _near(shown, GONE, RED)
     assert _near(shown, SAME, [128, 128, 128])
@@ -342,7 +342,7 @@ def test_edges_compare_overlay(pair: tuple[Preview, Preview]) -> None:
         "same (1 px)",
     ]
     shown = render(fig)
-    assert shown.shape[:2] == (144, 224)
+    assert shown.shape[:2] == (144, 232)
     assert list(shown[BOTH_PX][:3]) == [255, 255, 255]
     assert list(shown[NEW_PX][:3]) == LIME
     assert list(shown[GONE_PX][:3]) == RED
@@ -361,7 +361,7 @@ def test_side_by_side(pair: tuple[Preview, Preview]) -> None:
     assert left.get_shared_x_axes().joined(left, right)
     assert left.get_shared_y_axes().joined(left, right)
     shown = render(fig)
-    assert shown.shape[:2] == (144, 424)  # two panels + strip
+    assert shown.shape[:2] == (144, 432)  # two panels + strip
     assert _legend_texts(fig) == ["new (1)", "gone (1)", "same (1)"]
     # left: q's view (gone + same), right: p's view (new + same)
     left_px, right_px = shown[:, :200], shown[:, 200:400]
@@ -438,7 +438,7 @@ def test_window_image_shows_the_whole_image_with_the_region_outlined(
     p: Preview,
 ) -> None:
     shown = render(p.circles(window="image"))
-    assert shown.shape[:2] == (160, 224)
+    assert shown.shape[:2] == (160, 232)
     assert _yellow(shown[142:146, 100])
     assert render(p.stage("clahe", window="image")).shape[:2] == (160, 200)
     pair = render(p.stage("clahe", side_by_side=True, window="image"))
@@ -486,7 +486,7 @@ def test_a_whole_image_region_shows_no_outline(p: Preview) -> None:
     whole = p.change_region(bottom_fraction=0)
     for fig in (whole.circles(image=None), whole.image()):
         shown = render(fig)
-        assert shown.shape[:2] in ((160, 224), (160, 200))
+        assert shown.shape[:2] in ((160, 232), (160, 200))
         assert not _yellow(shown[:, :200])
 
 
@@ -497,11 +497,11 @@ def test_comparing_different_regions_shows_both(p: Preview) -> None:
         p.circles(1, compare=q, image=None),
     ):
         shown = render(fig)
-        assert shown.shape[:2] == (144, 224)  # the larger region
+        assert shown.shape[:2] == (144, 232)  # the larger region
         assert _yellow(shown[126:129, 100])  # q's bottom edge
         assert not _yellow(shown[142:144, 100])  # the figure's edge
     pair = render(q.edges(1, compare=p, side_by_side=True))
-    assert pair.shape[:2] == (144, 424)
+    assert pair.shape[:2] == (144, 432)
     assert _yellow(pair[126:129, 100]) and _yellow(pair[126:129, 300])
     for fig in (q.stage("clahe", compare=p), p.stage("clahe", compare=q)):
         shown = render(fig)

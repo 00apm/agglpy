@@ -66,11 +66,12 @@ __all__ = [
 # is one pixel (linewidth=2 draws 2 px lines), and width / 72 * 72 gives
 # back every width exactly (matplotlib < 3.9 cuts the size to whole px).
 _DPI = 72
-# Width of the legend strip, as a fraction of the image width.
-_STRIP = 0.12
+# Width of the legend strip, as a fraction of the image width: room
+# for a legend of long labels at nearly the key text's size.
+_STRIP = 0.16
 # Key text height as a fraction of the strip width: 2.4 % of the image
 # width.
-_TEXT = 0.2
+_TEXT = 0.15
 # Most decades a log colorbar shows with ticks at 1, 2, 5 per decade.
 _LOG_DECADES = 3
 # Most rebuilds of a legend shrinking into the strip.
@@ -1350,6 +1351,11 @@ def _strip_legend(
         fontsize=size,
         title_fontsize=size,
         labelcolor=text,
+        # compact: a short swatch and small gaps give the text room
+        handlelength=1.0,
+        handletextpad=0.4,
+        borderaxespad=0.3,
+        borderpad=0.2,
     )
     key.get_title().set_color(text)
     return key

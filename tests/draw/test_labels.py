@@ -172,7 +172,7 @@ def test_legend_from_colours():
         matplotlib.colors.to_rgba(h.get_color()) for h in key.legend_handles
     ] == [matplotlib.colors.to_rgba(c) for c in colours.values()]
     assert key.get_title().get_text() == "circles"
-    # a legend that fits the strip: the text 20 % of the strip's width
+    # a legend that fits the strip: the text 2.4 % of the image width
     _, ax = draw.figure((200, 300))
     short = draw.legend(ax, {"a": "red"})
     assert short.get_texts()[0].get_fontsize() == pytest.approx(7.2)
@@ -195,7 +195,7 @@ def test_a_long_legend_shrinks_into_the_strip():
     key = draw.legend(ax, {"gone (1213)": "red", "same (12345)": "grey"})
     render(fig)
     assert _inside(fig, key)
-    assert key.get_texts()[0].get_fontsize() < 7.2  # below the 20 % size
+    assert key.get_texts()[0].get_fontsize() < 7.2  # below the 2.4 % size
 
 
 def test_a_legend_fits_a_short_strip():
@@ -252,3 +252,12 @@ def test_other_labels_in_a_segment_type_column_take_the_label_colours():
     colors = draw.color_scale(values)["colors"]
     assert list(colors) == ["core", "mine"]  # sorted, as any label column
     assert to_rgba(colors["core"]) == to_rgba(OKABE_ITO[0])
+
+
+def test_long_labels_keep_a_readable_size():
+    # the segment types' legend on a full-size image: shrunk into the
+    # strip, still at least 1.6 % of the image width
+    fig, ax = draw.figure((1152, 1536))
+    key = draw.legend(ax, {t: "grey" for t in SEGMENT_TYPES}, title="type")
+    render(fig)
+    assert key.get_texts()[0].get_fontsize() >= 0.016 * 1536

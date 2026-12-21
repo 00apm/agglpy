@@ -39,8 +39,8 @@ def test_given_length_size_and_parts():
     tagged = fig.findobj(lambda a: a.get_gid() == "agglpy scale bar")
     assert {sb.bar, sb.label, sb.box} <= set(tagged)
     assert sb.box.loc == AnchoredOffsetbox.codes["lower left"]
-    # the legend text of a px figure: 0.2 x 0.12 x the width
-    assert sb.label.get_fontsize() == pytest.approx(0.2 * 0.12 * 200)
+    # the legend text of a px figure: 0.15 x 0.16 x the width
+    assert sb.label.get_fontsize() == pytest.approx(0.15 * 0.16 * 200)
     assert draw.scale_bar(ax, 1e-8, fontsize=10).label.get_fontsize() == 10
 
 
