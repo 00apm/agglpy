@@ -23,6 +23,7 @@ from agglpy.app._sheets import (
     image_rows,
     read_checked,
     sheet,
+    unit_of,
 )
 from agglpy.app._sources import PathLike
 from agglpy.app._work import check_dpi, export_folder
@@ -309,7 +310,8 @@ def gallery(
             _grid.legend_below(grid, palette.labels, options["alpha"], title)
         else:
             assert palette.scale is not None
-            _grid.colorbar_below(grid, palette.scale, title)
+            unit = unit_of(color_by) if options["legend"] is True else None
+            _grid.colorbar_below(grid, palette.scale, title, unit)
     assert isinstance(grid.figure, Gallery)
     return grid.figure
 

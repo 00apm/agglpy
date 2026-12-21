@@ -6,7 +6,7 @@ image file's pixels of the area, and the drawing on the axes.
 """
 
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -18,6 +18,7 @@ from matplotlib.image import AxesImage
 from numpy.typing import NDArray
 
 from agglpy import draw as _draw
+from agglpy.core._properties import DIMENSIONS
 from agglpy.core._region import Bounds, inside_region, region_bounds
 from agglpy.errors import ImageError
 from agglpy.io import read_image
@@ -29,6 +30,17 @@ if TYPE_CHECKING:
 # The colour column of the tables a sheet holds: under its own name, so
 # color_by="r" does not replace r in px.
 VALUES = "agglpy color_by"
+
+# SI unit of the results' columns by their length power; "-" for a
+# plain number
+_UNITS = {0: "-", 1: "m", 2: "m²", 3: "m³"}
+_POWERS = {"x": 1, "y": 1, "r": 1, **DIMENSIONS}
+
+
+def unit_of(column: Hashable) -> str | None:
+    """Return the SI unit of an agglpy column, None for any other."""
+    power = _POWERS.get(column) if isinstance(column, str) else None
+    return None if power is None else _UNITS[power]
 
 
 @dataclass(frozen=True)

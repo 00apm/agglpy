@@ -27,6 +27,7 @@ from agglpy.app._report import reemit
 from agglpy.app._sheets import (
     image_rows,
     sheet,
+    unit_of,
 )
 from agglpy.app._sources import PathLike
 from agglpy.app._window import Window, window_bounds
@@ -35,7 +36,6 @@ from agglpy.core import _distributions as distributions
 from agglpy.core import _metrics
 from agglpy.core._agglomerates import select_agglomerates
 from agglpy.core._images import names
-from agglpy.core._properties import DIMENSIONS
 from agglpy.core._structure import (
     AGGLOMERATE_COLUMNS,
     PARTICLE_COLUMNS,
@@ -96,8 +96,6 @@ class Origin:
 
 _TABLES = ("particles", "agglomerates")
 
-_SI = {1: "m", 2: "m²", 3: "m³"}
-_GEOMETRY = {"x": 1, "y": 1, "r": 1}
 _IMAGES_UNITS = {
     "pixel_size": "m",
     "fov_area": "m²",
@@ -643,9 +641,11 @@ class Results:
         linewidth : float, default 1.0
             As in `agglpy.draw.particles`.
         legend : bool or str, default True
-            A colorbar or legend in a strip right of the image;
-            a string titles it; False draws the figure without the
-            strip, the image's size exactly.
+            A colorbar or legend in a strip right of the image,
+            titled with the column name; a colorbar of agglpy's
+            columns adds the SI unit (``D [m]``, ``member_count
+            [-]``). A string titles it; False draws the figure
+            without the strip, the image's size exactly.
         circles : bool, default False
             Also outline every member circle of a coloured
             agglomerate (``what="agglomerates"`` only).
@@ -773,7 +773,11 @@ class Results:
                 "others": others,
                 "alpha": alpha,
                 "linewidth": linewidth,
-                "legend": str(color_by) if legend is True else legend,
+                "legend": (
+                    _title(color_by, numbers="colors" not in scale)
+                    if legend is True
+                    else legend
+                ),
                 # draw.particles takes no circles=
                 **({"circles": circles} if what == "agglomerates" else {}),
             },
@@ -834,8 +838,8 @@ class Results:
             ``linewidth=0.5`` (points), ``others={"color":
             "#3c3c3c", "alpha": 0.5}``, ``circles=True``,
             ``image_alpha=0.35``, ``background="white"``,
-            ``legend=True`` (a colorbar below, titled with the
-            column name; a legend for labels), ``scale_bar=True``.
+            ``legend=True`` (a colorbar below, titled as in
+            `draw`; a legend for labels), ``scale_bar=True``.
 
         Returns
         -------
@@ -998,11 +1002,17 @@ def _kept(table: pd.DataFrame, of: pd.DataFrame) -> dict[str, int]:
     return {"kept": len(table), "of": len(of)}
 
 
+def _title(color_by: Hashable, *, numbers: bool) -> str:
+    """Return the colorbar's title: agglpy's columns with the unit."""
+    unit = unit_of(color_by) if numbers else None
+    return str(color_by) if unit is None else f"{color_by} [{unit}]"
+
+
 def _si_units(table: pd.DataFrame) -> dict[str, str]:
     """Return the SI unit of each of agglpy's columns in `table`."""
-    dimensions = {**_GEOMETRY, **DIMENSIONS}
+    units = {column: unit_of(column) for column in table.columns}
     return {
-        column: _SI[dimensions[column]]
-        for column in table.columns
-        if dimensions.get(column, 0) > 0
+        column: unit
+        for column, unit in units.items()
+        if unit is not None and unit != "-"
     }

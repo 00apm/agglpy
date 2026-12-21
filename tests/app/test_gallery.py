@@ -236,7 +236,13 @@ def test_colour_scale_from_rows(res: Results) -> None:
         pytest.approx(rows.member_count.min()),
         pytest.approx(rows.member_count.max()),
     )
-    assert key.get_xlabel() == "member_count"
+    assert key.get_xlabel() == "member_count [-]"
+    # agglpy's columns get their SI unit, own columns keep the name
+    key = _key(res.gallery(rows, color_by="D"), n)
+    assert key.get_xlabel().startswith("D [$\\times10^{")
+    assert key.get_xlabel().endswith("$ m]")
+    um = rows.assign(D_um=rows.D * 1e6)
+    assert _key(res.gallery(um, color_by="D_um"), n).get_xlabel() == "D_um"
     key = _key(res.gallery(rows, vmin=1, vmax=10, legend="n"), n)
     assert key.get_xlim() == (pytest.approx(1), pytest.approx(10))
     assert key.get_xlabel() == "n"
