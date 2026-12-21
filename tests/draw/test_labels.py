@@ -10,7 +10,21 @@ from agglpy.errors import ParamsError, TableError
 
 from support.render import render, rgba
 
-TAB10 = matplotlib.colormaps["tab10"]
+OKABE_ITO = [
+    "#E69F00",
+    "#56B4E9",
+    "#009E73",
+    "#F0E442",
+    "#0072B2",
+    "#D55E00",
+    "#CC79A7",
+    "#999999",
+]
+
+
+def colour(i: int) -> np.ndarray:
+    """Label colour ``i`` as the PNG stores it."""
+    return rgba(matplotlib.colors.to_rgba(OKABE_ITO[i]))
 
 
 def table(labels) -> pd.DataFrame:
@@ -35,10 +49,10 @@ def legend_labels(drawing: draw.Drawing) -> list[str]:
     return [t.get_text() for t in drawing.legend.get_texts()]
 
 
-def test_sorted_labels_get_the_tab10_colours():
+def test_sorted_labels_get_the_okabe_ito_colours():
     image, drawing = drawn(table(["similar", "collector", "similar"]))
-    np.testing.assert_array_equal(image[40, 30], rgba(TAB10(1)))  # similar
-    np.testing.assert_array_equal(image[40, 70], rgba(TAB10(0)))  # collector
+    np.testing.assert_array_equal(image[40, 30], colour(1))  # similar
+    np.testing.assert_array_equal(image[40, 70], colour(0))  # collector
     assert legend_labels(drawing) == ["collector", "similar"]
     assert drawing.legend.get_title().get_text() == "type"
 
@@ -52,8 +66,8 @@ def test_category_colours_do_not_depend_on_the_labels_present():
     image_one, drawing_one = drawn(one)
     image_two, drawing_two = drawn(two)
     # "separate" is the third category in both images
-    np.testing.assert_array_equal(image_one[40, 30], rgba(TAB10(2)))
-    np.testing.assert_array_equal(image_two[40, 70], rgba(TAB10(2)))
+    np.testing.assert_array_equal(image_one[40, 30], colour(2))
+    np.testing.assert_array_equal(image_two[40, 70], colour(2))
     # identical legends, absent categories included
     assert legend_labels(drawing_one) == legend_labels(drawing_two) == kinds
 
@@ -68,7 +82,7 @@ def test_colors_map_labels_to_colours():
 
 def test_bool_column_is_labels():
     image, drawing = drawn(table([True, False, True]))
-    np.testing.assert_array_equal(image[40, 70], rgba(TAB10(0)))  # False
+    np.testing.assert_array_equal(image[40, 70], colour(0))  # False
     assert legend_labels(drawing) == ["False", "True"]
 
 
@@ -83,17 +97,24 @@ def test_a_label_without_a_colour_raises():
         drawn(table(["a", "b", "a"]), colors={"a": "red"})
 
 
-def test_more_than_ten_labels_need_colors():
-    p = pd.DataFrame(
+def labelled(count: int) -> pd.DataFrame:
+    """``count`` separate particles in a row, labelled t0, t1, ..."""
+    return pd.DataFrame(
         {
-            "x": np.arange(11) * 9.0 + 5,
-            "y": np.full(11, 50.0),
-            "r": np.full(11, 3.0),
-            "type": [f"t{i}" for i in range(11)],
+            "x": np.arange(count) * 9.0 + 5,
+            "y": np.full(count, 50.0),
+            "r": np.full(count, 3.0),
+            "type": [f"t{i}" for i in range(count)],
         }
     )
-    with pytest.raises(TableError, match="colors="):
-        drawn(p)
+
+
+def test_more_than_eight_labels_need_colors():
+    with pytest.raises(TableError, match="more than the 8 default colours"):
+        drawn(labelled(9))
+    image, _ = drawn(labelled(8))
+    for i in range(8):
+        np.testing.assert_array_equal(image[50, i * 9 + 5], colour(i))
 
 
 def test_numeric_options_do_not_fit_labels():
@@ -124,8 +145,8 @@ def test_bool_colours_do_not_depend_on_the_values_present():
     image_one, drawing_one = drawn(table([True, True, True]))
     image_two, drawing_two = drawn(table([False, True, True]))
     # True keeps the second colour also where no False is drawn
-    np.testing.assert_array_equal(image_one[40, 30], rgba(TAB10(1)))
-    np.testing.assert_array_equal(image_two[40, 70], rgba(TAB10(1)))
+    np.testing.assert_array_equal(image_one[40, 30], colour(1))
+    np.testing.assert_array_equal(image_two[40, 70], colour(1))
     assert legend_labels(drawing_one) == legend_labels(drawing_two)
     assert legend_labels(drawing_one) == ["False", "True"]
 

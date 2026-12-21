@@ -75,8 +75,18 @@ _LOG_DECADES = 3
 _FIT_ROUNDS = 4
 # Label of the strip's axes, by which the draw functions find it.
 _STRIP_LABEL = "agglpy legend"
-# Default colours of label columns (10 colours).
-_PALETTE = "tab10"
+# Default colours of label columns: Okabe-Ito, safe for colour-blind
+# readers; grey for its black, which vanishes on dark images.
+_LABEL_COLORS = (
+    "#E69F00",
+    "#56B4E9",
+    "#009E73",
+    "#F0E442",
+    "#0072B2",
+    "#D55E00",
+    "#CC79A7",
+    "#999999",
+)
 
 # The gid of every part of a scale bar, by which it is found.
 _SCALE_BAR_GID = "agglpy scale bar"
@@ -389,7 +399,7 @@ def particles(
         selected value.
     colors : mapping, optional
         ``{label: colour}`` for a label column, every drawn label
-        included. Without it the ``tab10`` colours go to the
+        included. Without it the 8 Okabe-Ito colours go to the
         categories of a ``category`` column, to False and True of a
         bool column, else to the sorted labels.
     alpha : float, default 0.5
@@ -412,7 +422,7 @@ def particles(
     TableError
         If ``x, y, r`` or the `color_by` column is missing, ``x, y, r``
         are not finite with ``r > 0``, `select` is not a boolean Series
-        on the table's index, or a label has no colour (more than 10
+        on the table's index, or a label has no colour (more than 8
         labels need `colors`).
     ParamsError
         If an option does not fit the column (`colors` for numbers,
@@ -663,7 +673,7 @@ def color_scale(
     Raises
     ------
     TableError
-        If a label has no colour (more than 10 labels need `colors`).
+        If a label has no colour (more than 8 labels need `colors`).
     ParamsError
         If an option does not fit the values, as in `particles`.
     """
@@ -764,15 +774,13 @@ def _palette(
         labels = [False, True]
     else:
         labels = _sorted(found)
-    palette = mpl.colormaps[_PALETTE]
-    if len(labels) > palette.N:
+    if len(labels) > len(_LABEL_COLORS):
         raise TableError(
             f"{len(labels)} labels in {values.name!r}, more than the "
-            f"{palette.N} default colours: pass colors={{label: colour}}"
+            f"{len(_LABEL_COLORS)} default colours: pass "
+            "colors={label: colour}"
         )
-    return _Palette(
-        None, {label: palette(i) for i, label in enumerate(labels)}
-    )
+    return _Palette(None, dict(zip(labels, _LABEL_COLORS, strict=False)))
 
 
 def _norm(
