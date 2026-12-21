@@ -1298,28 +1298,35 @@ def _fit_colorbar(bar: Colorbar, strip: Axes) -> None:
     _colorbar_text_size(bar, size)
     # As legends: long tick labels and titles do not fit the strip's
     # text size on a small image; scaled to fit in a few rounds.
-    # Only the texts scale, not the ticks: measured from the labels.
+    # Only the texts scale, not the ticks: measured from the labels on
+    # the right, from the bar's ends above and below.
     room = strip.get_window_extent()
     for _ in range(_FIT_ROUNDS):
         box = bar.ax.get_tightbbox()
         assert box is not None
+        ends = bar.ax.get_window_extent()
         start = min(
             (
                 t.label1.get_window_extent().x0
                 for t in bar.ax.yaxis.get_major_ticks()
                 if t.label1.get_visible() and t.label1.get_text()
             ),
-            default=bar.ax.get_window_extent().x1,
+            default=ends.x1,
         )
-        if box.x1 <= start:  # no text right of the bar
-            break
         scale = min(
-            (room.x1 - start) / (box.x1 - start), room.height / box.height
+            _share(room.x1 - start, box.x1 - start),
+            _share(room.y1 - ends.y1, box.y1 - ends.y1),
+            _share(ends.y0 - room.y0, ends.y0 - box.y0),
         )
-        if scale >= 1:
+        if not 0 < scale < 1:  # fits, or no text size would
             break
         size *= scale * 0.95
         _colorbar_text_size(bar, size)
+
+
+def _share(room: float, reach: float) -> float:
+    """Return the share of a text's reach the room holds, 1 if all."""
+    return 1.0 if reach <= max(room, 0.0) else max(room, 0.0) / reach
 
 
 def _colorbar_text_size(bar: Colorbar, size: float) -> None:

@@ -452,11 +452,17 @@ def test_non_positive_values_on_a_log_scale_are_others(v):
 
 
 @pytest.mark.parametrize(
-    ("norm", "values"),
-    [("linear", [1.2e-8, 3.4e-8, 5.6e-8]), ("log", [1.0, 30.0, 1000.0])],
+    ("shape", "norm", "values"),
+    [
+        ((200, 400), "linear", [1.2e-8, 3.4e-8, 5.6e-8]),
+        ((200, 400), "log", [1.0, 30.0, 1000.0]),
+        # wide and short: the scale indicator above the bar near the top
+        ((150, 1000), "linear", [1.2e-8, 3.4e-8, 5.6e-8]),
+    ],
 )
-def test_colorbar_text_stays_inside_the_figure(norm, values):
-    fig, ax = draw.figure((200, 400))  # the smallest real image
+def test_colorbar_text_stays_inside_the_figure(shape, norm, values):
+    # small enough that the texts must shrink to fit the strip
+    fig, ax = draw.figure(shape)
     drawing = draw.particles(
         ax, table(D=values), color_by="D", norm=norm, legend="D [m]"
     )
