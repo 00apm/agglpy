@@ -66,6 +66,8 @@ default_role = "py:obj"
 numpydoc_show_class_members = False
 numpydoc_class_members_toctree = False
 autodoc_typehints = "none"  # numpydoc writes the types from the docstring
+# Signatures longer than this show one parameter per line.
+python_maximum_signature_line_length = 60
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
