@@ -35,7 +35,7 @@ agglomerate it belongs to:
   particle.
 
 ```{figure} agglomerate-structure/segments.png
-:alt: Six drawn agglomerates, their primary particles filled by segment type and their contacts drawn as lines: a thread on a core, a link between two cores, a loop on a core, a dangling end on a link, a small core, and a large primary particle covered by small ones.
+:alt: Six drawn agglomerates, their primary particles filled by segment type and their contacts drawn as lines: a dangling end on a core, a link between two cores, a loop on a core, a dangling end on a link, a small core with a dangling end, and a large primary particle covered by small ones.
 
 The parts of six drawn agglomerates. Each primary particle is filled
 with the colour of its segment type; each contact is drawn as a line

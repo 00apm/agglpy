@@ -268,3 +268,14 @@ def test_landing_gallery_takes_the_chosen_agglomerates(
     pairs = list(zip(rows["image"], rows["agglomerate_id"], strict=True))
     assert pairs == landing.GALLERY
     assert not rows["touches_edge"].any()
+
+
+def test_structure_pictures_use_the_library_segment_colours() -> None:
+    # the page's pictures and res.draw(color_by="segment_type") agree
+    from agglpy.draw import _SEGMENT_COLORS
+
+    script = (
+        DOCS_DIR
+        / "user-guide/explanation/agglomerate-structure/make_pictures.py"
+    )
+    assert runpy.run_path(str(script))["COLORS"] == _SEGMENT_COLORS
