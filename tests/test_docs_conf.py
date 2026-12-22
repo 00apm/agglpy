@@ -202,3 +202,27 @@ def test_stylesheet_sets_the_same_variables_in_both_modes() -> None:
         names[mode] = set(re.findall(r"(--[\w-]+)\s*:", block.group(1)))
     assert names["light"] == names["dark"]
     assert {"--pst-color-link", "--pst-color-accent"} <= names["light"]
+
+
+def test_code_colours_replace_the_theme_stylesheet(
+    conf: dict, tmp_path: Path
+) -> None:
+    app = types.SimpleNamespace(outdir=str(tmp_path))
+    conf["_write_code_colours"](app, None)
+    css = (tmp_path / "_static/pygments.css").read_text(encoding="utf-8")
+    css = css.lower()
+    light = 'html[data-theme="light"] .highlight'
+    dark = 'html[data-theme="dark"] .highlight'
+    assert f"{light} .k {{ color: #894903" in css
+    assert f"{dark} .k {{ color: #fea45b" in css
+    # comments in the muted colour, italic
+    assert f"{light} .c {{ color: #6d6a64; font-style: italic" in css
+    assert f"{dark} .c {{ color: #93908a; font-style: italic" in css
+
+
+def test_code_colours_not_written_after_a_failed_build(
+    conf: dict, tmp_path: Path
+) -> None:
+    app = types.SimpleNamespace(outdir=str(tmp_path))
+    conf["_write_code_colours"](app, RuntimeError())
+    assert not (tmp_path / "_static").exists()

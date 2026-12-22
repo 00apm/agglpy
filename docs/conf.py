@@ -16,6 +16,18 @@ from importlib.metadata import version as _version
 from pathlib import Path
 from typing import Any
 
+from pygments.formatters import HtmlFormatter
+from pygments.style import Style
+from pygments.token import (
+    Comment,
+    Keyword,
+    Name,
+    Number,
+    Operator,
+    String,
+    Token,
+)
+
 project = "agglpy"
 author = "Artur Marchewicz"
 copyright = "2026, Artur Marchewicz"
@@ -302,9 +314,80 @@ def _skip_matplotlib(
     return True if made else None
 
 
+# The code colours per mode: keywords copper; strings, numbers and
+# built-ins in Okabe-Ito green, blue and purple; comments muted; names
+# in the ink.
+_CODE_COLOURS = {
+    "light": {
+        "keyword": "#894903",
+        "string": "#0A6C4E",
+        "number": "#06639A",
+        "builtin": "#914470",
+        "comment": "#6D6A64",
+        "name": "#36342E",
+        "text": "#282520",
+        "panel": "#F3F0EC",
+    },
+    "dark": {
+        "keyword": "#FEA45B",
+        "string": "#52CEA0",
+        "number": "#70C0FF",
+        "builtin": "#F59ECD",
+        "comment": "#93908A",
+        "name": "#F3F0EC",
+        "text": "#E6E2DB",
+        "panel": "#282520",
+    },
+}
+
+
+def _code_style(mode: str) -> type[Style]:
+    """Return the Pygments style of the code blocks in `mode`."""
+    c = _CODE_COLOURS[mode]
+    styles = {
+        Token: c["text"],
+        Keyword: c["keyword"],
+        Keyword.Namespace: c["keyword"],
+        Keyword.Constant: c["builtin"],
+        Operator.Word: c["keyword"],
+        Name.Decorator: c["keyword"],
+        Name.Builtin: c["builtin"],
+        Name.Builtin.Pseudo: c["builtin"],
+        Name.Function: f"bold {c['name']}",
+        Name.Class: f"bold {c['name']}",
+        String: c["string"],
+        String.Doc: f"italic {c['comment']}",
+        Number: c["number"],
+        Comment: f"italic {c['comment']}",
+    }
+    attributes = {"styles": styles, "background_color": c["panel"]}
+    return type(f"Agglpy{mode.title()}", (Style,), attributes)
+
+
+def _write_code_colours(app: Any, exception: Exception | None) -> None:
+    """Write the code colours over the theme's ``pygments.css``.
+
+    The theme writes that file for both modes at the end of the build,
+    but takes only styles Pygments knows by name; this runs after it.
+    """
+    if exception is not None:
+        return
+    css = [
+        HtmlFormatter(style=_code_style(mode)).get_style_defs(
+            f'html[data-theme="{mode}"] .highlight'
+        )
+        for mode in _CODE_COLOURS
+    ]
+    target = Path(app.outdir) / "_static" / "pygments.css"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(css) + "\n", encoding="utf-8")
+
+
 def setup(app: Any) -> None:
     """Make the downloads before Sphinx reads the pages."""
     app.connect("autodoc-skip-member", _skip_matplotlib)
+    # after the theme's own pygments.css (priority 500)
+    app.connect("build-finished", _write_code_colours, priority=900)
     _quickstart_zip(
         _DOCS / "getting-started/quickstart.md",
         _DOCS / "_data/quickstart",
