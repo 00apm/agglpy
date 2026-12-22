@@ -89,6 +89,9 @@ exclude_patterns = [
 html_theme = "pydata_sphinx_theme"
 html_title = "agglpy"
 html_favicon = "logo/agglpy-mark-light.svg"
+# The site's look: colours, fonts and components over the theme
+html_static_path = ["_static"]
+html_css_files = ["css/agglpy.css"]
 html_theme_options = {
     "logo": {
         "image_light": "logo/agglpy-logo-light.svg",

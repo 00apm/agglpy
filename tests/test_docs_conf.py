@@ -1,7 +1,8 @@
-"""The helpers in docs/conf.py."""
+"""The helpers in docs/conf.py and the site's stylesheet."""
 
 import json
 import os
+import re
 import runpy
 import tempfile
 import types
@@ -168,3 +169,22 @@ def test_page_kernels_work_in_one_emptied_folder(
     (pages / "tmp_left_by_a_page").mkdir()
     runpy.run_path(str(DOCS_DIR / "conf.py"))
     assert list(pages.iterdir()) == []
+
+
+STYLESHEET = DOCS_DIR / "_static/css/agglpy.css"
+
+
+def test_stylesheet_urls_point_at_files() -> None:
+    # a wrong path falls back to a system font without any error
+    urls = re.findall(
+        r"url\(['\"]?([^'\")]+)", STYLESHEET.read_text(encoding="utf-8")
+    )
+    assert len(urls) >= 6
+    for url in urls:
+        assert (STYLESHEET.parent / url).resolve().is_file(), url
+
+
+def test_fonts_ship_with_their_licence() -> None:
+    licence = DOCS_DIR / "_static/fonts/OFL.txt"
+    text = licence.read_text(encoding="utf-8").upper()
+    assert "SIL OPEN FONT LICENSE" in text
