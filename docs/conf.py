@@ -54,6 +54,8 @@ default_role = "py:obj"
 numpydoc_show_class_members = False
 numpydoc_class_members_toctree = False
 autodoc_typehints = "none"  # numpydoc writes the types from the docstring
+# Signatures longer than this show one parameter per line.
+python_maximum_signature_line_length = 60
 
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
@@ -89,6 +91,9 @@ exclude_patterns = [
 html_theme = "pydata_sphinx_theme"
 html_title = "agglpy"
 html_favicon = "logo/agglpy-mark-light.svg"
+# The site's look: colours, fonts and components over the theme
+html_static_path = ["_static"]
+html_css_files = ["css/agglpy.css"]
 html_theme_options = {
     "logo": {
         "image_light": "logo/agglpy-logo-light.svg",
@@ -299,9 +304,95 @@ def _skip_matplotlib(
     return True if made else None
 
 
+# The code colours per mode: keywords copper; strings, numbers and
+# built-ins in Okabe-Ito green, blue and purple; comments muted; names
+# in the ink.
+_CODE_COLOURS = {
+    "light": {
+        "keyword": "#894903",
+        "string": "#0A6C4E",
+        "number": "#06639A",
+        "builtin": "#914470",
+        "comment": "#6D6A64",
+        "name": "#36342E",
+        "text": "#282520",
+        "panel": "#F3F0EC",
+    },
+    "dark": {
+        "keyword": "#FEA45B",
+        "string": "#52CEA0",
+        "number": "#70C0FF",
+        "builtin": "#F59ECD",
+        "comment": "#93908A",
+        "name": "#F3F0EC",
+        "text": "#E6E2DB",
+        "panel": "#282520",
+    },
+}
+
+
+def _code_style(mode: str) -> type:
+    """Return the Pygments style of the code blocks in `mode`."""
+    # imported here: Sphinx brings Pygments, the tests' lowest
+    # versions (pytest 8.3) do not, and the other helpers need none
+    from pygments.style import Style
+    from pygments.token import (
+        Comment,
+        Keyword,
+        Name,
+        Number,
+        Operator,
+        String,
+        Token,
+    )
+
+    c = _CODE_COLOURS[mode]
+    styles = {
+        Token: c["text"],
+        Keyword: c["keyword"],
+        Keyword.Namespace: c["keyword"],
+        Keyword.Constant: c["builtin"],
+        Operator.Word: c["keyword"],
+        Name.Decorator: c["keyword"],
+        Name.Builtin: c["builtin"],
+        Name.Builtin.Pseudo: c["builtin"],
+        Name.Function: f"bold {c['name']}",
+        Name.Class: f"bold {c['name']}",
+        String: c["string"],
+        String.Doc: f"italic {c['comment']}",
+        Number: c["number"],
+        Comment: f"italic {c['comment']}",
+    }
+    attributes = {"styles": styles, "background_color": c["panel"]}
+    return type(f"Agglpy{mode.title()}", (Style,), attributes)
+
+
+def _write_code_colours(app: Any, exception: Exception | None) -> None:
+    """Write the code colours over the theme's ``pygments.css``.
+
+    The theme writes that file for both modes at the end of the build,
+    but takes only styles Pygments knows by name; this runs after it.
+    """
+    if exception is not None:
+        return
+    from pygments.formatters import HtmlFormatter
+
+    css = [
+        HtmlFormatter(style=_code_style(mode)).get_style_defs(
+            f'html[data-theme="{mode}"] .highlight'
+        )
+        for mode in _CODE_COLOURS
+    ]
+    target = Path(app.outdir) / "_static" / "pygments.css"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(css) + "\n", encoding="utf-8")
+
+
 def setup(app: Any) -> None:
     """Make the downloads before Sphinx reads the pages."""
     app.connect("autodoc-skip-member", _skip_matplotlib)
+    # after the theme's own pygments.css (priority 500)
+    app.connect("build-finished", _write_code_colours, priority=900)
     _quickstart_zip(
         _DOCS / "getting-started/quickstart.md",
         _DOCS / "_data/quickstart",
@@ -315,6 +406,9 @@ def setup(app: Any) -> None:
     )
     # The example images of the how-to pages, made from the test images
     sys.path.insert(0, str(_DOCS / "_data"))
+    import make_landing
     import make_my_analysis
 
     make_my_analysis.write()
+    # the landing page's pictures, from the downloads just written
+    make_landing.write()

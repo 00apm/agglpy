@@ -58,6 +58,7 @@ The tools the repository and its checks run on.
 | [Sphinx](https://www.sphinx-doc.org), with the [PyData Sphinx Theme](https://pydata-sphinx-theme.readthedocs.io) | builds this site | BSD-2-Clause, BSD-3-Clause |
 | [MyST](https://mystmd.org) | pages in Markdown; runs the code on the pages | MIT, BSD-3-Clause |
 | [jupytext](https://jupytext.readthedocs.io) | shows the recipes as notebooks | MIT |
+| [IBM Plex](https://github.com/IBM/plex) Sans and Mono | the typefaces of this site | OFL-1.1 |
 | [Read the Docs](https://about.readthedocs.com) | hosts this site | service |
 
 ## AI tools

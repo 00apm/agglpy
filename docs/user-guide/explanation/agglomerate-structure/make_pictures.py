@@ -39,22 +39,22 @@ from support.structure_cases import (  # noqa: E402 (needs the path above)
 )
 
 COLORS = {
-    "core": "#3b6fb6",
-    "small core": "#7d5ba6",
-    "link": "#d7263d",
-    "loop": "#2a9d55",
-    "dangling end": "#f08a24",
-    "no core": "#9a9a9a",
+    "core": "#0072B2",
+    "small core": "#56B4E9",
+    "link": "#D55E00",
+    "loop": "#009E73",
+    "dangling end": "#E69F00",
+    "no core": "#999999",
 }
 
 SEGMENTS = {
-    "1 plain thread": "a thread on a core",
+    "1 plain thread": "a dangling end on a core",
     "3 link between two cores": "a link between two cores",
     "4 thin ring on a core": "a loop on a core",
     "8 thread on a link": "a dangling end on a link",
-    "14 triangle with a tail": "a small core (no core of 7)",
+    "14 triangle with a tail": "a small core with a dangling end",
     "15 collector: layer, dendrite, singles": (
-        "a collector: core, dendrite, two singles"
+        "a large primary particle: core and dangling ends"
     ),
 }
 

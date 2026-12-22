@@ -1,60 +1,90 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/agglpy-logo-dark.svg">
-    <img alt="agglpy" src="docs/logo/agglpy-logo-light.svg" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="https://agglpy.readthedocs.io/en/latest/_static/agglpy-logo-dark.svg">
+    <img alt="agglpy" src="https://agglpy.readthedocs.io/en/latest/_static/agglpy-logo-light.svg" width="420">
   </picture>
 </p>
 
-# agglpy: particle and agglomerate detection
+<p align="center">
+  <a href="https://github.com/00apm/agglpy/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/00apm/agglpy/actions/workflows/ci.yml/badge.svg?branch=develop"></a>
+  <a href="https://agglpy.readthedocs.io/en/latest/"><img alt="Documentation" src="https://readthedocs.org/projects/agglpy/badge/?version=latest"></a>
+  <img alt="Python 3.11–3.14" src="https://img.shields.io/badge/python-3.11%E2%80%933.14-blue">
+  <a href="https://github.com/00apm/agglpy/blob/develop/LICENSE"><img alt="Licence: BSD-3-Clause" src="https://img.shields.io/badge/licence-BSD--3--Clause-blue"></a>
+</p>
 
-> **Status: under development.** `v0.4.0` is the last release of the original API (`Manager` + `settings.yml`).
-> Version 0.5 (branch `develop`) is a redesign and breaks that API; its documentation starts at
-> [Getting started](https://agglpy.readthedocs.io/en/latest/getting-started/index.html).
+<p align="center">
+  <a href="https://agglpy.readthedocs.io/en/latest/">Documentation</a> ·
+  <a href="https://agglpy.readthedocs.io/en/latest/getting-started/quickstart.html">Quickstart</a> ·
+  <a href="https://agglpy.readthedocs.io/en/latest/getting-started/installation.html">Installation</a> ·
+  <a href="https://github.com/00apm/agglpy">Source</a>
+</p>
 
-**agglpy** is a tool for primary particle and agglomerate detection on digital microscopic (SEM/TEM) images.
-It combines several digital image processing and particle classification algorithms (including image filtering, edge/shape detection, and Hough transform, DFS and Union-Find) to describe the structure of each individual agglomerate.
+<p align="center">
+  <strong>Examine particle and agglomerate morphology on microscope images.</strong>
+</p>
 
-## Methodology
+agglpy detects spherical primary particles on SEM and TEM images, identifies the connections between them, groups
+them into agglomerates and determines particle and agglomerate sizes, agglomerate structure and size
+distributions.
 
-**agglpy** detects spherical primary particles and its agglomerates in several steps:
-
-1. Input image preprocessing,
-2. Edge detection and binarization,
-3. Primary particle detection using the Hough Circle Transform (HCT),
-4. (Optional) Manual correction of missed and incorrectly detected primary particles,
-5. Primary particle connectivity determination,
-6. Grouping of connected particles into agglomerates.
-
-See [Method](https://agglpy.readthedocs.io/en/latest/user-guide/explanation/method.html) for the full description of the method.
-
-## Documentation
-
-The documentation is at [agglpy.readthedocs.io](https://agglpy.readthedocs.io/en/latest/).
-
+<p align="center">
+  <a href="https://agglpy.readthedocs.io/en/latest/user-guide/how-to/results/drawing.html"><img alt="Agglomerates on an SEM image, coloured by their number of primary particles" src="https://agglpy.readthedocs.io/en/latest/_images/drawing.png" width="520"></a>
+</p>
 
 ## Installation
 
-Not yet on PyPI or conda-forge (planned). Version 0.5 installs from `develop`:
+agglpy needs Python 3.11 or newer:
 
-```
-pip install https://github.com/00apm/agglpy/archive/refs/heads/develop.zip
-```
-
-To use the legacy version `v0.4.0`:
-
-```
-pip install git+https://github.com/00apm/agglpy@v0.4.0
+```shell
+pip install agglpy
 ```
 
-or create its conda environment from
-[`environment-v0.4.0.yml`](https://github.com/00apm/agglpy/blob/v0.4.0/environment-v0.4.0.yml) (`conda env create -f environment-v0.4.0.yml`).
+With conda, and how to pin the version: [Installation](https://agglpy.readthedocs.io/en/latest/getting-started/installation.html).
 
-## Dependencies
+## A first run
 
-See [`pyproject.toml`](pyproject.toml). A full description is to be written.
+The [Quickstart](https://agglpy.readthedocs.io/en/latest/getting-started/quickstart.html) in brief, on its SEM
+image: detect the primary particles, find the agglomerates, draw them and export the results.
+
+```python
+from agglpy import Collection
+
+col = Collection.create("my-collection", "sem-image.tif")
+ranges = [
+    dict(d_min=3, d_max=68, canny_threshold=120, accumulator_threshold=15),
+    dict(d_min=68, d_max=116, canny_threshold=160, accumulator_threshold=16),
+    dict(d_min=116, d_max=300, canny_threshold=180, accumulator_threshold=23),
+]
+col.set_params(preprocess={"median_blur": 5}, hct={"ranges": ranges})
+col.detect()
+res = col.analyze()
+res.draw(color_by="member_count")
+res.export()
+```
+
+The Quickstart also corrects the detection by hand and measures the agglomerates.
+
+## Documentation
+
+The full documentation is at **[agglpy.readthedocs.io](https://agglpy.readthedocs.io/en/latest/)**:
+
+- [Getting started](https://agglpy.readthedocs.io/en/latest/getting-started/index.html): what agglpy is,
+  installation, a first run.
+- [User guide](https://agglpy.readthedocs.io/en/latest/user-guide/index.html): how-to guides and explanations.
+- [Reference](https://agglpy.readthedocs.io/en/latest/reference/index.html): settings, result tables, statistics,
+  every public class and function.
+- [Contributor's guide](https://agglpy.readthedocs.io/en/latest/dev/index.html): development setup and the tools
+  agglpy is built on.
+
+Questions and bugs: [issues](https://github.com/00apm/agglpy/issues).
 
 ## Citing
 
-A citation file (`CITATION.cff`) and a DOI will be added. Until then, please cite the repository URL:
-https://github.com/00apm/agglpy
+If you use agglpy in published work, please cite the article that describes the method:
 
+> Marchewicz, A., 2026. Automated image analysis for detection and quantitative characterization of aerosol
+> particle agglomerates. Powder Technology 469, 121908. https://doi.org/10.1016/j.powtec.2025.121908
+
+## Licence
+
+BSD 3-Clause, see [LICENSE](https://github.com/00apm/agglpy/blob/develop/LICENSE).

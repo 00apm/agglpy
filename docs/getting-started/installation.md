@@ -14,6 +14,13 @@ conda:
 ```shell
 pip install agglpy
 ```
+
+Until version 1.0 a new minor version may change the API. To keep your code
+working, pin the minor version you use:
+
+```shell
+pip install "agglpy>=0.5,<0.6"
+```
 ::::
 
 ::::{tab-item} conda
@@ -23,6 +30,13 @@ pip install agglpy
 conda install -c conda-forge agglpy
 ```
 
+Until version 1.0 a new minor version may change the API. To keep your code
+working, pin the minor version you use:
+
+```shell
+conda install -c conda-forge "agglpy=0.5"
+```
+
 :::{warning}
 In a conda environment, install agglpy with conda, not with pip. pip would
 put a second OpenCV over conda's (both use the same folder), which can break
@@ -30,10 +44,6 @@ OpenCV for everything in that environment.
 :::
 ::::
 :::::
-
-Until version 1.0 a new minor version may change the API. To keep your code
-working, pin the minor version you use: `pip install "agglpy>=0.5,<0.6"` or
-`conda install -c conda-forge "agglpy=0.5"`.
 
 ::::::{dropdown} Not using Jupyter yet?
 

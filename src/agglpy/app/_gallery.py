@@ -87,7 +87,7 @@ _SHOWN = 5
 
 
 class Gallery(ShownFigure):
-    """The figure of `Results.gallery`, with `export`.
+    """The figure of `Results.gallery`, with `~agglpy.Gallery.export`.
 
     Made by `Results.gallery`; not created directly. A matplotlib
     ``Figure``: ``fig.axes``, ``fig.savefig`` and the rest work as on

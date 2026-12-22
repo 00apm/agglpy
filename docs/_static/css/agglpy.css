@@ -1,0 +1,495 @@
+/* The look of the agglpy docs, over the PyData Sphinx Theme. */
+
+/* IBM Plex, served by this site (SIL Open Font License, ../fonts/OFL.txt) */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/IBMPlexSans-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/IBMPlexSans-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/IBMPlexSans-SemiBold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/IBMPlexMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/IBMPlexMono-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/IBMPlexMono-SemiBold.woff2") format("woff2");
+}
+
+/* Colours, one per job. Neutrals: warm stone (tone = lightness L*);
+   links and focus: burnt orange / copper; boxes: stone, amber, red. */
+html[data-theme="light"] {
+  --pst-color-background: #FEFCF8;           /* stone 99 */
+  --pst-color-on-background: #FEFCF8;
+  --pst-color-surface: #F3F0EC;              /* panels: stone 95 */
+  --pst-color-on-surface: #282520;
+  --pst-color-text-base: #282520;            /* stone 15 */
+  --pst-color-text-muted: #6D6A64;           /* stone 45 */
+  --pst-color-border: #E6E2DB;               /* stone 90 */
+  --pst-color-border-muted: #E6E2DB;
+  --pst-color-shadow: transparent;
+  --pst-color-primary: #B64D05;              /* burnt orange */
+  --pst-color-primary-highlight: #9F4201;
+  --pst-color-secondary: #9F4201;
+  --pst-color-secondary-highlight: #9F4201;
+  --pst-color-accent: #B64D05;               /* the focus ring = the link */
+  --pst-color-link: #B64D05;
+  --pst-color-link-hover: #9F4201;
+  --pst-color-link-higher-contrast: #9F4201;
+  --pst-color-target: #FEDCC3;               /* copper 90 */
+  --pst-color-inline-code: #282520;
+  --pst-color-table: #282520;
+  --pst-color-table-heading-bg: #FEFCF8;
+  --pst-color-table-outer-border: #E6E2DB;
+  --pst-color-table-inner-border: #E6E2DB;
+  --pst-color-table-row-zebra-high-bg: #FEFCF8;
+  --pst-color-table-row-zebra-low-bg: #FEFCF8;
+  --pst-color-table-row-hover-bg: #F3F0EC;
+  --pst-color-blockquote-notch: #6D6A64;
+  --pst-color-info: #7A7771;                 /* Note, See also: stone */
+  --pst-color-info-bg: #F3F0EC;
+  --pst-color-success: #7A7771;
+  --pst-color-success-bg: #F3F0EC;
+  --pst-color-warning: #EDC14D;              /* Warning: amber */
+  --pst-color-warning-bg: #FFF0CB;
+  --pst-color-attention: #EDC14D;
+  --pst-color-attention-bg: #FFF0CB;
+  --pst-color-danger: #CF4942;               /* Danger: red */
+  --pst-color-danger-bg: #FFEDEA;
+  --sd-color-card-border: #C9C6BF;           /* stone 80 */
+  --sd-color-card-border-hover: #B64D05;
+  --sd-color-tabs-label-active: #B64D05;
+  --sd-color-tabs-underline-active: #B64D05;
+  --sd-color-tabs-label-hover: #9F4201;
+  --sd-color-tabs-underline-hover: #9F4201;
+  --sd-color-tabs-underline: #E6E2DB;
+  --agg-card-border: #C9C6BF;
+  --agg-bar: #7A7771;                        /* output line: stone 50 */
+  --agg-brand: #D27B2E;                      /* active top-bar tab */
+  --agg-note-title: #494641;
+  --agg-warn-title: #594401;
+  --agg-danger-title: #93000C;
+}
+
+html[data-theme="dark"] {
+  --pst-color-background: #1E1B16;           /* stone 10 */
+  --pst-color-on-background: #1E1B16;
+  --pst-color-surface: #282520;              /* panels: stone 15 */
+  --pst-color-on-surface: #E6E2DB;
+  --pst-color-text-base: #E6E2DB;            /* stone 90 */
+  --pst-color-text-muted: #93908A;           /* stone 60 */
+  --pst-color-border: #494641;               /* stone 30 */
+  --pst-color-border-muted: #494641;
+  --pst-color-shadow: transparent;
+  --pst-color-primary: #EF964C;              /* copper 70 */
+  --pst-color-primary-highlight: #FFB781;
+  --pst-color-secondary: #FFB781;
+  --pst-color-secondary-highlight: #FFB781;
+  --pst-color-accent: #EF964C;
+  --pst-color-link: #EF964C;
+  --pst-color-link-hover: #FFB781;
+  --pst-color-link-higher-contrast: #FFB781;
+  --pst-color-target: #5D3001;               /* copper 25 */
+  --pst-color-inline-code: #E6E2DB;
+  --pst-color-table: #E6E2DB;
+  --pst-color-table-heading-bg: #1E1B16;
+  --pst-color-table-outer-border: #494641;
+  --pst-color-table-inner-border: #494641;
+  --pst-color-table-row-zebra-high-bg: #1E1B16;
+  --pst-color-table-row-zebra-low-bg: #1E1B16;
+  --pst-color-table-row-hover-bg: #282520;
+  --pst-color-blockquote-notch: #93908A;
+  --pst-color-info: #93908A;
+  --pst-color-info-bg: #33302B;              /* stone 20 */
+  --pst-color-success: #93908A;
+  --pst-color-success-bg: #33302B;
+  --pst-color-warning: #B38B0C;
+  --pst-color-warning-bg: #3E2E00;
+  --pst-color-attention: #B38B0C;
+  --pst-color-attention-bg: #3E2E00;
+  --pst-color-danger: #ED655B;
+  --pst-color-danger-bg: #670408;
+  --sd-color-card-border: #494641;
+  --sd-color-card-border-hover: #EF964C;
+  --sd-color-tabs-label-active: #EF964C;
+  --sd-color-tabs-underline-active: #EF964C;
+  --sd-color-tabs-label-hover: #FFB781;
+  --sd-color-tabs-underline-hover: #FFB781;
+  --sd-color-tabs-underline: #494641;
+  --agg-card-border: #494641;
+  --agg-bar: #93908A;
+  --agg-brand: #EF964C;
+  --agg-note-title: #C9C6BF;
+  --agg-warn-title: #EDC14D;
+  --agg-danger-title: #FDB4AB;
+}
+
+/* Type: Plex Sans 17 px, line height 1.65, headings 600 */
+html {
+  --pst-font-family-base: "IBM Plex Sans", var(--pst-font-family-base-system);
+  --pst-font-family-heading: "IBM Plex Sans",
+    var(--pst-font-family-base-system);
+  --pst-font-family-monospace: "IBM Plex Mono",
+    var(--pst-font-family-monospace-system);
+  --pst-font-size-base: 1.0625rem;           /* 17 px */
+  --pst-font-size-h1: 2.23rem;               /* 2.1 em */
+  --pst-font-size-h2: 1.54rem;               /* 1.45 em */
+  --pst-font-size-h3: 1.28rem;
+  --pst-font-size-h4: 1.1rem;
+  --pst-font-size-h5: 1.0625rem;
+  --pst-font-size-h6: 1rem;
+  --pst-font-weight-heading: 600;
+  --pst-sidebar-font-size: 0.88rem;
+}
+body { line-height: 1.65; }
+::selection { background: var(--pst-color-border); color: inherit; }
+
+/* The text column: 42 em (about 75 characters), centred between the
+   sidebars */
+.bd-main .bd-content .bd-article-container {
+  max-width: calc(42em + 2rem);
+  margin: 0 auto;
+}
+/* On a phone a word longer than the line breaks instead of pushing
+   the text sideways: inline code (Sphinx keeps each word on one line)
+   and parameter lists (a grid as wide as its longest word) included */
+@media (max-width: 575.98px) {
+  .bd-article { overflow-wrap: break-word; }
+  .bd-article span.pre { white-space: normal; }
+  dl.field-list > dt, dl.field-list > dd { min-width: 0; }
+}
+
+/* The active top-bar tab: the logo's copper */
+.bd-header .navbar-nav .nav-link.active,
+.bd-header .navbar-nav li.current > .nav-link {
+  box-shadow: inset 0 -2px var(--agg-brand);
+}
+
+/* Cards (landing page, Previous / Next): 8 px corners, no shadow; the
+   border turns the link colour on hover */
+.sd-card { border-radius: 8px; box-shadow: none !important; }
+.sd-card:hover { border-color: var(--sd-color-card-border-hover) !important; }
+.sd-shadow-sm, .sd-shadow-md, .sd-shadow-lg { box-shadow: none !important; }
+
+/* The landing page (the one with the picture cards): 64 em wide, its
+   grids lined up with the text; each picture whole, at one aspect, on
+   white */
+.bd-main .bd-content .bd-article-container:has(.agg-pictures) {
+  max-width: calc(64em + 2rem);
+}
+.bd-article-container:has(.agg-pictures) .sd-container-fluid {
+  padding-left: 0;
+  padding-right: 0;
+}
+.agg-pictures .sd-card { overflow: hidden; }
+.agg-pictures .sd-card-img-top {
+  aspect-ratio: 1.12;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 0;
+}
+.agg-pictures .sd-card-body { padding: 10px 14px 12px; }
+.agg-pictures .sd-card-text {
+  font-size: 0.9em;
+  color: var(--pst-color-text-muted);
+}
+
+/* Links: underlined always (the colour alone is too close to the text),
+   1 px, 2 px on hover */
+a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* Focus: a 2 px ring in the link colour, 2 px off the element */
+:focus-visible {
+  outline: 2px solid var(--pst-color-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Boxes: a tinted panel, a 4 px bar, the title coloured; no icon, no
+   shadow, square on the bar side */
+div.admonition, .admonition {
+  border: none !important;
+  border-left: 4px solid var(--pst-color-info) !important;
+  border-radius: 0 5px 5px 0;
+  box-shadow: none !important;
+  background: var(--pst-color-info-bg);
+}
+.admonition > .admonition-title {
+  background: transparent !important;
+  color: var(--agg-note-title);
+  font-weight: 600;
+}
+.admonition > .admonition-title::before,
+.admonition > .admonition-title::after { display: none; }
+.admonition.seealso {
+  border-left-color: var(--pst-color-success) !important;
+  background: var(--pst-color-success-bg);
+}
+.admonition:is(.warning, .caution, .attention) {
+  border-left-color: var(--pst-color-warning) !important;
+  background: var(--pst-color-warning-bg);
+}
+.admonition:is(.warning, .caution, .attention) > .admonition-title {
+  color: var(--agg-warn-title);
+}
+.admonition:is(.danger, .error) {
+  border-left-color: var(--pst-color-danger) !important;
+  background: var(--pst-color-danger-bg);
+}
+.admonition:is(.danger, .error) > .admonition-title {
+  color: var(--agg-danger-title);
+}
+
+/* Code: the panel colour, a hairline, 5 px corners; inline code on the
+   panel, 4 px */
+div.highlight, div.highlight pre { background: var(--pst-color-surface) !important; }
+div.highlight pre {
+  border: 1px solid var(--pst-color-border);
+  border-radius: 5px;
+  box-shadow: none;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+code.literal, p code, li code {
+  background: var(--pst-color-surface);
+  border: none;
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+  font-size: 0.88em;
+}
+button.copybtn { border-radius: 4px; }
+/* notebook cells: MyST-NB's own input box (green line, grey fill) goes */
+div.cell div.cell_input {
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Interface links (Collapse Sidebar, Show Source, the footer): quiet;
+   the link colour and underline on hover. The always-underline rule is
+   for links in sentences. */
+:is(#pst-collapse-sidebar-button, #pst-collapse-sidebar-button span,
+    .tocsection.sourcelink a, .bd-footer a) {
+  text-decoration: none !important;
+  color: var(--pst-color-text-muted) !important;
+}
+:is(#pst-collapse-sidebar-button, #pst-collapse-sidebar-button span,
+    .tocsection.sourcelink a, .bd-footer a):hover {
+  text-decoration: underline !important;
+  color: var(--pst-color-link) !important;
+}
+
+/* Notebook outputs: 5 px under the code, a 2 px line on the left 12 px
+   from the content, a small muted "Out" above */
+div.cell div.cell_output {
+  border-left: 2px solid var(--agg-bar) !important;
+  padding-left: 12px !important;
+  margin-top: 5px;
+}
+div.cell div.cell_output::before {
+  content: "Out";
+  display: block;
+  margin: 0 0 2px;
+  font: 600 0.75em var(--pst-font-family-base);
+  letter-spacing: 0.04em;
+  color: var(--pst-color-text-muted);
+}
+div.cell_output div.highlight, div.cell_output div.highlight pre,
+div.cell_output pre {
+  background: transparent !important;
+  border: none;
+}
+
+/* Tables, written and output: booktabs rules in the text colour (1.5 px
+   above, 1 px under the header, 1.5 px below), hairlines between rows,
+   no vertical lines or frame, header 600 on the page */
+:is(table.table, div.output table.dataframe) {
+  border: 0 !important;
+  border-collapse: collapse;
+  border-top: 1.5px solid var(--pst-color-text-base) !important;
+  border-bottom: 1.5px solid var(--pst-color-text-base) !important;
+  font-variant-numeric: tabular-nums;
+}
+:is(table.table, div.output table.dataframe) :is(thead, tbody, tr, th, td) {
+  border: 0 !important;
+}
+:is(table.table, div.output table.dataframe) thead th {
+  font-weight: 600;
+  border-bottom: 1px solid var(--pst-color-text-base) !important;
+}
+:is(table.table, div.output table.dataframe)
+  tbody tr:not(:last-child) :is(th, td) {
+  border-bottom: 1px solid var(--pst-color-border) !important;
+}
+table.table :is(th, td) { padding: 8px 12px !important; }
+/* output tables: placed left, every column right-aligned (numbers under
+   their headers), the row numbers muted, pandas' size line small */
+div.output table.dataframe { margin: 0 !important; font-size: 0.85em; }
+div.output table.dataframe :is(th, td) {
+  padding: 4px 12px !important;
+  text-align: right !important;
+}
+div.output table.dataframe thead th { vertical-align: bottom; }
+div.output table.dataframe tbody th {
+  font-weight: 400;
+  color: var(--pst-color-text-muted);
+}
+div.output.text_html p {
+  font-size: 0.85em;
+  color: var(--pst-color-text-muted);
+  margin: 6px 0 0;
+}
+
+/* API signatures: one parameter per line (conf.py), only the name bold,
+   defaults muted; each signature on the panel with a rule in the text
+   colour on its top edge */
+dt.sig { font-weight: 400 !important; }
+dt.sig .sig-name { font-weight: 600 !important; }
+dt.sig em.sig-param, dt.sig em.sig-param * {
+  font-style: normal !important;
+  font-weight: 400 !important;
+}
+dt.sig .default_value { color: var(--pst-color-text-muted); }
+dt.sig > dl { margin: 0 !important; }
+dt.sig > dl > dd { margin: 0 0 0 2em !important; padding: 0 !important; }
+code.xref { font-weight: 400 !important; }
+dl.py:not(.field-list) > dt.sig {
+  background: var(--pst-color-surface);
+  border-radius: 5px;
+  padding: 8px 12px;
+}
+dl.py:is(.method, .function, .property) > dt.sig {
+  border-top: 1px solid var(--pst-color-text-base);
+  border-radius: 0 0 5px 5px;
+  margin-top: 28px;
+}
+
+/* The place a link leads to: the target colour, fading to its own
+   background (without motion: the theme's lasting highlight) */
+dl.py > dt.sig:target { background-color: var(--pst-color-target); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes agg-jump-heading {
+    from { background-color: var(--pst-color-target); }
+    to { background-color: transparent; }
+  }
+  @keyframes agg-jump-sig {
+    from { background-color: var(--pst-color-target); }
+    to { background-color: var(--pst-color-surface); }
+  }
+  :target > :is(h1, h2, h3, h4, h5, h6) {
+    animation: agg-jump-heading 2.5s ease-in 0.6s both;
+  }
+  dl.py > dt.sig:target { animation: agg-jump-sig 2.5s ease-in 0.6s both; }
+}
+
+/* Previous / Next: cards lined up with the text, the title in the link
+   colour without underline */
+.prev-next-area { margin: 0 !important; padding-left: 2em; }
+.prev-next-area a {
+  border: 1px solid var(--agg-card-border);
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+.prev-next-area a:hover { border-color: var(--pst-color-link); }
+.prev-next-area a .prev-next-title {
+  text-decoration: none !important;
+  color: var(--pst-color-link);
+}
+/* on a phone one card under the other, each as wide as the text */
+@media (max-width: 575.98px) {
+  .prev-next-area {
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prev-next-area a { max-width: 100%; }
+  .prev-next-area a.right-next { justify-content: flex-end; }
+}
+/* Back to top: a small button on the panel */
+#pst-back-to-top {
+  background: var(--pst-color-surface) !important;
+  color: var(--pst-color-text-base) !important;
+  border: 1px solid var(--pst-color-border) !important;
+  border-radius: 4px !important;
+  font-size: 0.85em;
+  padding: 4px 12px;
+  box-shadow: none !important;
+}
+#pst-back-to-top:hover {
+  border-color: var(--pst-color-link) !important;
+  color: var(--pst-color-link) !important;
+}
+
+/* Dropdowns: a card frame, the header on the panel, a hairline between
+   header and body; the frame turns the link colour on hover */
+details.sd-dropdown {
+  border: 1px solid var(--agg-card-border) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+details.sd-dropdown:hover { border-color: var(--pst-color-link) !important; }
+details.sd-dropdown summary.sd-card-header {
+  border-left: 0 !important;
+  background: var(--pst-color-surface);
+}
+/* as specific as the theme's rule for the open body */
+details.sd-dropdown summary.sd-card-header + div.sd-summary-content {
+  border-left: 0 !important;
+  border-top: 1px solid var(--pst-color-border);
+}
+
+/* The search popup: a card with a soft shadow; no focus ring inside it
+   (it opens with the cursor in the field) */
+#pst-search-dialog .bd-search {
+  border: 1px solid var(--agg-card-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
+}
+#pst-search-dialog .bd-search:focus-within {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
+}
+#pst-search-dialog .bd-search input:is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.search-button-field { border-radius: 4px; }
+
+/* Pictures keep their true colours in dark mode (the theme dims every
+   image); output pictures get the panels' 5 px corners */
+html[data-theme="dark"] .bd-content img { filter: none !important; }
+html[data-theme="dark"] .bd-content div.cell_output img { border-radius: 5px; }
+/* A drawing and its white key strip read as one white sheet (the theme
+   frames them in its text colour); outputs without a picture keep it */
+html[data-theme="dark"] .bd-content div.cell_output .text_html:has(img),
+html[data-theme="dark"] .bd-content div.cell_output img {
+  background-color: #fff !important;
+}
