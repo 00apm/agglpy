@@ -294,7 +294,8 @@ div.cell div.cell_output::before {
   letter-spacing: 0.04em;
   color: var(--pst-color-text-muted);
 }
-div.cell_output div.highlight pre, div.cell_output pre {
+div.cell_output div.highlight, div.cell_output div.highlight pre,
+div.cell_output pre {
   background: transparent !important;
   border: none;
 }
