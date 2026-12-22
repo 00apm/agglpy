@@ -42,7 +42,7 @@ ICON_NECKS = [("A", "D", 48.0), ("A", "C", 38.0)]
 
 # theme -> (main colour, accent colour)
 THEMES = {
-    "light": ("#30343B", "#D98236"),
+    "light": ("#36342E", "#D98236"),
     "dark": ("#ECEAE6", "#EC9550"),
 }
 WORD = "agglpy"
