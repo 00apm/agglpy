@@ -44,10 +44,223 @@
   src: url("../fonts/IBMPlexMono-SemiBold.woff2") format("woff2");
 }
 
+/* Colours, one per job. Neutrals: warm stone (tone = lightness L*);
+   links and focus: burnt orange / copper; boxes: stone, amber, red. */
+html[data-theme="light"] {
+  --pst-color-background: #FEFCF8;           /* stone 99 */
+  --pst-color-on-background: #FEFCF8;
+  --pst-color-surface: #F3F0EC;              /* panels: stone 95 */
+  --pst-color-on-surface: #282520;
+  --pst-color-text-base: #282520;            /* stone 15 */
+  --pst-color-text-muted: #6D6A64;           /* stone 45 */
+  --pst-color-heading: #36342E;              /* the logo's ink */
+  --pst-color-border: #E6E2DB;               /* stone 90 */
+  --pst-color-border-muted: #E6E2DB;
+  --pst-color-shadow: transparent;
+  --pst-color-primary: #B64D05;              /* burnt orange */
+  --pst-color-primary-highlight: #9F4201;
+  --pst-color-secondary: #9F4201;
+  --pst-color-secondary-highlight: #9F4201;
+  --pst-color-accent: #B64D05;               /* the focus ring = the link */
+  --pst-color-link: #B64D05;
+  --pst-color-link-hover: #9F4201;
+  --pst-color-link-higher-contrast: #9F4201;
+  --pst-color-target: #FEDCC3;               /* copper 90 */
+  --pst-color-inline-code: #282520;
+  --pst-color-inline-code-links: #B64D05;
+  --pst-color-table: #282520;
+  --pst-color-table-heading-bg: #FEFCF8;
+  --pst-color-table-outer-border: #E6E2DB;
+  --pst-color-table-inner-border: #E6E2DB;
+  --pst-color-table-row-zebra-high-bg: #FEFCF8;
+  --pst-color-table-row-zebra-low-bg: #FEFCF8;
+  --pst-color-table-row-hover-bg: #F3F0EC;
+  --pst-color-blockquote-notch: #6D6A64;
+  --pst-color-info: #7A7771;                 /* Note, See also: stone */
+  --pst-color-info-bg: #F3F0EC;
+  --pst-color-success: #7A7771;
+  --pst-color-success-bg: #F3F0EC;
+  --pst-color-warning: #EDC14D;              /* Warning: amber */
+  --pst-color-warning-bg: #FFF0CB;
+  --pst-color-attention: #EDC14D;
+  --pst-color-attention-bg: #FFF0CB;
+  --pst-color-danger: #CF4942;               /* Danger: red */
+  --pst-color-danger-bg: #FFEDEA;
+  --sd-color-card-border: #C9C6BF;           /* stone 80 */
+  --sd-color-card-border-hover: #B64D05;
+  --sd-color-tabs-label-active: #B64D05;
+  --sd-color-tabs-underline-active: #B64D05;
+  --sd-color-tabs-label-hover: #9F4201;
+  --sd-color-tabs-underline-hover: #9F4201;
+  --sd-color-tabs-underline: #E6E2DB;
+  --agg-card-border: #C9C6BF;
+  --agg-bar: #7A7771;                        /* output line: stone 50 */
+  --agg-brand: #D27B2E;                      /* active top-bar tab */
+  --agg-note-title: #494641;
+  --agg-warn-title: #594401;
+  --agg-danger-title: #93000C;
+}
+
+html[data-theme="dark"] {
+  --pst-color-background: #1E1B16;           /* stone 10 */
+  --pst-color-on-background: #1E1B16;
+  --pst-color-surface: #282520;              /* panels: stone 15 */
+  --pst-color-on-surface: #E6E2DB;
+  --pst-color-text-base: #E6E2DB;            /* stone 90 */
+  --pst-color-text-muted: #93908A;           /* stone 60 */
+  --pst-color-heading: #F3F0EC;
+  --pst-color-border: #494641;               /* stone 30 */
+  --pst-color-border-muted: #494641;
+  --pst-color-shadow: transparent;
+  --pst-color-primary: #EF964C;              /* copper 70 */
+  --pst-color-primary-highlight: #FFB781;
+  --pst-color-secondary: #FFB781;
+  --pst-color-secondary-highlight: #FFB781;
+  --pst-color-accent: #EF964C;
+  --pst-color-link: #EF964C;
+  --pst-color-link-hover: #FFB781;
+  --pst-color-link-higher-contrast: #FFB781;
+  --pst-color-target: #5D3001;               /* copper 25 */
+  --pst-color-inline-code: #E6E2DB;
+  --pst-color-inline-code-links: #EF964C;
+  --pst-color-table: #E6E2DB;
+  --pst-color-table-heading-bg: #1E1B16;
+  --pst-color-table-outer-border: #494641;
+  --pst-color-table-inner-border: #494641;
+  --pst-color-table-row-zebra-high-bg: #1E1B16;
+  --pst-color-table-row-zebra-low-bg: #1E1B16;
+  --pst-color-table-row-hover-bg: #282520;
+  --pst-color-blockquote-notch: #93908A;
+  --pst-color-info: #93908A;
+  --pst-color-info-bg: #33302B;              /* stone 20 */
+  --pst-color-success: #93908A;
+  --pst-color-success-bg: #33302B;
+  --pst-color-warning: #B38B0C;
+  --pst-color-warning-bg: #3E2E00;
+  --pst-color-attention: #B38B0C;
+  --pst-color-attention-bg: #3E2E00;
+  --pst-color-danger: #ED655B;
+  --pst-color-danger-bg: #670408;
+  --sd-color-card-border: #494641;
+  --sd-color-card-border-hover: #EF964C;
+  --sd-color-tabs-label-active: #EF964C;
+  --sd-color-tabs-underline-active: #EF964C;
+  --sd-color-tabs-label-hover: #FFB781;
+  --sd-color-tabs-underline-hover: #FFB781;
+  --sd-color-tabs-underline: #494641;
+  --agg-card-border: #494641;
+  --agg-bar: #93908A;
+  --agg-brand: #EF964C;
+  --agg-note-title: #C9C6BF;
+  --agg-warn-title: #EDC14D;
+  --agg-danger-title: #FDB4AB;
+}
+
+/* Type: Plex Sans 17 px, line height 1.65, headings 600 */
 html {
   --pst-font-family-base: "IBM Plex Sans", var(--pst-font-family-base-system);
   --pst-font-family-heading: "IBM Plex Sans",
     var(--pst-font-family-base-system);
   --pst-font-family-monospace: "IBM Plex Mono",
     var(--pst-font-family-monospace-system);
+  --pst-font-size-base: 1.0625rem;           /* 17 px */
+  --pst-font-size-h1: 2.23rem;               /* 2.1 em */
+  --pst-font-size-h2: 1.54rem;               /* 1.45 em */
+  --pst-font-size-h3: 1.28rem;
+  --pst-font-size-h4: 1.1rem;
+  --pst-font-size-h5: 1.0625rem;
+  --pst-font-size-h6: 1rem;
+  --pst-font-weight-heading: 600;
+  --pst-sidebar-font-size: 0.88rem;
+}
+body { line-height: 1.65; }
+::selection { background: var(--pst-color-border); color: inherit; }
+
+/* The text column: 42 em (about 75 characters), centred between the
+   sidebars */
+.bd-main .bd-content .bd-article-container {
+  max-width: calc(42em + 2rem);
+  margin: 0 auto;
+}
+
+/* The active top-bar tab: the logo's copper */
+.bd-header .navbar-nav .nav-link.active,
+.bd-header .navbar-nav li.current > .nav-link {
+  box-shadow: inset 0 -2px var(--agg-brand);
+}
+
+/* Cards (landing page, Previous / Next): 8 px corners, no shadow; the
+   border turns the link colour on hover */
+.sd-card { border-radius: 8px; box-shadow: none !important; }
+.sd-card:hover { border-color: var(--sd-color-card-border-hover) !important; }
+.sd-shadow-sm, .sd-shadow-md, .sd-shadow-lg { box-shadow: none !important; }
+
+/* Links: underlined always (the colour alone is too close to the text),
+   1 px, 2 px on hover */
+a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+
+/* Focus: a 2 px ring in the link colour, 2 px off the element */
+:focus-visible {
+  outline: 2px solid var(--pst-color-accent) !important;
+  outline-offset: 2px;
+}
+
+/* Boxes: a tinted panel, a 4 px bar, the title coloured; no icon, no
+   shadow, square on the bar side */
+div.admonition, .admonition {
+  border: none !important;
+  border-left: 4px solid var(--pst-color-info) !important;
+  border-radius: 0 5px 5px 0;
+  box-shadow: none !important;
+  background: var(--pst-color-info-bg);
+}
+.admonition > .admonition-title {
+  background: transparent !important;
+  color: var(--agg-note-title);
+  font-weight: 600;
+}
+.admonition > .admonition-title::before,
+.admonition > .admonition-title::after { display: none; }
+.admonition.seealso {
+  border-left-color: var(--pst-color-success) !important;
+  background: var(--pst-color-success-bg);
+}
+.admonition:is(.warning, .caution, .attention) {
+  border-left-color: var(--pst-color-warning) !important;
+  background: var(--pst-color-warning-bg);
+}
+.admonition:is(.warning, .caution, .attention) > .admonition-title {
+  color: var(--agg-warn-title);
+}
+.admonition:is(.danger, .error) {
+  border-left-color: var(--pst-color-danger) !important;
+  background: var(--pst-color-danger-bg);
+}
+.admonition:is(.danger, .error) > .admonition-title {
+  color: var(--agg-danger-title);
+}
+
+/* Code: the panel colour, a hairline, 5 px corners; inline code on the
+   panel, 4 px */
+div.highlight, div.highlight pre { background: var(--pst-color-surface) !important; }
+div.highlight pre {
+  border: 1px solid var(--pst-color-border);
+  border-radius: 5px;
+  box-shadow: none;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+code.literal, p code, li code {
+  background: var(--pst-color-surface);
+  border: none;
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+  font-size: 0.88em;
+}
+button.copybtn { border-radius: 4px; }
+/* notebook cells: MyST-NB's own input box (green line, grey fill) goes */
+div.cell div.cell_input {
+  border: none !important;
+  background: transparent !important;
 }

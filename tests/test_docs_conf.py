@@ -188,3 +188,17 @@ def test_fonts_ship_with_their_licence() -> None:
     licence = DOCS_DIR / "_static/fonts/OFL.txt"
     text = licence.read_text(encoding="utf-8").upper()
     assert "SIL OPEN FONT LICENSE" in text
+
+
+def test_stylesheet_sets_the_same_variables_in_both_modes() -> None:
+    # set in one mode only, a variable leaves the theme's in the other
+    css = STYLESHEET.read_text(encoding="utf-8")
+    names = {}
+    for mode in ("light", "dark"):
+        block = re.search(
+            rf'html\[data-theme="{mode}"\] \{{(.*?)\}}', css, re.S
+        )
+        assert block, mode
+        names[mode] = set(re.findall(r"(--[\w-]+)\s*:", block.group(1)))
+    assert names["light"] == names["dark"]
+    assert {"--pst-color-link", "--pst-color-accent"} <= names["light"]
