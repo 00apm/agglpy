@@ -21,12 +21,13 @@ The method proceeds in six steps:
 6. grouping of the connected primary particles into agglomerates.
 
 ```{figure} method/steps.jpg
-:alt: Six panels of one fragment of an SEM image: the image, its edges, the circles found by the Hough Circle Transform, the circles after correction, lines joining the centres of connected particles, and the agglomerates in colour.
+:alt: Six panels of one fragment of an SEM image: the image with its right half after preprocessing, its edges, the circles found by the Hough Circle Transform, the circles after correction, red lines joining the centres of connected particles, and the agglomerates in colour with the single particles grey.
 
-The steps of the method on a fragment of an SEM image of fly ash particles: (a) the image; (b) the edges found by
-the Canny detector; (c) the circles found by the Hough Circle Transform; (d) the circles after correction by hand;
-(e) the connected primary particles, each connection drawn as a line between the two centres; (f) the
-aerosol particles, each in its own colour, with the outlines of its primary particles.
+The steps of the method on a fragment of an SEM image of fly ash particles: (a) the image, its right half after
+preprocessing; (b) the edges found by the Canny detector; (c) the circles found by the Hough Circle Transform;
+(d) the circles after correction by hand; (e) the connected primary particles, each connection drawn as a line
+between the two centres; (f) the aerosol particles: each agglomerate in its own colour, with the outlines of its
+primary particles, and each single primary particle grey.
 ```
 
 ## Detection of the primary particles
