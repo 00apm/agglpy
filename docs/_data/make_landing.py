@@ -1,6 +1,6 @@
 """The three pictures of the landing page.
 
-Each is made with the calls of the page its card links to: the
+Each is made with the calls the docs pages show: the
 Quickstart's drawing after its correction, a gallery of six
 agglomerates of the how-to collection and the number size distributions
 of its two samples (the *Size distributions* figure). The docs build
