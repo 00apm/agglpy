@@ -16,18 +16,6 @@ from importlib.metadata import version as _version
 from pathlib import Path
 from typing import Any
 
-from pygments.formatters import HtmlFormatter
-from pygments.style import Style
-from pygments.token import (
-    Comment,
-    Keyword,
-    Name,
-    Number,
-    Operator,
-    String,
-    Token,
-)
-
 project = "agglpy"
 author = "Artur Marchewicz"
 copyright = "2026, Artur Marchewicz"
@@ -343,8 +331,21 @@ _CODE_COLOURS = {
 }
 
 
-def _code_style(mode: str) -> type[Style]:
+def _code_style(mode: str) -> type:
     """Return the Pygments style of the code blocks in `mode`."""
+    # imported here: Sphinx brings Pygments, the tests' lowest
+    # versions (pytest 8.3) do not, and the other helpers need none
+    from pygments.style import Style
+    from pygments.token import (
+        Comment,
+        Keyword,
+        Name,
+        Number,
+        Operator,
+        String,
+        Token,
+    )
+
     c = _CODE_COLOURS[mode]
     styles = {
         Token: c["text"],
@@ -374,6 +375,8 @@ def _write_code_colours(app: Any, exception: Exception | None) -> None:
     """
     if exception is not None:
         return
+    from pygments.formatters import HtmlFormatter
+
     css = [
         HtmlFormatter(style=_code_style(mode)).get_style_defs(
             f'html[data-theme="{mode}"] .highlight'

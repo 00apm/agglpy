@@ -209,6 +209,8 @@ def test_stylesheet_sets_the_same_variables_in_both_modes() -> None:
 def test_code_colours_replace_the_theme_stylesheet(
     conf: dict, tmp_path: Path
 ) -> None:
+    # Sphinx brings Pygments; the lowest versions' job has no Sphinx
+    pytest.importorskip("pygments")
     app = types.SimpleNamespace(outdir=str(tmp_path))
     conf["_write_code_colours"](app, None)
     css = (tmp_path / "_static/pygments.css").read_text(encoding="utf-8")
