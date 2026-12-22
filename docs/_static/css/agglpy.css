@@ -264,3 +264,188 @@ div.cell div.cell_input {
   border: none !important;
   background: transparent !important;
 }
+
+/* Interface links (Collapse Sidebar, Show Source, the footer): quiet;
+   the link colour and underline on hover. The always-underline rule is
+   for links in sentences. */
+:is(#pst-collapse-sidebar-button, #pst-collapse-sidebar-button span,
+    .tocsection.sourcelink a, .bd-footer a) {
+  text-decoration: none !important;
+  color: var(--pst-color-text-muted) !important;
+}
+:is(#pst-collapse-sidebar-button, #pst-collapse-sidebar-button span,
+    .tocsection.sourcelink a, .bd-footer a):hover {
+  text-decoration: underline !important;
+  color: var(--pst-color-link) !important;
+}
+
+/* Notebook outputs: 5 px under the code, a 2 px line on the left 12 px
+   from the content, a small muted "Out" above */
+div.cell div.cell_output {
+  border-left: 2px solid var(--agg-bar) !important;
+  padding-left: 12px !important;
+  margin-top: 5px;
+}
+div.cell div.cell_output::before {
+  content: "Out";
+  display: block;
+  margin: 0 0 2px;
+  font: 600 0.75em var(--pst-font-family-base);
+  letter-spacing: 0.04em;
+  color: var(--pst-color-text-muted);
+}
+div.cell_output div.highlight pre, div.cell_output pre {
+  background: transparent !important;
+  border: none;
+}
+
+/* Tables, written and output: booktabs rules in the text colour (1.5 px
+   above, 1 px under the header, 1.5 px below), hairlines between rows,
+   no vertical lines or frame, header 600 on the page */
+:is(table.table, div.output table.dataframe) {
+  border: 0 !important;
+  border-collapse: collapse;
+  border-top: 1.5px solid var(--pst-color-text-base) !important;
+  border-bottom: 1.5px solid var(--pst-color-text-base) !important;
+  font-variant-numeric: tabular-nums;
+}
+:is(table.table, div.output table.dataframe) :is(thead, tbody, tr, th, td) {
+  border: 0 !important;
+}
+:is(table.table, div.output table.dataframe) thead th {
+  font-weight: 600;
+  border-bottom: 1px solid var(--pst-color-text-base) !important;
+}
+:is(table.table, div.output table.dataframe)
+  tbody tr:not(:last-child) :is(th, td) {
+  border-bottom: 1px solid var(--pst-color-border) !important;
+}
+table.table :is(th, td) { padding: 8px 12px !important; }
+/* output tables: placed left, every column right-aligned (numbers under
+   their headers), the row numbers muted, pandas' size line small */
+div.output table.dataframe { margin: 0 !important; font-size: 0.85em; }
+div.output table.dataframe :is(th, td) {
+  padding: 4px 12px !important;
+  text-align: right !important;
+}
+div.output table.dataframe thead th { vertical-align: bottom; }
+div.output table.dataframe tbody th {
+  font-weight: 400;
+  color: var(--pst-color-text-muted);
+}
+div.output.text_html p {
+  font-size: 0.85em;
+  color: var(--pst-color-text-muted);
+  margin: 6px 0 0;
+}
+
+/* API signatures: one parameter per line (conf.py), only the name bold,
+   defaults muted; each signature on the panel with a rule in the text
+   colour on its top edge */
+dt.sig { font-weight: 400 !important; }
+dt.sig .sig-name { font-weight: 600 !important; }
+dt.sig em.sig-param, dt.sig em.sig-param * {
+  font-style: normal !important;
+  font-weight: 400 !important;
+}
+dt.sig .default_value { color: var(--pst-color-text-muted); }
+dt.sig > dl { margin: 0 !important; }
+dt.sig > dl > dd { margin: 0 0 0 2em !important; padding: 0 !important; }
+code.xref { font-weight: 400 !important; }
+dl.py:not(.field-list) > dt.sig {
+  background: var(--pst-color-surface);
+  border-radius: 5px;
+  padding: 8px 12px;
+}
+dl.py:is(.method, .function, .property) > dt.sig {
+  border-top: 1px solid var(--pst-color-text-base);
+  border-radius: 0 0 5px 5px;
+  margin-top: 28px;
+}
+
+/* The place a link leads to: the target colour, fading to its own
+   background (without motion: the theme's lasting highlight) */
+dl.py > dt.sig:target { background-color: var(--pst-color-target); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes agg-jump-heading {
+    from { background-color: var(--pst-color-target); }
+    to { background-color: transparent; }
+  }
+  @keyframes agg-jump-sig {
+    from { background-color: var(--pst-color-target); }
+    to { background-color: var(--pst-color-surface); }
+  }
+  :target > :is(h1, h2, h3, h4, h5, h6) {
+    animation: agg-jump-heading 2.5s ease-in 0.6s both;
+  }
+  dl.py > dt.sig:target { animation: agg-jump-sig 2.5s ease-in 0.6s both; }
+}
+
+/* Previous / Next: cards lined up with the text, the title in the link
+   colour without underline */
+.prev-next-area { margin: 0 !important; padding-left: 2em; }
+.prev-next-area a {
+  border: 1px solid var(--agg-card-border);
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+.prev-next-area a:hover { border-color: var(--pst-color-link); }
+.prev-next-area a .prev-next-title {
+  text-decoration: none !important;
+  color: var(--pst-color-link);
+}
+/* Back to top: a small button on the panel */
+#pst-back-to-top {
+  background: var(--pst-color-surface) !important;
+  color: var(--pst-color-text-base) !important;
+  border: 1px solid var(--pst-color-border) !important;
+  border-radius: 4px !important;
+  font-size: 0.85em;
+  padding: 4px 12px;
+  box-shadow: none !important;
+}
+#pst-back-to-top:hover {
+  border-color: var(--pst-color-link) !important;
+  color: var(--pst-color-link) !important;
+}
+
+/* Dropdowns: a card frame, the header on the panel, a hairline between
+   header and body; the frame turns the link colour on hover */
+details.sd-dropdown {
+  border: 1px solid var(--agg-card-border) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+details.sd-dropdown:hover { border-color: var(--pst-color-link) !important; }
+details.sd-dropdown summary.sd-card-header {
+  border-left: 0 !important;
+  background: var(--pst-color-surface);
+}
+/* as specific as the theme's rule for the open body */
+details.sd-dropdown summary.sd-card-header + div.sd-summary-content {
+  border-left: 0 !important;
+  border-top: 1px solid var(--pst-color-border);
+}
+
+/* The search popup: a card with a soft shadow; no focus ring inside it
+   (it opens with the cursor in the field) */
+#pst-search-dialog .bd-search {
+  border: 1px solid var(--agg-card-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
+}
+#pst-search-dialog .bd-search:focus-within {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
+}
+#pst-search-dialog .bd-search .icon { color: var(--pst-color-text-muted); }
+#pst-search-dialog .bd-search input:is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.search-button-field { border-radius: 4px; }
+
+/* Pictures keep their true colours in dark mode (the theme dims every
+   image); output pictures get the panels' 5 px corners */
+html[data-theme="dark"] .bd-content img { filter: none !important; }
+html[data-theme="dark"] .bd-content div.cell_output img { border-radius: 5px; }
