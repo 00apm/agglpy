@@ -403,6 +403,9 @@ def setup(app: Any) -> None:
     )
     # The example images of the how-to pages, made from the test images
     sys.path.insert(0, str(_DOCS / "_data"))
+    import make_landing
     import make_my_analysis
 
     make_my_analysis.write()
+    # the landing page's pictures, from the downloads just written
+    make_landing.write()

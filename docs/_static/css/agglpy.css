@@ -195,6 +195,29 @@ body { line-height: 1.65; }
 .sd-card:hover { border-color: var(--sd-color-card-border-hover) !important; }
 .sd-shadow-sm, .sd-shadow-md, .sd-shadow-lg { box-shadow: none !important; }
 
+/* The landing page (the one with the picture cards): 64 em wide, its
+   grids lined up with the text; each picture whole, at one aspect, on
+   white */
+.bd-main .bd-content .bd-article-container:has(.agg-pictures) {
+  max-width: calc(64em + 2rem);
+}
+.bd-article-container:has(.agg-pictures) .sd-container-fluid {
+  padding-left: 0;
+  padding-right: 0;
+}
+.agg-pictures .sd-card { overflow: hidden; }
+.agg-pictures .sd-card-img-top {
+  aspect-ratio: 1.12;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 0;
+}
+.agg-pictures .sd-card-body { padding: 10px 14px 12px; }
+.agg-pictures .sd-card-text {
+  font-size: 0.9em;
+  color: var(--pst-color-text-muted);
+}
+
 /* Links: underlined always (the colour alone is too close to the text),
    1 px, 2 px on hover */
 a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
