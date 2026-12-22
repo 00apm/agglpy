@@ -450,3 +450,9 @@ details.sd-dropdown summary.sd-card-header + div.sd-summary-content {
    image); output pictures get the panels' 5 px corners */
 html[data-theme="dark"] .bd-content img { filter: none !important; }
 html[data-theme="dark"] .bd-content div.cell_output img { border-radius: 5px; }
+/* A drawing and its white key strip read as one white sheet (the theme
+   frames them in its text colour); outputs without a picture keep it */
+html[data-theme="dark"] .bd-content div.cell_output .text_html:has(img),
+html[data-theme="dark"] .bd-content div.cell_output img {
+  background-color: #fff !important;
+}
