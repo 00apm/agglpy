@@ -182,6 +182,14 @@ body { line-height: 1.65; }
   max-width: calc(42em + 2rem);
   margin: 0 auto;
 }
+/* On a phone a word longer than the line breaks instead of pushing
+   the text sideways: inline code (Sphinx keeps each word on one line)
+   and parameter lists (a grid as wide as its longest word) included */
+@media (max-width: 575.98px) {
+  .bd-article { overflow-wrap: break-word; }
+  .bd-article span.pre { white-space: normal; }
+  dl.field-list > dt, dl.field-list > dd { min-width: 0; }
+}
 
 /* The active top-bar tab: the logo's copper */
 .bd-header .navbar-nav .nav-link.active,
@@ -417,6 +425,17 @@ dl.py > dt.sig:target { background-color: var(--pst-color-target); }
 .prev-next-area a .prev-next-title {
   text-decoration: none !important;
   color: var(--pst-color-link);
+}
+/* on a phone one card under the other, each as wide as the text */
+@media (max-width: 575.98px) {
+  .prev-next-area {
+    padding-left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prev-next-area a { max-width: 100%; }
+  .prev-next-area a.right-next { justify-content: flex-end; }
 }
 /* Back to top: a small button on the panel */
 #pst-back-to-top {
