@@ -72,7 +72,8 @@ class Image:
         """The image file as `agglpy.io.read_image` returns it, uncut.
 
         Read on each access; raises ``FileNotFoundError`` if the image
-        file is missing and `FileFormatError` if OpenCV can't decode it.
+        file is missing and `~agglpy.errors.FileFormatError` if OpenCV
+        can't decode it.
         """
         return read_image(self._path())
 
@@ -144,7 +145,8 @@ class Image:
         `Collection.analyze` still warns when it groups a circle lying
         inside a near-identical one.
 
-        Raises `NoParticleSetError` if the image has no particles yet.
+        Raises `~agglpy.errors.NoParticleSetError` if the image has no
+        particles yet.
         """
         used = self.particle_set
         if used is None:

@@ -216,7 +216,7 @@ class Preview:
         return self._state.warnings
 
     def change_region(self, **fields: object) -> "Preview":
-        """Return a new preview with changed `RegionParams` fields.
+        """Return a new preview with changed region fields.
 
         Reruns preprocessing and every pass (the file is not read
         again).
@@ -243,7 +243,7 @@ class Preview:
         return self._changed(region=region)
 
     def change_preprocess(self, **fields: object) -> "Preview":
-        """Return a new preview with changed `PreprocessParams` fields.
+        """Return a new preview with changed preprocessing fields.
 
         Reruns from the first changed step on, then every pass.
 

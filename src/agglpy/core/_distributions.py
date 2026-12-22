@@ -45,7 +45,8 @@ def size_classes(
     """Return the edges of size classes from `start` to `end`.
 
     Both ends are edges. Any increasing array of edges works in
-    `distribution` too; this is a helper for the usual ones.
+    `~agglpy.core.distribution` too; this is a helper for the usual
+    ones.
 
     Parameters
     ----------

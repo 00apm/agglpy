@@ -75,7 +75,7 @@ class OutputExistsError(AgglpyError, FileExistsError):
     """A file to be written exists and may not be replaced.
 
     Raised by an export without ``overwrite=True``, by
-    `Collection.create` in a folder that already has a sheet or
+    `~agglpy.Collection.create` in a folder that already has a sheet or
     ``agglpy.yml``, and where a person's correction would be replaced or
     removed without ``force=True``. The message names the files; nothing
     is written.
